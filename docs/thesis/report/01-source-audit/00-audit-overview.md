@@ -11,7 +11,7 @@ Hệ thống gồm **5 repository mã nguồn ứng dụng** và **1 repository 
 
 | STT | Vai trò | Repository | Remote URL | `origin/main` Commit SHA | Loại Repository |
 |---|---|---|---|---|---|
-| 1 | Backend & API Gateway | `maanxx/KLTN-123-GastroWise-BE` | `https://github.com/maanxx/KLTN-123-GastroWise-BE.git` | `aa91acbb4368e398d9f1cb801f8e070b424c8091` (`aa91acb`) | **Application Source Code** |
+| 1 | Backend & API Gateway | `maanxx/KLTN-123-GastroWise-BE` | `https://github.com/maanxx/KLTN-123-GastroWise-BE.git` | `df19ca7f38e077a31534af073f9f1e3f70fd82f6` (`df19ca7`) | **Application Source Code** (PR #40 `M10.2.6` đã merge vào `origin/main`; local ở `fix/thien-config-LF` `735a73d`) |
 | 2 | Customer Web Frontend | `maanxx/KLTN-123-GastroWise-FE` | `https://github.com/maanxx/KLTN-123-GastroWise-FE.git` | `a106c332924ae60f73c0d8d31e8d90f9c3e94e7d` (`a106c33`) | **Application Source Code** |
 | 3 | Admin & Partner Web Frontend | `maanxx/KLTN-123-GastroWise-Admin-FE` | `https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE.git` | `db35ef58841c217de96d8e05fe0e2c30c70b689a` (`db35ef5`) | **Application Source Code** |
 | 4 | Mobile Application | `maanxx/KLTN-123-GastroWise-Mobile` | `https://github.com/maanxx/KLTN-123-GastroWise-Mobile.git` | `b1a7b17f8268dd3bac76882860401a8f25c73fdb` (`b1a7b17`) | **Application Source Code** |

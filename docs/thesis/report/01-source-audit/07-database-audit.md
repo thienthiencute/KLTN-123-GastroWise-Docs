@@ -1,6 +1,6 @@
 # 07. Database Audit (`07-database-audit.md`)
 
-- **Repositories**: `maanxx/KLTN-123-GastroWise-BE` (`aa91acb`), `thienthiencute/KLTN-123-GastroWise-AI` (`3f56549`)
+- **Repositories**: `maanxx/KLTN-123-GastroWise-BE` (`df19ca7`), `thienthiencute/KLTN-123-GastroWise-AI` (`3f56549`)
 - **Chính sách An toàn Database**: Tuân thủ tuyệt đối chế độ **chỉ đọc mã nguồn**, **không** kết nối, **không** chạy migration, **không** truy vấn/sửa dữ liệu MongoDB Atlas hay local volume, và **không** trích xuất thông tin xác thực.
 
 ---
@@ -23,7 +23,7 @@
 
 ### A. Database `gastro_core` (`BE/apps/core-service`)
 1. `users` (`users/schemas/user.schema.ts`): `_id`, unique `username`, unique `email`, `savedRestaurants` (`ObjectId[]` ref `Restaurant`), `role`, `status`, `hashedRefreshToken`, `twoFactorSecret`, `resetOtp`.
-2. `restaurants` (`restaurants/schemas/restaurant.schema.ts`): `_id`, `location` (`2dsphere`), text index (`tenQuan`, `tags`), partial unique (`externalSource`, `externalSourceId`), sparse (`slug`, `urlGoc`, `normalizedNameAddressKey`, `ingestionBatchId`), `ownerId` (`ObjectId` ref `User`).
+2. `restaurants` (`restaurants/schemas/restaurant.schema.ts`): `_id`, `location` (`2dsphere`), text index (`tenQuan`, `tags`), partial unique (`externalSource`, `externalSourceId`), sparse (`slug`, `urlGoc`, `normalizedNameAddressKey`, `ingestionBatchId`), `ownerId` (`ObjectId` ref `User`), cùng `requiresManualReview`, `quarantineReason` (thêm ở PR #40).
 3. `menu_items` (`restaurants/schemas/menu-item.schema.ts`): `_id`, `restaurantId` (`ObjectId` ref `Restaurant`), partial unique `uniq_dish_external_source_id_partial`.
 4. `reviews` (`reviews/schemas/review.schema.ts`): `_id`, `restaurantId` (`ObjectId` ref `Restaurant`), `userId` (`ObjectId` ref `User`), partial unique `uniq_user_restaurant_review` (`userId`, `restaurantId`).
 5. `taste_dna_profiles` (`taste-dna/schemas/taste-dna.schema.ts`): `_id`, unique `userId` (`ObjectId` ref `User`, quan hệ 1–1).
@@ -37,3 +37,9 @@
 
 ### C. Legacy Monolith Schemas (Không sử dụng)
 - Các schema trong `BE/src/**/schemas/*.ts` thuộc monolith cũ, không được build/nạp trong cấu hình microservices hiện tại (`nest-cli.json`, `docker-compose.yml`).
+
+---
+
+## 3. Bằng chứng Ingestion & Chuẩn bị Chuyển dữ liệu Atlas (`M10.2.3`–`M10.2.6`, `df19ca7`)
+- **Local `gastro_core_test` (`M10_2_5_LOCAL_CLUSTER01_IMPORT_REPORT.md`)**: Ghi nhận đã nạp 178 bản ghi từ `temp/source/Cluster01.archive.gz` (SHA-256 `bcbb69d6f5652001be1d7a1d1a06eb7d701a58de1fae377a9742cd679ce1e43d`, batch `cluster01-restaurants-local-20261203`) vào `gastro_core_test` local với toàn bộ 178 bản ghi ở trạng thái cách ly `status: 'closed'` (`requiresManualReview: true`, `quarantineReason: 'MISSING_UPSTREAM_STATUS'`).
+- **MongoDB Atlas (`M10_2_6_ATLAS_TRANSFER_PREPARATION_REPORT.md`)**: Dry-run chạy ở chế độ `local_only_validation` (`atlasVerificationPerformed: false`, `atlasWritesExecuted: false`, `ATLAS_TRANSFER_TARGET_*` chưa cấu hình). **Số lượng bản ghi thực tế và nội dung hiện tại trên MongoDB Atlas vẫn là `Not Verified`**.

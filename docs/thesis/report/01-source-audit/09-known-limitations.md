@@ -17,6 +17,10 @@
 6. **Quản lý Đơn hàng & Danh mục độc lập**: `Not Implemented` trên toàn hệ thống.
 
 ## 3. Rủi ro & Lưu ý Kỹ thuật
+- **Ingestion & Data Readiness (`M10.2.3`–`M10.2.6`, `df19ca7`)**:
+  - `shopeefood.vn` chặn thu thập trực tiếp bằng Google reCAPTCHA (`BLOCKED`); `www.foody.vn` render `/thuc-don` ở phía client nên thu được `0` món ăn.
+  - Toàn bộ 12 bản ghi Foody thực tế (`IsActive: false, RestaurantStatus: 2`) và 178 bản ghi legacy `Cluster01` (thiếu `status`) đều bị cách ly fail-closed (`status: 'closed'`, `requiresManualReview: true`), nên `activeImportableCount = 0` (`NOT_READY` cho hiển thị công khai nếu chưa duyệt thủ công).
+  - Chuẩn bị chuyển dữ liệu lên Atlas (`prepare-atlas-transfer.ts`) mới chạy ở chế độ `local_only_validation` (`atlasVerificationPerformed: false`, `atlasWritesExecuted: false`).
 - **Legacy Monolith (`BE/src/`)**: Vẫn tồn tại trong repo Backend nhưng không chạy trong kiến trúc microservices.
 - **OR-Tools Dependency (`AI/requirements.txt`)**: Chưa khai báo `ortools` trong `requirements.txt`; nếu môi trường thiếu thư viện này, `route_optimizer.py` tự fallback sang thuật toán Greedy.
 - **Build Flags Frontend**: `FE/next.config.mjs` bật `ignoreDuringBuilds` & `ignoreBuildErrors`; `Admin-FE/next.config.ts` bật `eslint.ignoreDuringBuilds` (CI vẫn kiểm tra riêng bằng `lint` và `tsc`).

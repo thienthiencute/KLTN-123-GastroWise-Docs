@@ -1,8 +1,8 @@
 # 01. Backend Audit (`01-backend-audit.md`)
 
 - **Repository**: `maanxx/KLTN-123-GastroWise-BE`
-- **Audited `origin/main` Commit SHA**: `aa91acbb4368e398d9f1cb801f8e070b424c8091` (`aa91acb`)
-- **CI Run Reference**: `Backend CI` trên `main` (`aa91acb`) — `completed` / `success` ([Run #47038802510](https://github.com/maanxx/KLTN-123-GastroWise-BE/actions/runs/47038802510))
+- **Audited `origin/main` Commit SHA**: `df19ca7f38e077a31534af073f9f1e3f70fd82f6` (`df19ca7`)
+- **CI Run Reference**: `Backend CI` trên `main` (`df19ca7`) — `completed` / `success` ([Run #47049361619](https://github.com/maanxx/KLTN-123-GastroWise-BE/actions/runs/47049361619))
 
 ---
 
@@ -53,5 +53,15 @@
 ### C. Tính năng Không Tồn tại (`Not Implemented`)
 - Đặt bàn (`/reservations`), Thông báo (`/notifications`), Đơn hàng (`/orders`), Danh mục độc lập (`/categories`).
 
-### D. Thay đổi Mới trên `origin/main` (`aa91acb`)
-- PR #36 (`14cdcd5`): Cập nhật `crawl-data.js`, `crawl_shopeefood.py`, thêm `docs/data-ingestion/FOODY_INGESTION_GUIDE.md` và `libs/shared/src/ingestion/ingestion.pipeline.spec.ts` (**Source Verified**, **Test Passed** trong `Backend CI` run `47038802510`).
+### D. Thay đổi Mới trên `origin/main` (`aa91acb..df19ca7`, PR #36–#40)
+- **Data Acquisition & Fail-Closed Status (`M10.2.3`, `e7766f4`, `870bb24`, `7223dc7`)**:
+  - `scripts/ingestion/acquire-foody-public.ts` (+ `.spec.ts`): Thu thập công khai 11 quán thật tại TP.HCM từ `www.foody.vn` (+ 1 bản ghi trong `init_data_foody.json` = 12 bản ghi; `/thuc-don` render CSR nên `menuItemRecordCount: 0`). Toàn bộ 12 bản ghi mang `IsActive: false, RestaurantStatus: 2` nên bị cách ly fail-closed thành `status: 'closed'`, `requiresManualReview: true`.
+  - `shopeefood.vn` bị chặn bởi **Google reCAPTCHA** (`BLOCKED`); `scripts/ingestion/fixtures/sample_shopeefood_*.json` là dữ liệu test giả lập (`Mock/Demo`).
+- **Schema & Pipeline Quarantine (`M10.2.5`, `e709dc2`)**:
+  - `apps/core-service/src/restaurants/schemas/restaurant.schema.ts`: Bổ sung `requiresManualReview?: boolean` và `quarantineReason?: string`.
+  - `libs/shared/src/ingestion/{ingestion.normalizer.ts,ingestion.pipeline.ts,ingestion.types.ts}`: Chuẩn hóa fail-closed status (`resolveUpstreamRestaurantStatus`, `validateAndNormalizeRestaurantRecord`) và lưu vết `importedRating`, `importedRawRating`, `importedRatingScale`, `ratingSource`.
+- **Legacy Cluster01 Normalization & Local Import (`M10.2.4`, `M10.2.5`, `320cd76`, `682347f`, `e709dc2`)**:
+  - `libs/shared/src/ingestion/cluster01-restaurant.normalizer.ts` (+ `.spec.ts`), `scripts/ingestion/{extract-cluster01-restaurants.sh,normalize-cluster01.ts,import-cluster01-local.ts,offline-dry-run.ts}`: Trích xuất và chuẩn hóa **178** bản ghi từ `temp/source/Cluster01.archive.gz` (SHA-256 `bcbb69d6f5652001be1d7a1d1a06eb7d701a58de1fae377a9742cd679ce1e43d`), quy đổi điểm 10 -> 5, đặt `reviewsCount: 0`, và cách ly toàn bộ 178 bản ghi (`status: 'closed'`, `quarantineReason: 'MISSING_UPSTREAM_STATUS'`).
+- **Atlas Transfer Preparation (`M10.2.6`, `b5290be`, `df19ca7`)**:
+  - `libs/shared/src/ingestion/atlas-transfer.ts` (+ `.spec.ts`), `scripts/ingestion/prepare-atlas-transfer.ts`: Hỗ trợ `validateAtlasTransferTarget`, `planAtlasTransferDiff`, và cổng an toàn 5 bước `assertFutureApplyGate` (`--apply` bị chặn). Dry-run chạy ở chế độ `local_only_validation` trên `gastro_core_test` (`atlasVerificationPerformed: false`, `atlasWritesExecuted: false`).
+- **Tài liệu & Test đi kèm**: `docs/data-ingestion/M10_2_3..M10_2_6*.md` (**Source Verified**, **Test Passed** trong `Backend CI` run `47049361619`).
