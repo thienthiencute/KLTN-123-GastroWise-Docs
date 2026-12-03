@@ -1,25 +1,23 @@
-# 09. Known Limitations & Technical Risks (`09-known-limitations.md`)
+# 09. Known Limitations & Evidence Gaps (`09-known-limitations.md`)
 
 ---
 
-## 1. Tính năng Chỉ có UI / Chưa Nối Backend (`Mock/demo` hoặc `Not implemented`)
-1. **Đặt bàn (Reservations)**: `FE/src/components/features/restaurant/BookingModal.tsx` và `Mobile/src/app/restaurant/booking/[id].tsx` chỉ có giao diện; Backend không có module/endpoint `/reservations`.
-2. **Thông báo (Notifications)**: `FE/src/lib/api/notification.api.ts` tắt gọi API; `Mobile/src/app/notifications.tsx` dùng danh sách tĩnh `INITIAL_NOTIFICATIONS`.
-3. **AI Nutri Camera trên Mobile**: `Mobile/src/app/ai-nutri.tsx` dùng 3 món mẫu tĩnh (`SAMPLE_DISHES`), chưa tích hợp camera/thư viện ảnh (`expo-camera`/`expo-image-picker`) như Web Customer FE.
-4. **Admin FE Mock Elements**:
-   - `activityChartData` trên Dashboard (`Admin-FE/src/app/page.tsx:25-33`).
-   - `handleGenerateAiInfo` (`/restaurants`) và `handleSimulateScan` (`/menu`) dùng `setTimeout`.
-   - `revenueGrowth` và thẻ Smart Promo/Weather trên `/ai-insights`.
-   - Toàn bộ trang `/settings` (`Admin-FE/src/app/settings/page.tsx`).
-5. **Quản lý Đơn hàng & Danh mục độc lập**: Không tồn tại trong hệ thống.
+## 1. Các Hạng mục Chưa Xác minh (`Not Verified` / `Production Verified: None`)
+1. **Branch Protection / Rulesets trên `main`**: Không thể kiểm chứng cấu hình bảo vệ nhánh qua GitHub API công khai (HTTP `401 Unauthorized`), nên không khẳng định nhánh `main` đã bật required checks hay rulesets.
+2. **Môi trường Production & Deployment**: Chưa có bằng chứng xác thực deployment thành công trên Vercel (Customer FE, Admin FE), Modal (`AI/modal_app.py`), hay EAS/Mobile Store.
+3. **Dữ liệu Runtime trong MongoDB Atlas**: Do tuân thủ chính sách read-only, chưa kiểm tra collection thực tế hay số lượng bản ghi trên MongoDB Atlas / production.
+4. **Hiệu năng AI trên Dữ liệu Thật**: Chưa có báo cáo mAP/Precision/Recall cho YOLOv11m (`best.pt`), Accuracy/F1 cho ViSoBERT, NLU Copilot và thời gian giải OR-Tools TSPTW trên dữ liệu thật (chỉ có synthetic benchmark `Mock/Demo` cho Hybrid Recommender).
 
-## 2. Chênh lệch Tích hợp & Kỹ thuật
-1. **Refresh Token (`POST /api/v1/auth/refresh`)**: Đã có ở Backend (`BE/apps/core-service/src/auth/auth.controller.ts:89`), nhưng cả 3 client đều chưa cài interceptor tự động refresh (đăng xuất ngay khi gặp `401`).
-2. **Legacy Monolith (`BE/src/`)**: Vẫn tồn tại song song trong repo Backend dù hệ thống thực tế chạy `apps/core-service` và `apps/planning-service`.
-3. **OR-Tools trong `AI/requirements.txt`**: `ortools` không có trong `requirements.txt` (`AI/app/core/route_optimizer.py:143-146` import lười và fallback sang thuật toán Greedy nếu thiếu thư viện).
-4. **Mobile Permissions & GPS**: `Mobile/app.json` chưa khai báo quyền `CAMERA`/`LOCATION`/`NOTIFICATIONS`; tọa độ GPS trên Mobile đang hardcode (`10.7769, 106.7009` / `10.8354, 106.666`), nút lọc `Giá tốt` trong `explore.tsx` chưa lọc theo giá.
-5. **Build Flags trên Frontend**: `FE/next.config.mjs` bật `eslint.ignoreDuringBuilds: true` và `typescript.ignoreBuildErrors: true`; `Admin-FE/next.config.ts` bật `eslint.ignoreDuringBuilds: true` (dù CI có bước chạy `lint` và `type-check` riêng).
-6. **Line Endings trên Windows (CRLF vs LF)**: `BE/nginx/15-generate-cors-map.sh` nếu bị Git trên Windows checkout thành `CRLF` sẽ gây lỗi exit `127` cho container `gastrowise-nginx-gateway` (đã ghi nhận khi dựng Docker trên Windows).
+## 2. Tính năng `Mock/Demo`, `Partially Implemented` & `Not Implemented`
+1. **Đặt bàn (`/reservations`)**: `Mock/Demo` ở Customer FE (`BookingModal.tsx`) và Mobile (`restaurant/booking/[id].tsx`); `Not Implemented` ở Backend.
+2. **Thông báo (`/notifications`)**: `Not Implemented` ở Backend API & Customer FE (`notification.api.ts`); `Mock/Demo` ở Mobile (`notifications.tsx`).
+3. **AI Nutri Camera trên Mobile**: `Mock/Demo` (`Mobile/src/app/ai-nutri.tsx` dùng 3 món mẫu tĩnh), trong khi Web Customer FE + BE + AI đã `Source Verified`.
+4. **Admin FE Mock UI**: Biểu đồ Dashboard (`activityChartData`), `handleGenerateAiInfo` (`/restaurants`), `handleSimulateScan` (`/menu`), chỉ số `revenueGrowth` & thẻ Smart Promo/Weather (`/ai-insights`), và toàn bộ `/settings`.
+5. **Refresh Token phía Client**: `Source Verified` tại Backend (`POST /api/v1/auth/refresh`), nhưng `Not Implemented` ở cả 3 client (đăng xuất ngay khi gặp `401`).
+6. **Quản lý Đơn hàng & Danh mục độc lập**: `Not Implemented` trên toàn hệ thống.
 
-## 3. Thiếu hụt Số liệu Thực nghiệm Production (`Not verified`)
-- Chưa có số liệu benchmark trên dữ liệu thật cho YOLOv11m (`best.pt`), ViSoBERT (`5CD-AI/Vietnamese-Sentiment-visobert`), NLU Copilot và OR-Tools TSPTW. Chỉ có kết quả benchmark tổng hợp (`gastrowise_synthetic_benchmark_v1`) cho Hybrid Recommender.
+## 3. Rủi ro & Lưu ý Kỹ thuật
+- **Legacy Monolith (`BE/src/`)**: Vẫn tồn tại trong repo Backend nhưng không chạy trong kiến trúc microservices.
+- **OR-Tools Dependency (`AI/requirements.txt`)**: Chưa khai báo `ortools` trong `requirements.txt`; nếu môi trường thiếu thư viện này, `route_optimizer.py` tự fallback sang thuật toán Greedy.
+- **Build Flags Frontend**: `FE/next.config.mjs` bật `ignoreDuringBuilds` & `ignoreBuildErrors`; `Admin-FE/next.config.ts` bật `eslint.ignoreDuringBuilds` (CI vẫn kiểm tra riêng bằng `lint` và `tsc`).
+- **CRLF trên Windows**: `BE/nginx/15-generate-cors-map.sh` cần giữ line ending `LF` để container `nginx-gateway` khởi động không bị lỗi exit `127`.

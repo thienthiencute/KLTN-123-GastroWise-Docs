@@ -1,34 +1,30 @@
 # 08. Test and Deployment Evidence (`08-test-and-deployment-evidence.md`)
 
-> Tài liệu chỉ ghi nhận bằng chứng kiểm thử, CI/CD và cấu hình triển khai thực tế có trong mã nguồn. Không tự tạo kết quả test hay chỉ số chưa chạy.
+> Tài liệu phân biệt rạch ròi giữa **tồn tại file cấu hình/test**, **kết quả chạy GitHub Actions thực tế**, **trạng thái bảo vệ nhánh (Branch Protection)**, và **trạng thái triển khai thực tế (Deployment)**.
 
 ---
 
-## 1. Bằng chứng CI/CD Pipelines (`.github/workflows/`)
+## 1. Bảng Tổng hợp Bằng chứng CI/CD & Branch Protection
 
-Cả 5 repository mã nguồn đều có GitHub Actions CI workflows bảo vệ nhánh `main`:
-
-| Repository | Workflow File(s) | Các Bước Kiểm tra Bắt buộc | Ghi chú |
-|---|---|---|---|
-| **BE** (`aa91acb`) | `.github/workflows/backend-ci.yml`, `mongodb-scheduled-backup.yml`, `mongodb-weekly-restore-drill.yml` | `git diff --check`, Node 24 `npm ci`, `tsc -p tsconfig.build.json --noEmit`, `npm run build:shared`, `npm run build:all`, `npm run test:microservices` (Jest), `npm run test:e2e:safety`, `npm run test:e2e:smoke:safety`, Python `py_compile` | `eslint` chạy ở chế độ `continue-on-error: true` (advisory). Có thêm workflow backup & restore drill định kỳ cho MongoDB. |
-| **Customer FE** (`a106c33`) | `.github/workflows/web-user-ci.yml` | Node 20 `npm ci`, `npm run lint`, `npm run type-check`, `npm test` (`node --test` cho gateway contracts), `npm run build` | `next.config.mjs` có `ignoreDuringBuilds`/`ignoreBuildErrors`, nhưng CI chạy `npm run lint` và `npm run type-check` riêng trước `npm run build`. |
-| **Admin FE** (`db35ef5`) | `.github/workflows/admin-ci.yml` | Node 20 `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test` (`auth.test.ts`, `axios.test.ts`), `npm run build` | — |
-| **Mobile** (`b1a7b17`) | `.github/workflows/mobile-ci.yml`, `e2e-integration.yml` | Node 22 `npm ci`, `npm run type-check`, `npm test` (`mobile-contracts.test.mjs`), `npx expo export --platform ios` & `android`, `npx expo-doctor` | Có thêm `e2e-integration.yml` cho kiểm thử tích hợp Gateway. |
-| **AI** (`3f56549`) | `.github/workflows/ai-ci.yml` | Python 3.12, `py_compile`, `ruff check --select E9,F63,F7,F82`, `unittest` (`tests/`, `evaluation/tests/`, `test_internal_auth.py`, `test_m7_recommender_quality.py`, `test_routing_contract.py`), + job `ai-startup-smoke` dựng `mongo:7.0` + chạy `uvicorn` smoke test | `ruff` full style report chạy dạng advisory. |
+| Repository (`origin/main` SHA) | Workflow File Exists (`Source Verified`) | GitHub Actions Run Succeeded (`Test Passed` / `Integration Verified`) | Branch Protection / Ruleset & Required Checks | Deployment Completed |
+|---|---|---|---|---|
+| **`maanxx/KLTN-123-GastroWise-BE`** (`aa91acb`) | `.github/workflows/backend-ci.yml`, `mongodb-scheduled-backup.yml`, `mongodb-weekly-restore-drill.yml` | **Test Passed**: `Backend CI` trên `main` (`aa91acb`) — `completed` / `success` ([Run #47038802510](https://github.com/maanxx/KLTN-123-GastroWise-BE/actions/runs/47038802510)) | **Not Verified** (API `/branches/main/protection` trả `401 Unauthorized` khi không có admin token) | **Not Verified** (Docker Compose local chỉ xác minh cấu hình tĩnh) |
+| **`maanxx/KLTN-123-GastroWise-FE`** (`a106c33`) | `.github/workflows/web-user-ci.yml` | **Test Passed**: `Web User CI` trên `main` (`a106c33`) — `completed` / `success` ([Run #46385878027](https://github.com/maanxx/KLTN-123-GastroWise-FE/actions/runs/46385878027)) | **Not Verified** | **Not Verified** (Vercel deployment không có log/URL xác thực) |
+| **`maanxx/KLTN-123-GastroWise-Admin-FE`** (`db35ef5`) | `.github/workflows/admin-ci.yml` | **Test Passed**: `Web Admin CI` trên `main` (`db35ef5`) — `completed` / `success` ([Run #46384462151](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/actions/runs/46384462151)) | **Not Verified** | **Not Verified** (Vercel deployment không có log/URL xác thực) |
+| **`maanxx/KLTN-123-GastroWise-Mobile`** (`b1a7b17`) | `.github/workflows/mobile-ci.yml`, `e2e-integration.yml` | **Test Passed** & **Integration Verified**: `Mobile Quality CI` ([Run #46477083276](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/actions/runs/46477083276)) & `End-to-End Integration Tests` ([Run #46477083602](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/actions/runs/46477083602)) đều `completed` / `success` trên `main` (`b1a7b17`) | **Not Verified** | **Not Verified** (chưa có bằng chứng EAS/App Store/Play Store release) |
+| **`thienthiencute/KLTN-123-GastroWise-AI`** (`3f56549`) | `.github/workflows/ai-ci.yml` | **Test Passed** & **Integration Verified** (Mongo smoke): `AI Service CI` trên `main` (`3f56549`) — `completed` / `success` ([Run #46852266470](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/actions/runs/46852266470)) | **Not Verified** | **Not Verified** (`modal_app.py` mới ở mức `Source Verified`, chưa có log deploy Modal) |
 
 ---
 
-## 2. Cấu hình Triển khai (Deployment & Infrastructure)
+## 2. Chi tiết Phạm vi Kiểm thử của Từng CI Run
 
-1. **Docker Compose Local / Staging (`BE/docker-compose.yml`)**:
-   - Đóng gói 5 container trên mạng `gastrowise_network`: `mongo-test` (`mongo:7.0`), `core-service` (`apps/core-service/Dockerfile`), `planning-service` (`apps/planning-service/Dockerfile`), `ai-service` (`../KLTN-123-GastroWise-AI/Dockerfile`), `nginx-gateway` (`nginx:1.27-alpine`).
-   - Toàn bộ service đều có `healthcheck` và `depends_on: condition: service_healthy`.
-2. **Modal Serverless cho AI (`AI/modal_app.py`, commit `3f56549`)**:
-   - Định nghĩa `modal.App("gastrowise-ai")` dùng `debian_slim` Python 3.12, `memory=2048`, `scaledown_window=60`, `@modal.asgi_app()`.
-3. **Vercel cho Web Customer & Web Admin**:
-   - Ghi nhận trong `FE/README.md` và `Admin-FE/README.md` (biến môi trường trỏ tới HTTPS Gateway `/api/v1`).
+- **BE (`Backend CI` #47038802510)**: Chạy `git diff --check`, `tsc -p tsconfig.build.json --noEmit`, `npm run build:shared`, `npm run build:all`, `npm run test:microservices` (Jest), `test:e2e:safety`, `test:e2e:smoke:safety` (Docker-independent), và `py_compile`. Lưu ý `eslint` chạy ở chế độ `continue-on-error: true`.
+- **Customer FE (`Web User CI` #46385878027)**: Chạy `npm run lint`, `npm run type-check`, `npm test` (gateway/storage unit tests), `npm run build`.
+- **Admin FE (`Web Admin CI` #46384462151)**: Chạy `npm run lint`, `npx tsc --noEmit`, `npm test` (auth/RBAC/axios unit tests), `npm run build`.
+- **Mobile (`Mobile Quality CI` #46477083276 & `e2e-integration.yml` #46477083602)**: Chạy `type-check`, `npm test` (contract tests), `expo export` cho iOS & Android, `expo-doctor`, và HTTP E2E qua Gateway.
+- **AI (`AI Service CI` #46852266470)**: Chạy `py_compile`, `ruff` (blocking cho `E9,F63,F7,F82`), `unittest` (`tests/`, `evaluation/tests/`, `test_internal_auth.py`, `test_m7_recommender_quality.py`, `test_routing_contract.py`), và `ai-startup-smoke` với `mongo:7.0`. Lưu ý `test_hybrid_recommendation.py`, `test_nlu_copilot.py`, `test_sentiment.py` không nằm trong lệnh chạy CI này (**Test Defined**).
 
 ---
 
-## 3. Giới hạn Bằng chứng Thực thi Cục bộ
-- Trong Phase 2 này, hệ thống **không** tự chạy lại toàn bộ CI suite trên máy local hay thu thập log GitHub Actions từ remote API; bằng chứng dựa trên định nghĩa workflow, bộ test có sẵn và báo cáo `evaluation/reports/` đã commit trong repo.
+## 3. Thực thi Kiểm thử Cục bộ trong Phase 2.1
+- **Không thực thi test cục bộ** trên 5 repository ứng dụng trong quá trình audit Phase 2.1 để đảm bảo chính sách read-only tuyệt đối. Mọi xác nhận `Test Passed` phía trên đều trích dẫn trực tiếp từ GitHub Actions Runs chính thức của từng commit `origin/main`.
