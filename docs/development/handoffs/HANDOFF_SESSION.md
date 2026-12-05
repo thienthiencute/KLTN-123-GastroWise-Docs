@@ -1,32 +1,32 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (cuối phiên 7, sau Phase B).
+Cập nhật: 2026-12-06 (cuối phiên 8, sau Phase C).
 
-**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong: [AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI xanh, chờ review. Phase C (Web FE), D (integration) chưa làm.
+**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong và **đã merge** ([AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7), `main` = `9932854`). Phase C (Web FE) xong: [FE PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) mở, chờ review. Phase D (integration với AI thật) chưa làm.
 
 **Milestone trước:** M13.3 (Admin Data Quality). Admin FE #5 và BE #50 đã merge. AI #6 vẫn draft, CI đỏ.
 
 | Phần | Trạng thái |
 |---|---|
 | BE sửa tích hợp AI | **Đã merge** 2026-12-05 (`b116ca4`): PR #51, nhánh `fix/ai-integration-stability` (`6b5e87c` + `ffc9b55`). Spec riêng 38 test, `jest apps libs` 507/507, E2E 25 case với AI giả lập |
-| AI ghim dependency (sửa CI) | **Xong, chờ review**: PR #7, nhánh `fix/ai-ci-pin-dependencies` (`fe5817c`). Nguyên nhân: `opentelemetry-api 1.46.0` × `fastapi` ≤ 0.165.1. CI 4/4 xanh |
-| Web FE contract Predict Food | **Chưa sửa** (lỗi đã xác nhận, mục 13) |
+| AI ghim dependency (sửa CI) | **Đã merge** 2026-12-05 17:54 UTC (`9932854`): PR #7. CI `main` xanh (run 47550538353) |
+| Web FE (F3, F4, F8) | **Xong, chờ review**: PR #16, nhánh `fix/ai-integration-ui` (`de1b52b`). Unit test 29/29, UI E2E 44/44 với AI giả lập. CI xanh (Lint, Typecheck, Test & Build; Vercel preview) |
 | Mobile, Admin | Không thấy lỗi cần sửa; chỉ cần kiểm thử lại sau khi BE đổi status code |
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
-| AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency |
+| AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency. #7 đã merge nên giờ có thể merge `main` vào nhánh (Việc 4) |
 
-**Phân loại nghiệm thu (cuối phiên 7):**
+**Phân loại nghiệm thu (cuối phiên 8):**
 
 | Hạng mục | Phân loại | Căn cứ |
 |---|---|---|
-| Task tổng "AI Integration Stability" | **PARTIAL** | A, B xong; C, D chưa làm |
+| Task tổng "AI Integration Stability" | **PARTIAL** | A, B đã merge; C xong, chờ review; D chưa làm |
 | Phase A (BE #51) | **PASS** (đã merge) | jest 507/507, spec 38/38, E2E 25 case với AI giả lập, CI xanh trên `main` |
-| Phase B (AI #7) | **PASS WITH CONDITIONS** | Tái hiện và cô lập được lỗi; CI 4/4 xanh. Điều kiện: chưa merge, chưa build Docker thật, chưa deploy Modal |
-| Phase C (Web FE) | Chưa bắt đầu | |
+| Phase B (AI #7) | **PASS WITH CONDITIONS** (đã merge) | CI xanh trên `main`. Điều kiện còn lại: chưa build Docker thật, chưa redeploy Modal |
+| Phase C (FE #16) | **PASS WITH CONDITIONS** | type-check sạch, test 29/29, lint 0 error, build pass, UI E2E 44/44 (desktop + mobile). Điều kiện: chưa merge, chưa thử với AI thật (Phase D) |
 | Phase D (integration, AI thật) | Chưa bắt đầu | |
 
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
-- `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5, bằng chứng chi tiết)
+- `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5–8, bằng chứng chi tiết)
 - `docs/session-logs/2026-12-05-M13.3.md` (phiên 1–4)
 
 ---
@@ -161,6 +161,35 @@ Run đỏ của #6 (2026-12-04) cài 0.165.1 + 1.46.0. Run xanh `main` (2026-12-
 
 **Chưa kiểm chứng:** build Docker image thật (sẽ tải torch CUDA từ PyPI, nhiều GB), deploy Modal, AI #6 sau khi merge `main`.
 
+### 5.5 Phiên 8: Phase C (Web FE) hoàn tất
+**Khôi phục:** qua `gh api` thấy AI #7 đã được người dùng merge 2026-12-05 17:54 UTC (`9932854`, CI `main` xanh); handoff phiên 7 vẫn ghi "mở". BE `main` `b116ca4` có nội dung giống hệt `ffc9b55` (merge commit không đổi file). Contract dùng để sửa FE đọc trực tiếp từ code BE đó và schema AI (`app/schemas/vision.py`, `weather.py`).
+
+**Nguyên nhân và cách sửa (commit `de1b52b`, nhánh `fix/ai-integration-ui`, PR #16):**
+
+| # | File | Nguyên nhân | Sửa |
+|---|---|---|---|
+| F3 | `src/components/layout/ImageSearchModal.tsx` | Đọc `data.food_name` (Core trả `detectedFood`) → luôn báo lỗi; gán `confidence || 0.92` giả | Đọc `detectedFood`/`confidence`/`isConfident`; trạng thái: nhận diện được, độ tin cậy thấp (cảnh báo, không toast thành công), không nhận diện được (rỗng), ảnh không hợp lệ 400/413 (không retry), dịch vụ lỗi 503/mạng (nút Thử lại) |
+| F4 | `src/app/(main)/ai-nutri/page.tsx` | Lỗi hoặc không nhận diện được → món "Phở Bò Tái Nạm" + `getMockNutrition` (cả khi thành công, dinh dưỡng cũng là mock) | Bỏ toàn bộ mock/fallback. Dinh dưỡng chỉ lấy từ `nutrition` Core (`calories`, `protein_g`, `carbs_g`, `fat_g`, `serving_desc`); thiếu → "Chưa có dữ liệu dinh dưỡng". Bỏ ô chất xơ và "tư vấn AI" vì Backend không trả. State machine idle/analyzing/recognized/unrecognized/error, retry gửi lại cùng file |
+| F8 | `src/components/features/restaurant/AiWeatherRecommendationCard.tsx` | State mặc định "Mưa rào nhẹ, Se lạnh 24°C" + "Hồ Chí Minh" hardcode; `catch` nuốt 503 nên card giả vẫn hiện; danh sách món fallback giả; tên quán hiện dưới nhãn "món" | Skeleton khi tải; lỗi/503/thiếu `weather` → "Chưa lấy được thời tiết hiện tại" + Thử lại (giữ tọa độ); thành công: nhiệt độ/banner từ Core, quán là link chi tiết dưới nhãn "Quán phù hợp"; nhãn vị trí nói đúng là GPS hay vị trí mặc định |
+| — | `src/lib/api/aiIntegration.ts` (mới), `src/lib/api/__tests__/ai-integration.test.ts` (mới), `tsconfig.test.json` | | Parser response, phân loại lỗi theo status, kiểm tra MIME + 8MB phía client (khớp Core). 22 test mới |
+
+**Kiểm thử (đã chạy thật):**
+
+| Lệnh | Kết quả |
+|---|---|
+| `npm run type-check` | sạch |
+| `npm test` | 29/29 pass (22 mới + 7 cũ) |
+| `npm run lint` | exit 0, 0 error; 445 warning (FE `main` `a106c33`: 463) |
+| `npm run build` với env CI | pass |
+| UI E2E: FE production build + Edge headless (playwright-core, channel `msedge`), viewport 1280 và 390. FE → core build từ BE `main` (port 3111) → Mongo test `gw-m13-3-e2e-mongo` (27117) → AI giả lập (5199) | **44/44 pass** (weather 9, modal 16, ai-nutri 19). Gồm 200, 400, 503, thiếu dữ liệu, AI treo → timeout, retry sau khi hồi phục, chặn GIF/9MB phía client, không lỗi JS; ở mọi trạng thái không có "Phở Bò Tái Nạm", "Mưa rào nhẹ", "24°C", "92%" |
+| CI GitHub PR #16 (push run 47552061740, PR run 47552103132) | **pass**; Vercel preview build tự động (integration của repo) pass |
+
+Đã xem ảnh chụp desktop/mobile của các trạng thái chính: bố cục không vỡ.
+
+**Chưa kiểm chứng:** AI thật (YOLO, Open-Meteo) qua nginx gateway; Safari/iOS; bản deploy. Prettier không chạy trên toàn bộ modal/ai-nutri vì bản `main` vốn chưa theo prettier (CI không chạy `format:check`); 3 file viết mới đã format.
+
+**Ghi chú môi trường:** worktree `wt-fe-ai-fix` đã có `node_modules` (`npm ci`) và `.next` (build trỏ core E2E `127.0.0.1:3111`, không commit). AI giả lập `ai-fix-e2e/stub-ai.mjs` có thêm mode predict `full` (đúng schema `NutritionInfo`) và `lowconf`. Script UI E2E nằm trong scratchpad phiên 8 (có thể mất khi khởi động lại máy).
+
 ### 5.3 M13.3 (phiên 1–4, đã merge)
 A1–A7, A9, A12, A14 đã sửa: preview data-quality có tra DB, duplicate exact/suspected, quyết định từng bản ghi, review queue + AuditLog, quy tắc hiển thị công khai, lọc endpoint nội bộ cho planning, route Admin `/data-quality`. Chi tiết bảng A1–A14, API, quy tắc quyết định: xem `docs/session-logs/2026-12-05-M13.3.md` và bản trước của file này (commit `1c43ecc`).
 
@@ -173,13 +202,8 @@ Còn mở:
 Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau mỗi phase, và chỉ chuyển phase khi phase trước đã có báo cáo.
 
 1. **Phase A, BE:** xong, **đã merge** (#51, `b116ca4`). Còn E2E với AI thật (Phase D).
-2. **Phase B, AI CI:** **xong ở phiên 7**, [PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI xanh, chờ người dùng review/merge. Chi tiết ở mục 5.4. Còn: chưa build Docker image thật, chưa deploy Modal. F9, F10 vẫn để PR AI riêng.
-3. **Phase C, Web FE** (PR riêng, nhánh **`fix/ai-integration-ui`**):
-   - F3: modal đọc `detectedFood`/`confidence`;
-   - F4: bỏ món giả, dùng `nutrition` từ BE;
-   - F8: bỏ thời tiết hardcode;
-   - xử lý status 400/503 mới từ BE; có trạng thái loading/empty/error/retry; không tự tạo nhiệt độ hay món giả;
-   - rà các component và service liên quan: `RestaurantList`, `SearchFilterBar`, `GastroBotWidget`, `lib/api/axios.ts` (`searchRestaurantsByImage` nuốt lỗi và trả `null`).
+2. **Phase B, AI CI:** **đã merge** (#7, `9932854`). Còn: chưa build Docker image thật, chưa redeploy Modal. F9, F10 vẫn để PR AI riêng.
+3. **Phase C, Web FE:** **xong ở phiên 8**, [PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) chờ review (mục 5.5). Người dùng giới hạn phạm vi ở 3 lỗi F3, F4, F8, nên **chưa rà** `RestaurantList`, `SearchFilterBar`, `GastroBotWidget` và hàm `searchRestaurantsByImage` trong `lib/api/axios.ts` (nuốt lỗi, trả `null`; hiện không component nào trong 3 luồng đã sửa dùng hàm này). Để Phase D hoặc PR sau.
 4. **Phase D, integration:**
    - GET/POST Weather, Copilot, Recommend, Predict Food qua FE ↔ BE ↔ AI thật;
    - JWT và khóa nội bộ;
@@ -190,6 +214,8 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–7)
+**FE phiên 8** (`de1b52b`): mới `src/lib/api/aiIntegration.ts`, `src/lib/api/__tests__/ai-integration.test.ts`; sửa `ImageSearchModal.tsx`, `ai-nutri/page.tsx`, `AiWeatherRecommendationCard.tsx`, `tsconfig.test.json`.
+
 **AI phiên 7** (`fe5817c`): sửa `requirements.txt`, `requirements-dev.txt`, `.github/workflows/ai-ci.yml` (chỉ bước cài torch CPU). Không sửa code ứng dụng.
 
 **BE phiên 6** (`ffc9b55`): mới `restaurants.ai-integration.spec.ts`; sửa `ai-integration.util.ts` (type response AI), `restaurants.service.ts` (dùng type, bỏ biến thừa).
@@ -198,7 +224,7 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 - mới: `apps/core-service/src/restaurants/ai-integration.util.ts`
 - sửa: `restaurants.service.ts` (`searchByImage`, `fetchAiWeather` mới, `getWeatherRecommendation`, `getPersonalizedRecommendations`, `getFallbackRecommendations`, `chatWithAI`), `restaurants.controller.ts` (multer limit + fileFilter cho `search-by-image`), `restaurants.service.spec.ts` (2 test cập nhật theo contract mới)
 
-Không xoá file nào. FE, Mobile, Admin chưa thay đổi.
+Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
 
@@ -212,11 +238,11 @@ Không xoá file nào. FE, Mobile, Admin chưa thay đổi.
 | `POST /restaurants/chat` | Có thể trả bản ghi AI thô của quán không công khai | Chỉ trả quán công khai. Fallback thêm `degraded:true` |
 
 **Ảnh hưởng client đã đánh giá:**
-- Web weather card bắt lỗi rồi giữ card mặc định (F8 vẫn còn).
+- Web weather card: từ FE #16 hiện trạng thái lỗi + Thử lại (trước đó giữ card giả).
 - Mobile weather bắt lỗi, không hiện card.
 - Web `RestaurantList`/`SearchFilterBar` bắt lỗi rồi hiện toast.
 - `ImageSearchModal` hiện thông báo lỗi từ BE.
-- `ai-nutri` khi lỗi vẫn hiện món giả cho tới khi sửa F4.
+- `ai-nutri`: từ FE #16 không còn món giả.
 
 **Database:** không đổi schema, không migration, không kết nối DB thật.
 
@@ -255,22 +281,23 @@ Không xoá file nào. FE, Mobile, Admin chưa thay đổi.
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
 | BE | `fix/ai-integration-stability` (worktree `wt-be-ai-fix`) | `ffc9b55` | [#51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) **đã merge** (`b116ca4`) |
-| AI (Phase B) | `fix/ai-ci-pin-dependencies` (worktree `wt-ai-ai-fix`) | `fe5817c` | [#7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI 4/4 xanh, chờ review |
+| AI (Phase B) | `fix/ai-ci-pin-dependencies` (worktree `wt-ai-ai-fix`) | `fe5817c` | [#7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) **đã merge** (`9932854`) |
+| FE (Phase C) | `fix/ai-integration-ui` (worktree `wt-fe-ai-fix`) | `de1b52b` | [#16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) mở, chờ review |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
 
-`origin/main` lúc bàn giao (phiên 7): BE `b116ca4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
+`origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). Phiên 7 mở AI #7. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
+BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). Phiên 8 mở FE #16. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
-1. F1 (AI dependency): đã sửa ở PR #7, **chưa merge**. Cho tới khi merge, `main` vẫn không ghim. Hôm nay bản mới nhất (fastapi 0.165.2 + otel-api 1.46.1) tình cờ chạy được, nhưng bản phát hành lỗi tiếp theo sẽ gây lại sự cố. Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào.
-2. F3, F4, F8 (Web): Predict Food trên Web hiển thị sai hoặc giả.
+1. F1 (AI dependency): đã merge (#7). Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào; cần redeploy (người dùng quyết định).
+2. F3, F4, F8 (Web): đã sửa ở FE #16, **chưa merge**. Cho tới khi merge, Web production vẫn hiện dữ liệu giả.
 3. (Đã xử lý phiên 6) Commit BE đã được push (PR #51). Commit `6b5e87c` còn chữ "WIP, not pushed" trong message; không rewrite, có thể squash khi merge.
-4. Sau khi BE mới lên, weather trả 503 khi AI lỗi. Web vẫn hiện card thời tiết hardcode (F8) cho tới khi FE được sửa.
+4. Sau khi BE mới lên, weather trả 503 khi AI lỗi. Web hiện card thời tiết hardcode (F8) cho tới khi FE #16 được merge và deploy.
 5. **Bảo mật:** URL `origin` của 5 clone local BE, FE, Admin-FE, Mobile, AI chứa credential GitHub dạng plaintext (đã kiểm tra lại ở phiên 6, không in giá trị). Docs sạch. Lệnh `git fetch --all` ở đầu phiên 6 đã ngầm dùng các credential này để đọc. Từ phiên 6, push/fetch dùng URL sạch với `gh` làm credential helper. Cần: thu hồi token trên GitHub, rồi `git remote set-url origin https://github.com/<owner>/<repo>.git` ở 5 clone.
 6. Backup MongoDB theo lịch không chạy từ 2026-11-30 (F12).
 7. Stack local `gastrowise-*` chạy image build ngày 2026-11-29 từ các clone chính ở nhánh cũ, nên không phản ánh `main` hiện tại. Log của container AI dừng ghi từ 11:05.
@@ -287,8 +314,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). Phiên
 
 ## 15. Thứ tự triển khai và merge đề xuất
 1. BE #51: **đã merge**.
-2. AI #7 `fix/ai-ci-pin-dependencies` (Phase B, CI xanh). Phải merge trước khi cập nhật AI #6.
-3. Web FE: PR `fix/ai-integration-ui` (Phase C), phụ thuộc #51.
+2. AI #7: **đã merge**.
+3. FE #16 `fix/ai-integration-ui` (Phase C), phụ thuộc #51 (đã ở `main`), merge độc lập được.
 4. AI #6: merge `main` vào nhánh, CI xanh. Sau đó PR AI riêng cho F9/F10.
 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
@@ -329,12 +356,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Fetch/push qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, không qua `origin`.
 - Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
-**Thứ tự ưu tiên phiên tiếp theo:**
-1. Nếu #7 đã merge → Việc 4 (cập nhật AI #6). Nếu #7 có review yêu cầu sửa → sửa trong `wt-ai-ai-fix`.
-2. **Phase C (Việc 3)**: task chính tiếp theo, không phụ thuộc #7.
-3. Phase D sau khi C xong (cần AI build từ bộ gói đã ghim).
+**Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 8):**
+1. Kiểm tra FE #16 (CI, review). Có yêu cầu sửa → sửa trong `wt-fe-ai-fix`, nhánh `fix/ai-integration-ui`, push qua URL sạch.
+2. **Việc 4** (cập nhật AI #6): #7 đã merge nên làm được ngay.
+3. **Phase D**: AI build từ bộ gói đã ghim (local container riêng, không phải `gastrowise-*`), FE ↔ BE ↔ AI thật; kiểm thử lại Mobile/Admin. Có thể tái dùng script UI E2E (mục 5.5).
+4. PR AI riêng F9/F10; rà các component Web còn lại (mục 6.3); M13.1.
 
-**Việc 3: Web FE (Phase C)** (worktree `wt-fe-ai-fix`, tạo nhánh `fix/ai-integration-ui`; fetch/push qua `https://github.com/maanxx/KLTN-123-GastroWise-FE.git`).
+**Việc 3: Web FE (Phase C): XONG ở phiên 8 (PR #16).** Nội dung bên dưới giữ để tham khảo. (worktree `wt-fe-ai-fix`, tạo nhánh `fix/ai-integration-ui`; fetch/push qua `https://github.com/maanxx/KLTN-123-GastroWise-FE.git`).
 - Lưu ý: `.agents/AGENTS.md` của FE yêu cầu đọc `docs/01…08` của FE và đối chiếu BE. Đường dẫn BE trong file đó (`/Users/thin/Developer/KLTN-123-GastroWise-BE`) **sai**. Clone BE chính đang ở nhánh cũ, nên phải đọc contract mới ở BE `main` `b116ca4` (qua `gh api`, hoặc nhánh `fix/ai-integration-stability` trong `wt-be-ai-fix`, cùng nội dung). Contract ở mục 8.
 - Kiểm thử bắt buộc: lint, typecheck, build và test hiện có của FE. Không ghi PASS khi chưa chạy.
 - F3: `src/components/layout/ImageSearchModal.tsx` đọc `detectedFood`/`confidence`.
@@ -350,7 +378,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 |---|---|---|
 | `wt-be-ai-fix` | nhánh `fix/ai-integration-stability` `ffc9b55`, **đã merge** (PR #51) | `node_modules` symlink sang clone BE chính, cùng lockfile |
 | `wt-ai-ai-fix` | nhánh `fix/ai-ci-pin-dependencies` `fe5817c`, đã push (PR #7), sạch | dùng lại khi cần sửa #7 |
-| `wt-fe-ai-fix` | detached `a106c33` (= FE `main`), sạch | **dùng cho Phase C** |
+| `wt-fe-ai-fix` | nhánh `fix/ai-integration-ui` `de1b52b`, đã push (PR #16), sạch | có `node_modules`, `.next` (không commit); dùng lại khi sửa #16 |
 | `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |

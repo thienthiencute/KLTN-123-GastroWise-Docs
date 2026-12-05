@@ -181,3 +181,34 @@ E2E với AI thật (chờ Phase B), qua nginx gateway, deploy Render/Modal, UI 
 - Container tạm của phiên 7 đã gỡ. Còn `gw-m13-3-e2e-mongo` (dừng) và volume `gw-aifix-pipcache`. Stack `gastrowise-*` vẫn chạy, không đụng.
 - Phân loại: task PARTIAL; Phase A PASS (merged); Phase B PASS WITH CONDITIONS (chưa merge, chưa build Docker thật, chưa deploy Modal).
 - Thất bại nhỏ trong phiên: `grep --include=*.py` lỗi glob của zsh, chuyển sang `git grep`. Không có sự cố nào khác.
+
+---
+
+# Phiên 8 (2026-12-06): Phase C, Web FE
+
+## Khôi phục
+- Qua `gh api`: AI #7 **đã được người dùng merge** 2026-12-05 17:54 UTC (AI `main` = `9932854`, CI xanh run 47550538353). Handoff phiên 7 vẫn ghi "mở". `main` các repo khác không đổi. Mọi clone và worktree sạch.
+- AI #6 draft, CI đỏ, đi trước `main` 1 commit và sau 2 commit. Docs #4, #5 mở.
+- BE `main` `b116ca4` so với `ffc9b55`: chỉ thêm merge commit, không đổi file. Contract đọc từ `wt-be-ai-fix`.
+- Phát hiện thêm: `.agents/AGENTS.md` của FE yêu cầu đọc `docs/01…08`, nhưng thư mục này không tồn tại trong repo FE.
+
+## Đã làm
+1. Người dùng giao Phase C, phạm vi chỉ F3, F4, F8. Kiểm tra lại điều kiện: #7 MERGED.
+2. Worktree `wt-fe-ai-fix`: tạo nhánh `fix/ai-integration-ui` từ `a106c33`, chạy `npm ci`.
+3. Viết `src/lib/api/aiIntegration.ts` (parser + phân loại lỗi + kiểm tra file) và sửa 3 component (bảng ở handoff mục 5.5). 22 test `node:test` mới.
+4. Kiểm thử: type-check sạch; `npm test` 29/29; lint 0 error, warning từ 463 (đo trên worktree tạm của `a106c33`, đã gỡ) xuống 445; `npm run build` pass với env CI.
+5. UI E2E thật: chạy lại stack riêng của phiên 6 (`docker start gw-m13-3-e2e-mongo`, AI giả lập 5199, `core.sh new gw_aifix_e2e_new 3111`), FE production build trỏ `127.0.0.1:3111`, `next start` port 3000 (khớp `FRONTEND_URL` CORS của core). `playwright-core` cài trong scratchpad, Edge headless. **44/44 pass**, xem lại ảnh chụp desktop/mobile. Sau lần chạy đầu: chỉnh modal để không toast "thành công" khi `isConfident=false`, rồi chạy lại toàn bộ kiểm thử (vẫn 44/44).
+6. Commit `de1b52b` `[feat]: thien fix ai integration ui states`, push qua `https://github.com/maanxx/KLTN-123-GastroWise-FE.git` (không dùng `origin` có token). Mở **FE PR #16**. CI: push run 47552061740, PR run 47552103132 đều pass; Vercel preview build tự động pass.
+7. Dọn dẹp: dừng FE, core, AI giả lập; `docker stop gw-m13-3-e2e-mongo`. Không đụng `gastrowise-*`, Atlas, Render, Modal.
+
+## Sự cố
+- W5 fail ở lần chạy đầu: assertion "không có chữ Hồ Chí Minh" bắt nhầm địa chỉ ở footer. Đã giới hạn assertion vào nhãn của card; component vốn đúng.
+- `NEXT_PUBLIC_API_GATEWAY_URL` được nhúng lúc build, nên phải build lại với URL core E2E trước khi chạy UI.
+- `git fetch` nhánh Docs bị auto-mode chặn; đã xác minh head bằng `gh api` thay thế.
+
+## Chưa kiểm chứng
+AI thật qua nginx gateway (Phase D), Safari/iOS, bản deploy. Các component Web khác (`RestaurantList`, `SearchFilterBar`, `GastroBotWidget`, `searchRestaurantsByImage` trong `axios.ts`) nằm ngoài phạm vi người dùng giao, nên chưa rà.
+
+## Bàn giao cuối phiên 8
+- FE `fix/ai-integration-ui` = `de1b52b` trên remote, PR #16 mở, CI xanh, chưa review.
+- Tiếp theo: người dùng review/merge #16 → Việc 4 (AI #6) → Phase D.
