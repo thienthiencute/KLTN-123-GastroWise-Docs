@@ -213,7 +213,7 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–7)
+## 7. File và module đã thay đổi (phiên 5–8)
 **FE phiên 8** (`de1b52b`): mới `src/lib/api/aiIntegration.ts`, `src/lib/api/__tests__/ai-integration.test.ts`; sửa `ImageSearchModal.tsx`, `ai-nutri/page.tsx`, `AiWeatherRecommendationCard.tsx`, `tsconfig.test.json`.
 
 **AI phiên 7** (`fe5817c`): sửa `requirements.txt`, `requirements-dev.txt`, `.github/workflows/ai-ci.yml` (chỉ bước cài torch CPU). Không sửa code ứng dụng.
@@ -268,13 +268,22 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | ESLint | 2 file mới sạch; `restaurants.service.ts` 509 → 477 lỗi (legacy `no-unsafe-*`, CI lint advisory) | `ffc9b55` |
 | E2E core + MongoDB test + AI giả lập (25 case × 2 bản build) | Hành vi đúng kỳ vọng ở mọi case; log không chứa khóa nội bộ | `ffc9b55` vs `ab5daaf` |
 
+| AI unittest (28 + 10 + 24), smoke, `pip check` | pass (chi tiết mục 5.4) | `fe5817c` |
+| CI AI PR #7 / `main` | 4/4 pass / xanh (run 47550538353) | `fe5817c` / `9932854` |
+| FE `npm run type-check` | sạch | `de1b52b` |
+| FE `npm test` | 29/29 pass (22 mới + 7 cũ) | `de1b52b` |
+| FE `npm run lint` | 0 error; 445 warning (FE `main` `a106c33`: 463) | `de1b52b` |
+| FE `npm run build` (env CI) | pass | `de1b52b` |
+| FE UI E2E (Edge headless, 1280 + 390px, FE → core BE `main` → Mongo test → AI giả lập) | **44/44 pass** (weather 9, modal 16, ai-nutri 19) | `de1b52b` |
+| CI FE PR #16 / `main` | pass / xanh (run 47552774266) | `de1b52b` / `d61ae37` |
+
 **Chưa chạy:**
-- E2E BE với AI thật, qua nginx gateway;
+- E2E BE và Web với AI thật, qua nginx gateway;
 - (Đã chạy ở phiên 7: test AI Python 3.12 và tái hiện F1, xem mục 5.4.) Còn thiếu: build Docker image AI thật;
 - deploy Render/Modal (probe bị từ chối quyền);
-- UI Web, Mobile, Admin.
+- UI Mobile, Admin (UI Web đã chạy với AI giả lập ở phiên 8); Safari/iOS.
 
-**Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE.
+**Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
 
