@@ -174,3 +174,10 @@ E2E với AI thật (chờ Phase B), qua nginx gateway, deploy Render/Modal, UI 
 ## Bàn giao cuối phiên 7
 - AI `fix/ai-ci-pin-dependencies` = `fe5817c` trên remote, PR #7 mở, CI xanh, chưa merge.
 - Tiếp theo: người dùng review/merge #7 → cập nhật #6 → Phase C (Web FE `fix/ai-integration-ui`).
+
+## Audit bàn giao cuối phiên 7
+- Qua `gh api` (không dùng `origin` có token): `main` BE `b116ca4`, FE `a106c33`, Admin `ae89789`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`. PR mở: AI #7 (`fe5817c`, 4/4 pass, chưa review), AI #6 (draft), Docs #4, #5.
+- 6 clone chính: nhánh hiện tại trùng commit remote, sạch. 8 worktree sạch. Không có thay đổi chưa commit hay chưa push.
+- Container tạm của phiên 7 đã gỡ. Còn `gw-m13-3-e2e-mongo` (dừng) và volume `gw-aifix-pipcache`. Stack `gastrowise-*` vẫn chạy, không đụng.
+- Phân loại: task PARTIAL; Phase A PASS (merged); Phase B PASS WITH CONDITIONS (chưa merge, chưa build Docker thật, chưa deploy Modal).
+- Thất bại nhỏ trong phiên: `grep --include=*.py` lỗi glob của zsh, chuyển sang `git grep`. Không có sự cố nào khác.

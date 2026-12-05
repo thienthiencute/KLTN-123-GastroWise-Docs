@@ -15,6 +15,16 @@ Cập nhật: 2026-12-06 (cuối phiên 7, sau Phase B).
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
 | AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency |
 
+**Phân loại nghiệm thu (cuối phiên 7):**
+
+| Hạng mục | Phân loại | Căn cứ |
+|---|---|---|
+| Task tổng "AI Integration Stability" | **PARTIAL** | A, B xong; C, D chưa làm |
+| Phase A (BE #51) | **PASS** (đã merge) | jest 507/507, spec 38/38, E2E 25 case với AI giả lập, CI xanh trên `main` |
+| Phase B (AI #7) | **PASS WITH CONDITIONS** | Tái hiện và cô lập được lỗi; CI 4/4 xanh. Điều kiện: chưa merge, chưa build Docker thật, chưa deploy Modal |
+| Phase C (Web FE) | Chưa bắt đầu | |
+| Phase D (integration, AI thật) | Chưa bắt đầu | |
+
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
 - `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5, bằng chứng chi tiết)
 - `docs/session-logs/2026-12-05-M13.3.md` (phiên 1–4)
@@ -297,7 +307,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 **Trước khi code:**
 1. Đọc file này và `docs/session-logs/2026-12-06-AI-INTEGRATION.md` từ nhánh `docs/m13-3-session-handoff` (nếu Docs #5 chưa merge).
-2. `git fetch` mọi repo. Kiểm tra AI #6, Docs #4, #5, và `main` của các repo (commit mới, CI).
+2. Kiểm tra bằng `gh` (hoặc fetch qua URL sạch): AI #6, #7; Docs #4, #5; `main` của các repo (commit mới, CI). Cuối phiên 7: BE `b116ca4`, FE `a106c33`, Admin `ae89789`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`; mọi clone và worktree sạch, không có commit chưa push.
 3. Kiểm tra AI PR #7 (CI, review, đã merge chưa). BE #51 đã merge. **Không fetch/push qua `origin` của 5 clone có credential nhúng**: dùng `git fetch https://github.com/<owner>/<repo>.git` hoặc `gh`.
 4. E2E local của phiên 6: `GastroWise/ai-fix-e2e/` (không commit). Gồm `setup.sh <db_mới>` (secret tạm, quyền 600; seed chỉ insert), `core.sh <new|base> <db> <port>`, `stub-ai.mjs` (port 5199), `run_e2e.py`. Mongo test là `gw-m13-3-e2e-mongo` (port 27117), đang dừng.
 
@@ -319,7 +329,14 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Fetch/push qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, không qua `origin`.
 - Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
-**Việc 3: Web FE** (worktree `wt-fe-ai-fix`, tạo nhánh `fix/ai-integration-ui`; fetch/push qua `https://github.com/maanxx/KLTN-123-GastroWise-FE.git`).
+**Thứ tự ưu tiên phiên tiếp theo:**
+1. Nếu #7 đã merge → Việc 4 (cập nhật AI #6). Nếu #7 có review yêu cầu sửa → sửa trong `wt-ai-ai-fix`.
+2. **Phase C (Việc 3)**: task chính tiếp theo, không phụ thuộc #7.
+3. Phase D sau khi C xong (cần AI build từ bộ gói đã ghim).
+
+**Việc 3: Web FE (Phase C)** (worktree `wt-fe-ai-fix`, tạo nhánh `fix/ai-integration-ui`; fetch/push qua `https://github.com/maanxx/KLTN-123-GastroWise-FE.git`).
+- Lưu ý: `.agents/AGENTS.md` của FE yêu cầu đọc `docs/01…08` của FE và đối chiếu BE. Đường dẫn BE trong file đó (`/Users/thin/Developer/KLTN-123-GastroWise-BE`) **sai**. Clone BE chính đang ở nhánh cũ, nên phải đọc contract mới ở BE `main` `b116ca4` (qua `gh api`, hoặc nhánh `fix/ai-integration-stability` trong `wt-be-ai-fix`, cùng nội dung). Contract ở mục 8.
+- Kiểm thử bắt buộc: lint, typecheck, build và test hiện có của FE. Không ghi PASS khi chưa chạy.
 - F3: `src/components/layout/ImageSearchModal.tsx` đọc `detectedFood`/`confidence`.
 - F4: `src/app/(main)/ai-nutri/page.tsx` bỏ "Phở Bò Tái Nạm", dùng `nutrition` từ BE, hiện thông báo lỗi thật.
 - F8: `src/components/features/restaurant/AiWeatherRecommendationCard.tsx` bỏ thời tiết hardcode.
@@ -331,9 +348,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 | Worktree | Trạng thái | Ghi chú |
 |---|---|---|
-| `wt-be-ai-fix` | nhánh `fix/ai-integration-stability`, đã push (PR #51) | `node_modules` symlink sang clone BE chính, cùng lockfile |
-| `wt-ai-ai-fix` | detached `3f56549`, sạch | |
-| `wt-fe-ai-fix` | detached `a106c33`, sạch | |
+| `wt-be-ai-fix` | nhánh `fix/ai-integration-stability` `ffc9b55`, **đã merge** (PR #51) | `node_modules` symlink sang clone BE chính, cùng lockfile |
+| `wt-ai-ai-fix` | nhánh `fix/ai-ci-pin-dependencies` `fe5817c`, đã push (PR #7), sạch | dùng lại khi cần sửa #7 |
+| `wt-fe-ai-fix` | detached `a106c33` (= FE `main`), sạch | **dùng cho Phase C** |
 | `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
@@ -353,4 +370,6 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 7. Ba thay đổi hành vi M13.3 đã merge (owner tạo quán vào `pending`; giới hạn body 3 MB; planning không thêm quán `closed`) có giữ không?
 8. Có xoá worktree `wt-admin-m13-3`, `wt-be-m13-3` không?
 9. Có xoá file secret tạm `GastroWise/ai-fix-e2e/core.env` (secret ngẫu nhiên chỉ dùng cho E2E local, quyền 600, ngoài mọi repo) khi không cần E2E nữa không?
-10. Commit `6b5e87c` của #51 còn chữ "WIP, not pushed" trong message: squash khi merge, hay giữ nguyên?
+10. (Đã ngoài tầm: #51 merge không squash, `6b5e87c` đã nằm trong lịch sử `main`. Không rewrite.)
+11. AI: có muốn khoá cả gói gián tiếp bằng file constraints/lock (phải đổi lệnh cài ở CI, Dockerfile, `modal_app.py`) không, hay giữ mức ghim trực tiếp như #7?
+12. Sau khi merge #7, có redeploy Modal để bản deploy dùng bộ gói đã ghim không? (Claude không được gọi Modal khi chưa có quyền.)
