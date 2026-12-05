@@ -1,13 +1,13 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-05 (phiên 4) · Milestone: **M13.3 — Admin Data Quality & Duplicate Detection Integration**
-Đánh giá chung: **PASS WITH CONDITIONS**. Admin FE #5 **đã merge** (người dùng merge, `ae89789`). BE #50 **Ready for review** (`db86458`, CI xanh), chưa merge. AI #6 draft, CI đỏ, giữ riêng.
+Cập nhật: 2026-12-05 (cuối phiên 4) · Milestone: **M13.3 — Admin Data Quality & Duplicate Detection Integration**
+Đánh giá chung: **PASS WITH CONDITIONS**. Admin FE #5 và BE #50 **đã merge** vào `main` (người dùng merge). Còn AI #6: draft, CI đỏ (**BLOCKED**).
 
 | Phần | Đánh giá | Còn thiếu |
 |---|---|---|
-| Admin FE (#5) | **PASS, đã merge** vào `main` lúc 2026-12-05 16:15 UTC (merge commit `ae89789`, cây mã bằng `4299161`; CI `main` xanh) | Không còn. Trang `/data-quality` chỉ chạy được khi BE #50 đã deploy |
-| Backend (#50) | **PASS WITH CONDITIONS**, Ready for review | Review và merge (người dùng); xác nhận 3 thay đổi hành vi (mục 18) |
-| AI (#6) | **BLOCKED** | CI đỏ |
+| Admin FE (#5) | **PASS, đã merge**: 2026-12-05 16:15 UTC, merge commit `ae89789` (cây mã bằng `4299161`), CI `main` xanh | Không |
+| Backend (#50) | **PASS WITH CONDITIONS, đã merge**: 2026-12-05 16:33 UTC, merge commit `ab5daaf` (cây mã bằng `db86458`), CI `main` xanh | Các thay đổi hành vi ở mục 18 chưa được người dùng xác nhận bằng lời (PR đã merge). Chưa kiểm chứng deploy |
+| AI (#6) | **BLOCKED** | CI đỏ do dependency; sửa bằng PR riêng (mục 17) |
 
 Trạng thái trên GitHub là nguồn đúng nhất. Hãy kiểm tra lại PR trước khi tin file này. Nhật ký: `docs/session-logs/2026-12-05-M13.3.md`. Báo cáo M13.0 (35 phát hiện, roadmap M13.1–M13.9): `docs/audits/M13.0-PRODUCT-GAP-ANALYSIS.md` trong [Docs #4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4).
 
@@ -76,8 +76,8 @@ Ngoài ra: Web FE không cần sửa vì lọc phía server. Web có sẵn banne
 
 ## 5. Chưa hoàn thành
 
-- CI AI #6 đỏ (mục 13).
-- Review và merge BE #50 (người dùng tự merge). AI #6 chờ PR sửa CI riêng.
+- CI AI #6 đỏ (mục 13). Sửa bằng PR riêng, sau đó cập nhật và merge #6. Cho đến khi đó, AI service trên `main` vẫn nạp cả quán chưa xác minh (A8 chưa lên `main`).
+- Chưa kiểm chứng deploy thực tế của Admin FE (Vercel) và BE sau khi merge.
 - A10: endpoint món công khai chưa lọc theo trạng thái nhà hàng.
 - A11, A13 (giá trị tự điền / điểm 5.0): thuộc M13.1.
 - M13.1 còn lại: DTO không bịa dữ liệu, xử lý giá thiếu, fallback trung thực, lịch trình.
@@ -157,6 +157,7 @@ Quyết định kỹ thuật:
 | UI E2E (`gw_m13_3_s4_ui2`) | 26/26 pass |
 | E2E form sửa | 5/5 pass |
 | CI BE #50 | xanh (`db86458`) |
+| CI `main` sau merge | BE `ab5daaf` xanh; Admin FE `ae89789` xanh |
 
 **Chạy lại trong phiên 4, trước khi sửa (không đổi mã, Admin FE `4299161` + BE `9e0fcaf`):**
 
@@ -194,7 +195,7 @@ Quyết định kỹ thuật:
 | BE `npx tsc --noEmit` | chỉ lỗi cũ trong 7 file spec (phiên 2) | `9e0fcaf` |
 | AI unittest local | 43 OK (phiên 1) | `bdc21f8` |
 
-**Chưa kiểm chứng:** gateway nginx và Docker stack đầy đủ; MongoDB Atlas; Admin FE chạy với BE `main` (kịch bản chỉ merge Admin FE); lịch trình/planning-service; web người dùng và mobile; hiệu năng với 5000 bản ghi; phân trang hàng chờ nhiều hơn 1 trang trên UI; không có component test React.
+**Chưa kiểm chứng:** deploy thực tế sau merge (Vercel Admin FE, BE); planning-service tạo lịch trình end-to-end với core mới (mới kiểm tra endpoint core mà planning gọi); gateway nginx và Docker stack đầy đủ; MongoDB Atlas; Admin FE chạy với BE `main` (kịch bản chỉ merge Admin FE); lịch trình/planning-service; web người dùng và mobile; hiệu năng với 5000 bản ghi; phân trang hàng chờ nhiều hơn 1 trang trên UI; không có component test React.
 
 Lỗi cũ trên main (không sửa): 4 suite legacy trong `src/` của BE (ghi nhận phiên 1); lỗi tsc ở 7 file spec BE; 11 warning lint Admin FE.
 
@@ -203,18 +204,20 @@ Lỗi cũ trên main (không sửa): 4 suite legacy trong `src/` của BE (ghi n
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
 | Admin FE | `feat/m13-3-admin-data-quality` | `4299161` (sau `85f0ed4`), merge `ae89789` | [#5](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/5) **đã merge** |
-| BE | `feat/m13-3-admin-data-quality` | `db86458` (sau `9e0fcaf`, `ac1aacf`) | [#50](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/50) Ready for review |
-| AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) |
-| Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) |
-| Docs (handoff) | `docs/m13-3-session-handoff` | xem PR | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) |
+| BE | `feat/m13-3-admin-data-quality` | `db86458` (sau `9e0fcaf`, `ac1aacf`), merge `ab5daaf` | [#50](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/50) **đã merge** |
+| AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
+| Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
+| Docs (handoff) | `docs/m13-3-session-handoff` | xem PR (commit mới nhất trên nhánh) | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 
 ## 12. Review và merge
 
-Kiểm tra 2026-12-05 (phiên 4): Admin FE #5 **đã merge** (16:15 UTC, người dùng merge). BE #50 Ready for review (mergeable, CLEAN); AI #6 còn draft; Docs #4, #5 mở. Chưa PR nào có review. FE và Mobile không có PR mở.
+Kiểm tra cuối phiên 4 (2026-12-05): Admin FE #5 và BE #50 **đã merge** bởi tài khoản người dùng, không có review chính thức trên GitHub. CI `main` của cả hai xanh. AI #6 draft, 4 check đỏ. Docs #4, #5 mở. FE và Mobile không có PR mở.
 
-`origin/main`: BE `b7b16c4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
+`origin/main`: BE `ab5daaf`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
 
-Mô tả BE #50 đã được viết lại trong phiên 4 theo trạng thái hiện tại (Admin FE đã merge, A12, bằng chứng test).
+Lần CI trên BE `main` trước đó (`b7b16c4`, 2026-12-05 01:32 UTC) **đỏ**, chưa tìm nguyên nhân; lần mới (`ab5daaf`) xanh.
+
+Mọi worktree và clone chính đều sạch, không có commit chưa push, không có stash.
 
 ## 13. Lỗi tồn tại và rủi ro
 
@@ -232,51 +235,58 @@ Mô tả BE #50 đã được viết lại trong phiên 4 theo trạng thái hi�
 
 ## 14. Phụ thuộc giữa repository
 
-- Admin FE #5 gọi các API mới của BE #50. Khi chỉ merge Admin FE: trang `/data-quality` sẽ lỗi cho đến khi BE #50 được deploy; `status=all` đã được DTO trên BE main chấp nhận (đã đọc mã; chưa chạy thử với BE main).
-- BE #50 merge trước Admin FE thì danh sách admin mất quán closed/pending.
-- AI #6 độc lập về chức năng, nhưng cần CI xanh.
+- Admin FE (`ae89789`) gọi API mới của BE (`ab5daaf`): cả hai đã ở `main`. Môi trường deploy phải chạy BE mới thì trang `/data-quality` mới hoạt động (chưa kiểm chứng).
+- AI #6 độc lập về chức năng (lọc ở tầng AI); core đã lọc lại khi hydrate ID từ AI, nên quán chưa xác minh không lộ ra client kể cả khi AI chưa merge.
 
 ## 15. Thứ tự triển khai
 
-1. ~~Merge Admin FE #5~~ (đã xong, `ae89789`). 2. Merge BE #50 càng sớm càng tốt: Admin FE trên `main` đã gọi API mới của BE. 3. AI #6 khi CI xanh. Rollback: revert commit; không có migration.
+1. ~~Admin FE #5~~ (đã merge, `ae89789`). 2. ~~BE #50~~ (đã merge, `ab5daaf`). 3. PR sửa CI AI → cập nhật AI #6 → merge khi CI xanh. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
 
 - Không merge PR khi chưa được người dùng cho phép. Không push thẳng `main`.
 - Không kết nối MongoDB Atlas production. Không migration/import trên DB thật.
-- Không làm lại phần đã có trong #5, #50, #6; muốn sửa thì commit tiếp lên đúng nhánh.
+- Không làm lại phần đã có trong #5, #50, #6. #5 và #50 đã merge: sửa tiếp thì tạo branch mới từ `origin/main`, không commit lên nhánh cũ.
 - Không gộp M13.1 vào M13.3.
 - Không chuyển nhánh các clone chính của người dùng; dùng worktree.
 - Không ghi PASS khi chưa chạy test.
 
 ## 17. Phiên tiếp theo
 
-**Trước khi code:** đọc file này (branch `docs/m13-3-session-handoff` nếu Docs #5 chưa merge) và session log; `git fetch`; kiểm tra PR Admin FE #5, BE #50, AI #6, Docs #4, #5 (review, CI, commit mới); xin người dùng xác nhận kế hoạch và mục 18.
+**Trước khi code:**
+1. Đọc file này từ branch `docs/m13-3-session-handoff` (nếu Docs #5 chưa merge) và `docs/session-logs/2026-12-05-M13.3.md`.
+2. `git fetch` mọi repo. Kiểm tra AI #6, Docs #4, #5 và `main` của BE, Admin FE (commit mới, CI).
+3. Trình kế hoạch, chờ người dùng xác nhận, hỏi mục 18.
 
-**Không làm lại:** Admin FE M13.3, BE #50, AI #6, M13.0, E2E phiên 3 (chỉ chạy lại nếu có commit mới ở BE hoặc Admin FE).
-
-**Việc 0 — người dùng review và merge BE #50** (Admin FE trên `main` đang chờ API này).
+**Không làm lại:** Admin FE M13.3 (#5 đã merge), BE M13.3 + A12 (#50 đã merge), AI #6 (chỉ sửa CI), M13.0, các vòng E2E phiên 3–4.
 
 **Việc 1 — sửa CI AI (repo `thienthiencute/KLTN-123-GastroWise-AI`).**
 - Tạo worktree từ `origin/main`, ví dụ `GastroWise/wt-ai-ci`, branch `fix/ai-ci-pin-dependencies`. Đề xuất PR riêng vào `main`, merge xong cập nhật #6.
 - Tái hiện bằng venv Python 3.12 sạch. Lỗi: `TypeError: get_logger() ...` trong `fastapi/telemetry/_asgi.py`. CI xanh trên main (2026-12-02) cài `fastapi 0.165.0` + `opentelemetry-api 1.45.3`; CI đỏ cài `0.165.1` + `1.46.0`. Chưa xác định gói gây lỗi.
 - Nghiệm thu: unittest, contract test, smoke test MongoDB cô lập, CI xanh.
 
-**Việc 2 — hoàn tất PR:** đã xong ở phiên 4 (Admin FE #5 merge; BE #50 mô tả mới, Ready for review).
+**Việc 2 — hoàn tất AI #6:** sau khi PR sửa CI merge, cập nhật nhánh #6 từ `main` (merge, không rebase ép), chạy lại unittest, chờ CI xanh, chuyển ready nếu người dùng đồng ý. Người dùng tự merge.
 
-**Việc 3 — M13.1** (sau khi M13.3 merge): cập nhật prompt mục 8 của audit (phần quy tắc hiển thị và A12 đã làm), thêm A10, A13.
+**Việc 3 — M13.1** (M13.3 phần BE/Admin đã merge): cập nhật prompt mục 8 của audit (phần quy tắc hiển thị và A12 đã làm), thêm A10, A13. Branch mới từ `origin/main` của BE, ví dụ `feat/m13-1-truthful-visible-restaurant-data`.
 
-**Worktree sẵn có** trong `GastroWise/`: `wt-admin-m13-3`, `wt-be-m13-3` (`node_modules` là symlink sang clone BE chính), `wt-docs-m13-3`. Hai worktree cũ của AI và FE trong scratchpad ở trạng thái `prunable` (không cần dùng).
+**Worktree sẵn có** trong `GastroWise/`: `wt-admin-m13-3`, `wt-be-m13-3` (nhánh đã merge; `node_modules` là symlink sang clone BE chính; có `dist/`, `.next/` bị gitignore), `wt-docs-m13-3` (nhánh handoff, còn dùng). Có thể xoá hai worktree đã merge bằng `git worktree remove` khi người dùng đồng ý. Hai worktree cũ của AI và FE trong scratchpad ở trạng thái `prunable`.
 
-**E2E:** script ở `GastroWise/m13-3-e2e/` (chỉ local). Bản dùng được ở `m13-3-e2e/session3/` có `README.md`; seed chỉ insert vào DB mới, không xoá gì. `reset-seed.sh` cũ **xoá** dữ liệu và trỏ đường dẫn cũ: không dùng. Container `gw-m13-3-e2e-mongo` đã dừng, còn các DB test `gw_m13_3_e2e`, `gw_m13_3_s3_api`, `gw_m13_3_s3_ui`, `gw_m13_3_s3_final`. Các container `gastrowise-*` là của người dùng, không đụng.
+**Clone chính** (không chuyển nhánh): BE `feature/phase-2-3-1-auth-hardening`, Admin-FE và Mobile `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`, FE và AI `main`.
+
+**E2E:** script ở `GastroWise/m13-3-e2e/` (chỉ local). Bản dùng được ở `m13-3-e2e/session3/` có `README.md`; seed chỉ insert vào DB mới, không xoá gì. `reset-seed.sh` cũ **xoá** dữ liệu và trỏ đường dẫn cũ: không dùng. Container `gw-m13-3-e2e-mongo` đã dừng, còn các DB test `gw_m13_3_e2e`, `gw_m13_3_s3_*`, `gw_m13_3_s4_api`, `gw_m13_3_s4_ui`, `gw_m13_3_s4_internal`, `gw_m13_3_s4_api2`, `gw_m13_3_s4_ui2` (chỉ dữ liệu test, chỉ local). `make-env.sh` tạo `core.env`/`hash.txt` chứa secret tạm: xoá sau khi dùng. Script kiểm tra endpoint nội bộ phiên 4 nằm trong scratchpad, có thể đã mất (15 check, mô tả ở mục 10). Các container `gastrowise-*` là của người dùng, không đụng.
 
 Admin FE: `AGENTS.md` yêu cầu đọc `node_modules/next/dist/docs/`, thư mục này không có ở Next 15.5.29.
 
 ## 18. Câu hỏi cần người dùng xác nhận
 
-- Chấp nhận quán owner tạo vào `pending` chờ duyệt?
-- Chấp nhận giới hạn body 3 MB cho mọi route core-service, hay chỉ route preview?
-- Sửa CI AI trong #6 hay PR riêng?
-- Planning không cho thêm quán `closed` thường làm điểm dừng mới (phiên 4, theo yêu cầu "không đưa quán closed vào luồng lập lịch"): xác nhận khi review.
+Ba thay đổi hành vi dưới đây **đã lên `main`** (BE #50 merge). Nếu người dùng không đồng ý, cần PR mới từ `origin/main`:
+- Quán owner tạo vào `pending` chờ admin duyệt.
+- Giới hạn body 3 MB cho mọi route core-service (không chỉ route preview).
+- Planning không cho thêm quán `closed` thường làm điểm dừng mới.
+
+Câu hỏi khác:
+- Sửa CI AI bằng PR riêng (đề xuất) hay trong #6? Người dùng đã nói "AI #6 giữ riêng, không sửa dependency trực tiếp trong PR này", nên mặc định là PR riêng.
+- Có xoá worktree `wt-admin-m13-3`, `wt-be-m13-3` đã merge không?
+- Thu hồi token GitHub đang nằm trong URL `origin` của 5 clone (mục 13.2)?
 - Owner có cần thấy quán chờ duyệt của mình trong Admin portal không?
 - Đánh số lại milestone cho khớp roadmap M13.0?
