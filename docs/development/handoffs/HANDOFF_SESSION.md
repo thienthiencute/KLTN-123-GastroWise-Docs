@@ -1,23 +1,28 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-05 (cuối phiên 4) · Milestone: **M13.3 — Admin Data Quality & Duplicate Detection Integration**
-Đánh giá chung: **PASS WITH CONDITIONS**. Admin FE #5 và BE #50 **đã merge** vào `main` (người dùng merge). Còn AI #6: draft, CI đỏ (**BLOCKED**).
+Cập nhật: 2026-12-06 (cuối phiên 5).
 
-| Phần | Đánh giá | Còn thiếu |
-|---|---|---|
-| Admin FE (#5) | **PASS, đã merge**: 2026-12-05 16:15 UTC, merge commit `ae89789` (cây mã bằng `4299161`), CI `main` xanh | Không |
-| Backend (#50) | **PASS WITH CONDITIONS, đã merge**: 2026-12-05 16:33 UTC, merge commit `ab5daaf` (cây mã bằng `db86458`), CI `main` xanh | Các thay đổi hành vi ở mục 18 chưa được người dùng xác nhận bằng lời (PR đã merge). Chưa kiểm chứng deploy |
-| AI (#6) | **BLOCKED** | CI đỏ do dependency; sửa bằng PR riêng (mục 17) |
+**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Đã audit xong. Đã sửa BE, mới commit ở local, **chưa push, chưa có PR**. AI, FE, Mobile, Admin chưa sửa.
 
-Trạng thái trên GitHub là nguồn đúng nhất. Hãy kiểm tra lại PR trước khi tin file này. Nhật ký: `docs/session-logs/2026-12-05-M13.3.md`. Báo cáo M13.0 (35 phát hiện, roadmap M13.1–M13.9): `docs/audits/M13.0-PRODUCT-GAP-ANALYSIS.md` trong [Docs #4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4).
+**Milestone trước:** M13.3 (Admin Data Quality). Admin FE #5 và BE #50 đã merge. AI #6 vẫn draft, CI đỏ.
 
-**Lưu ý đánh số:** trong roadmap M13.0, "M13.3" là bộ dữ liệu đánh giá. Việc đang gọi là M13.3 ở đây gần với M13.9, kèm một phần M13.1 (quy tắc hiển thị) và M13.2 (AI lọc trạng thái). Bộ dữ liệu đánh giá chưa làm.
+| Phần | Trạng thái |
+|---|---|
+| BE sửa tích hợp AI | **PARTIAL**: commit local `6b5e87c` trên `fix/ai-integration-stability`, worktree `GastroWise/wt-be-ai-fix`. Unit test restaurants 99/99 pass. Chưa có spec riêng, chưa E2E, **chưa push** |
+| AI ghim dependency (sửa CI) | **BLOCKED / chưa làm**: đã có bằng chứng lệch gói, chưa cô lập gói gây lỗi, chưa sửa |
+| Web FE contract Predict Food | **Chưa sửa** (lỗi đã xác nhận, mục 13) |
+| Mobile, Admin | Không thấy lỗi cần sửa; chỉ cần kiểm thử lại sau khi BE đổi status code |
+| M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
+| AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency |
+
+GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
+- `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5, bằng chứng chi tiết)
+- `docs/session-logs/2026-12-05-M13.3.md` (phiên 1–4)
 
 ---
 
 ## 1. Tổng quan đồ án
-
-GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá, lập lộ trình ẩm thực tối ưu theo sở thích, thời gian, ngân sách; có đánh giá cộng đồng và cổng quản trị.
+GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA, collaborative filtering, thời tiết), Copilot hội thoại, nhận diện món ăn qua ảnh, lập lộ trình ẩm thực tối ưu theo thời gian và ngân sách; có đánh giá cộng đồng và cổng quản trị.
 
 ## 2. Kiến trúc và repository
 
@@ -25,268 +30,249 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá, lập lộ
 |---|---|---|
 | Core API | `maanxx/KLTN-123-GastroWise-BE`, `apps/core-service` | NestJS + Mongoose |
 | Planning API | cùng repo, `apps/planning-service` | NestJS |
-| Thư viện chung | cùng repo, `libs/shared` | TS (ingestion, utils) |
+| Thư viện chung | cùng repo, `libs/shared` | TS |
 | Admin portal | `maanxx/KLTN-123-GastroWise-Admin-FE` | Next.js 15, React 19 |
 | Web người dùng | `maanxx/KLTN-123-GastroWise-FE` | Next.js 14 |
 | Mobile | `maanxx/KLTN-123-GastroWise-Mobile` | Expo |
-| AI | `thienthiencute/KLTN-123-GastroWise-AI` | FastAPI |
+| AI | `thienthiencute/KLTN-123-GastroWise-AI` | FastAPI (YOLO, scikit-learn, transformers) |
 | Docs | `thienthiencute/KLTN-123-GastroWise-Docs` | Markdown |
 
-Thư mục `GastroWise/` ở máy local là thư mục cha, **không phải** Git repo. Client đi qua gateway `/api/v1`. `super_admin` đi được mọi route `@Roles('admin')`.
+- Thư mục `GastroWise/` ở máy local là thư mục cha, **không phải** Git repo.
+- Luồng gọi: client → nginx gateway `/api/v1` (proxy_read_timeout 30 giây, `client_max_body_size 10M`) → core-service → AI (`AI_SERVICE_URL`, header `X-Internal-AI-Key`).
+- AI từ chối mọi request thiếu hoặc sai key (401/403). Nếu chưa cấu hình `INTERNAL_AI_KEY`, AI trả 500 (fail-closed).
+- AI deploy bằng Modal (`modal_app.py`, thêm ngày 2026-12-02): `scaledown_window=60`, image cài từ `requirements.txt` không ghim phiên bản.
+- Backend deploy trên Render (`api-gastrowise.onrender.com`, theo cấu hình FE).
 
-Luồng dữ liệu: JSON/JSONL → preview qua API (chạy khô) → import bằng CLI `runRestaurantIngestionPipeline` → quán bị gắn cờ vào hàng chờ duyệt. Không có import qua API.
+## 3. Milestone hiện tại
+Task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
-## 3. Mục tiêu task
+## 4. Mục tiêu task
+Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Predict Food trên Web, Admin, Mobile. Yêu cầu:
+- Sửa đúng nguyên nhân gốc. Không trả HTTP 200 cho request thất bại.
+- Có timeout và xử lý lỗi nhất quán.
+- Không log secret.
+- Không đổi thuật toán hay trọng số khi chưa có bằng chứng.
+- Không tắt test hay guard.
+- Mỗi repo có thay đổi thì một branch và một PR riêng, ghi rõ thứ tự phụ thuộc. Không tự merge, không deploy.
+- Bảng kết quả theo nghiệp vụ; không ghi PASS khi chưa chạy.
 
-Đưa kiểm tra chất lượng dữ liệu và phát hiện trùng lặp vào luồng quản trị (Backend → Admin FE), ẩn dữ liệu chưa xác minh khỏi khu vực công khai và AI.
+## 5. Đã hoàn thành
 
-## 4. Đã hoàn thành
+### 5.1 Phiên 5: audit (chi tiết ở session log)
 
-### 4.1 Backend + AI (phiên 1): kết quả audit trên `origin/main`
+| # | Lỗi | Bằng chứng | Trạng thái |
+|---|---|---|---|
+| F1 | AI `requirements.txt` không ghim phiên bản. Build mới cài `fastapi 0.165.1` + `opentelemetry-api 1.46.0` (và 7 gói khác), nên mọi request trả 500: `TypeError get_logger()` trong `fastapi/telemetry/_asgi.py`. Đây là nguyên nhân CI #6 đỏ | Log CI (danh sách gói xanh/đỏ) | **Chưa sửa**, chưa cô lập gói gây lỗi |
+| F2 | BE `POST /restaurants/search-by-image` nuốt mọi lỗi và trả **201** `{data:[],message:'Lỗi xử lý hình ảnh'}`, kể cả khi thiếu file hoặc AI trả 500. Không có timeout | Probe local | **Đã sửa** (local `6b5e87c`) |
+| F3 | Web `ImageSearchModal.tsx` đọc `data.food_name`/`data.confidence`, nhưng BE trả `detectedFood`, nên modal **luôn báo lỗi** kể cả khi nhận diện đúng | Probe local (key response) + code | **Chưa sửa** (FE) |
+| F4 | Web `app/(main)/ai-nutri/page.tsx`: khi lỗi hoặc không nhận diện được, hiển thị món giả "Phở Bò Tái Nạm" và dinh dưỡng mock | Code | **Chưa sửa** (FE) |
+| F5 | BE `GET /restaurants/weather-recommend`: không có timeout. AI lỗi thì trả thời tiết bịa 28°C với 200. Lat/lon sai thành `NaN` rồi gửi sang AI | Code | **Đã sửa** (local) |
+| F6 | BE `GET /restaurants/recommended`: fallback gán `aiScore 0.85`/`tasteScore 0.8` giả, nên Mobile hiện "80% Hợp gu". Hàm này gọi weather nội bộ không timeout, và khi lỗi dùng mặc định `cool`/28 | Code (Mobile `(tabs)/index.tsx:331-347`) | **Đã sửa** (local) |
+| F7 | BE `POST /restaurants/chat`: khi kết quả AI không khớp quán công khai, BE trả nguyên bản ghi thô của AI. AI `main` vẫn nạp cả quán pending/closed vì #6 chưa merge, nên đây là lỗ hổng hiển thị | Code | **Đã sửa** (local); chưa tái hiện live |
+| F8 | Web `AiWeatherRecommendationCard.tsx`: trạng thái mặc định/fallback hardcode "Mưa rào nhẹ 24°C". Card còn hiển thị tên quán dưới nhãn "món" | Code | **Chưa sửa** (FE) |
+| F9 | AI `weather_service.py`: gọi `requests.get` chặn (timeout 3 giây) bên trong handler async. Open-Meteo lỗi thì im lặng dùng 28°C, code 0 | Code | **Chưa sửa** (AI) |
+| F10 | AI `predict-food`: ảnh hỏng trả 500 kèm `str(e)` thay vì 400 | Log core: AI 500 với file rác | **Chưa sửa** (AI); BE đã ánh xạ 5xx thành 503 |
+| F11 | Modal `scaledown_window=60` gây cold start. Timeout của BE (recommend 2,5 giây, hybrid 3,5, copilot 5) có thể ngắn hơn thời gian cold start | Suy luận; deploy chưa probe được | Chưa xác minh |
+| F12 | Workflow backup BE fail từ 2026-11-30: thiếu secret `BACKUP_MONGO_URI` | Log Actions | Cấu hình repo, người dùng tự xử lý |
+| F13 | `route_optimizer.py` import `ortools`, nhưng `requirements.txt` không có gói này | Code | Chưa kiểm tra fallback |
 
-| # | Phát hiện | Trạng thái sau phiên |
+**Đã xác nhận đang chạy được trên stack local `gastrowise-*`** (image build 2026-11-29, tức trước khi dependency lệch):
+- weather-recommend: 200
+- recommended: 200
+- recommendations/food: 200
+- chat: 201 với cả 3 kiểu payload của client
+- search-by-image với ảnh thật: 201
+
+Vì vậy lỗi người dùng gặp nhiều khả năng xuất hiện ở các bản build mới (Docker, Modal) do F1, cộng với các lỗi contract F2–F4. Đây là suy luận, chưa kiểm chứng trên deploy.
+
+### 5.2 M13.3 (phiên 1–4, đã merge)
+A1–A7, A9, A12, A14 đã sửa: preview data-quality có tra DB, duplicate exact/suspected, quyết định từng bản ghi, review queue + AuditLog, quy tắc hiển thị công khai, lọc endpoint nội bộ cho planning, route Admin `/data-quality`. Chi tiết bảng A1–A14, API, quy tắc quyết định: xem `docs/session-logs/2026-12-05-M13.3.md` và bản trước của file này (commit `1c43ecc`).
+
+Còn mở:
+- A8: AI chỉ nạp quán đã xác minh (#6).
+- A10: endpoint món công khai không lọc theo trạng thái nhà hàng.
+- A11, A13: giá trị tự điền, form gửi điểm 5.0. Thuộc M13.1.
+
+## 6. Chưa hoàn thành
+1. **BE:**
+   - viết spec `restaurants.ai-integration.spec.ts` cho các nhánh lỗi;
+   - chạy `npx jest apps libs`, lint, E2E qua gateway với core build từ nhánh mới (DB test mới, chỉ insert);
+   - push, mở PR.
+2. **AI** (PR riêng, ví dụ `fix/ai-ci-pin-dependencies`):
+   - tái hiện F1 bằng Python 3.12, cô lập gói gây lỗi, ghim phiên bản;
+   - sửa F9 (chạy Open-Meteo trong threadpool; trường tùy chọn `is_estimated` khi dùng giá trị mặc định);
+   - sửa F10 (ảnh hỏng → 400, không trả `str(e)`);
+   - test, CI xanh.
+3. **Web FE** (PR riêng):
+   - F3: modal đọc `detectedFood`/`confidence`;
+   - F4: bỏ món giả, dùng `nutrition` từ BE;
+   - F8: bỏ thời tiết hardcode;
+   - xử lý status 400/503 mới từ BE.
+4. **AI #6:** merge `main` sau khi PR ghim dependency được merge, chạy lại test, chờ CI.
+5. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback).
+6. Bảng kết quả nghiệp vụ trước/sau (yêu cầu của task) chưa lập được, vì chưa chạy E2E sau khi sửa.
+
+## 7. File và module đã thay đổi (phiên 5)
+**BE** (`wt-be-ai-fix`, commit local `6b5e87c`, base `ab5daaf`, 4 file):
+- mới: `apps/core-service/src/restaurants/ai-integration.util.ts`
+- sửa: `restaurants.service.ts` (`searchByImage`, `fetchAiWeather` mới, `getWeatherRecommendation`, `getPersonalizedRecommendations`, `getFallbackRecommendations`, `chatWithAI`), `restaurants.controller.ts` (multer limit + fileFilter cho `search-by-image`), `restaurants.service.spec.ts` (2 test cập nhật theo contract mới)
+
+Không xoá file nào. Các repo khác chưa thay đổi.
+
+## 8. API và database
+
+**Thay đổi API trong commit local (chưa lên GitHub):**
+
+| Endpoint | Trước | Sau |
 |---|---|---|
-| A1 | Endpoint validate không truy vấn DB (`existingDbCandidateCount` luôn 0). Chỉ khớp DB trong pipeline CLI | **Đã sửa** (BE #50) |
-| A2 | Không có duplicate "nghi ngờ" (chỉ khớp chính xác theo key) | **Đã sửa** (BE #50) |
-| A3 | Không có quyết định theo từng bản ghi (valid / review_required / rejected) | **Đã sửa** (BE #50) |
-| A4 | Giá âm, min>max, hoặc chữ không có số bị bỏ qua hoặc lưu nguyên, không cảnh báo | **Đã sửa**: `INVALID_PRICE_RANGE` |
-| A5 | Không có API duyệt/từ chối; `AuditLog` schema có sẵn nhưng không được dùng ở đâu | **Đã sửa**: review queue, review, history |
-| A6 | Owner tạo quán thì quán `open` ngay. Owner tự đổi `status` sang `open` được | **Đã sửa** |
-| A7 | `GET /restaurants` không lọc status mặc định. Ẩn danh truyền `status=all\|pending` được. `nearby` chỉ loại `closed`. Hydrate ID từ AI và fallback dùng `find` không lọc. `findOne` trả cả quán chờ duyệt | **Đã sửa cho API công khai của core** (D-04 của M13.0). Endpoint nội bộ cho planning chưa lọc: xem A12 |
-| A8 | AI `collection.find({})` nạp mọi quán, kể cả closed/pending/quarantine | **Đã sửa** (AI #6) |
-| A9 | Admin FE không gọi API validate, không có review queue, không hiển thị duplicate | **Đã sửa** (Admin FE #5) |
-| A10 | Endpoint món ăn công khai (`GET /dishes`, `/restaurants/menu/all`, `/:id/menu`) không lọc theo trạng thái nhà hàng | **Chưa sửa** (ghi nhận, ngoài phần đã làm) |
-| A11 | DTO vẫn bịa giá/giờ/SĐT mặc định (D-01 của M13.0) | **Không thuộc M13.3**, để M13.1 |
-| A12 | `GET /internal/restaurants/candidates` và `/internal/restaurants/:id` không lọc trạng thái, nên planning-service vẫn nhận được quán closed, pending, cách ly (I-01) | **Đã sửa** phiên 4 (BE `db86458`): cả hai endpoint áp quy tắc hiển thị công khai; `:id` trả 404 cho quán không công khai |
-| A13 | Form thêm quán của Admin gửi cứng `diemTrungBinh: 5.0` (có sẵn trên `main`) | **Chưa sửa**, đề xuất gộp M13.1 |
-| A14 | Form sửa quán `pending` hiện "Đang mở cửa" và cho chọn `open` | **Đã sửa** phiên 3 (Admin FE `4299161`) |
+| `POST /restaurants/search-by-image` | Luôn 201; lỗi trả `{data:[],message}` | Thiếu file hoặc sai MIME → 400. File > 8 MB → 413. AI 4xx (dữ liệu) → 400. AI timeout, 5xx, mất kết nối, sai key → 503. Không nhận diện được → 201 với `detectedFood:null, isConfident:false`. Thành công trả thêm `confidence`, `isConfident`, `nutrition` (chỉ thêm key, key cũ giữ nguyên) |
+| `GET /restaurants/weather-recommend` | Luôn 200; AI lỗi trả thời tiết mặc định | Lat/lon sai hoặc thiếu một trong hai → 400. AI lỗi → 503. Thành công giữ nguyên shape `{weather,data,total}` |
+| `GET /restaurants/recommended` | Fallback có `aiScore`, `tasteScore` giả | Fallback bỏ hai trường đó, thêm `degraded:true`, `fallbackSource`. Vẫn 200 vì danh sách dự phòng là dữ liệu thật |
+| `POST /restaurants/chat` | Có thể trả bản ghi AI thô của quán không công khai | Chỉ trả quán công khai. Fallback thêm `degraded:true` |
 
-Ngoài ra: Web FE không cần sửa vì lọc phía server. Web có sẵn banner "closed" ở trang chi tiết, vẫn dùng được.
+**Ảnh hưởng client đã đánh giá:**
+- Web weather card bắt lỗi rồi giữ card mặc định (F8 vẫn còn).
+- Mobile weather bắt lỗi, không hiện card.
+- Web `RestaurantList`/`SearchFilterBar` bắt lỗi rồi hiện toast.
+- `ImageSearchModal` hiện thông báo lỗi từ BE.
+- `ai-nutri` khi lỗi vẫn hiện món giả cho tới khi sửa F4.
 
-### 4.2 Admin FE (phiên 2)
-- Route mới `/data-quality`, chỉ admin và super_admin (`ADMIN_ONLY_ROUTE_PREFIXES` + sidebar). Tab Preview và tab Hàng chờ duyệt (`?tab=review`).
-- Preview: tệp ≤ 2 MB, timeout 60 giây, thẻ tổng kết, lọc theo quyết định, lỗi theo trường, duplicate exact/suspected.
-- Review queue: phân trang, duyệt/từ chối (từ chối bắt buộc note), lịch sử duyệt.
-- `status=all` ở Restaurants, Menu, Dashboard, AI Insights (hai trang sau không có trong kế hoạch cũ nhưng sẽ đếm thiếu sau khi merge BE #50).
-- Trang Restaurants: badge, bộ lọc "Cần duyệt / Chờ duyệt", quán `pending` hiện "Chờ duyệt" và không có nút bật/tắt, xem lịch sử duyệt trong modal chi tiết (cho quán đã rời hàng chờ).
-- Phiên 3: form sửa quán `pending` hiện nhãn chỉ đọc "Chờ duyệt (đổi qua luồng duyệt)" và không gửi `status`. Helper `isStatusLockedForReview`, `buildEditableStatusPayload` + 2 unit test.
+**Database:** không đổi schema, không migration, không kết nối DB thật.
 
-### 4.3 Backend (phiên 2)
-- Phát hiện: Express giới hạn body JSON 100 KB nên preview lớn bị **413**, dù DTO nhận `rawContent` 2 MiB. Sửa bằng commit `9e0fcaf` trên BE #50: giới hạn 3 MB cho JSON/urlencoded, áp dụng cho **mọi route core-service**.
-
-## 5. Chưa hoàn thành
-
-- CI AI #6 đỏ (mục 13). Sửa bằng PR riêng, sau đó cập nhật và merge #6. Cho đến khi đó, AI service trên `main` vẫn nạp cả quán chưa xác minh (A8 chưa lên `main`).
-- Chưa kiểm chứng deploy thực tế của Admin FE (Vercel) và BE sau khi merge.
-- A10: endpoint món công khai chưa lọc theo trạng thái nhà hàng.
-- A11, A13 (giá trị tự điền / điểm 5.0): thuộc M13.1.
-- M13.1 còn lại: DTO không bịa dữ liệu, xử lý giá thiếu, fallback trung thực, lịch trình.
-- M13.2, bộ dữ liệu đánh giá, M13.4–M13.8 theo roadmap.
-
-## 6. File / module đã thay đổi
-
-**Admin FE** (14 file, +1479/−17 so với `main`; BE 20 file, +2551/−38): mới `src/app/data-quality/page.tsx`, `src/modules/data-quality/{PreviewPanel,ReviewQueuePanel,ReviewHistoryModal}.tsx`, `src/shared/lib/data-quality.ts`, `src/shared/lib/__tests__/data-quality.test.ts`; sửa `src/app/{page,restaurants/page,menu/page,ai-insights/page}.tsx`, `src/shared/components/layout/AdminLayout.tsx`, `src/shared/lib/auth.ts`, `src/shared/lib/__tests__/auth.test.ts`, `tsconfig.test.json`. Không xoá file.
-
-**BE phiên 4 (`db86458`):** sửa `apps/core-service/src/internal/internal-restaurants.controller.ts`; mới `internal-restaurants.controller.spec.ts` (12 test).
-
-**BE phiên 2:** mới `apps/core-service/src/http-body-limit.ts` + `.spec.ts`; sửa `apps/core-service/src/main.ts`.
-
-**BE phiên 1 (`ac1aacf`):** mới `restaurant-visibility.ts`, `auth/optional-jwt-auth.guard.ts`, `ingestion.duplicate-review.ts`, 2 DTO review, 2 spec; sửa service/controller/module/schema nhà hàng và `libs/shared/src/ingestion/*`.
-
-**AI:** sửa `app/db/mongo.py`, mới `tests/test_verified_data_only.py`.
-
-## 7. API và database
-
-**API (đều tương thích ngược; key cũ của response giữ nguyên):**
-
-| Endpoint | Quyền | Thay đổi |
-|---|---|---|
-| `POST /restaurants/data-quality/validate` | admin, super_admin | Thêm `recordDecisions[]`, `decisionSummary`, `duplicateLookup`, `dataQualitySummary.duplicateCandidates.suspectedCount`. Vẫn chạy khô, chỉ đọc DB |
-| `GET /restaurants` | công khai | Mặc định chỉ trả quán công khai. `status=all\|closed\|pending` chỉ có tác dụng với admin đã xác thực |
-| `GET /restaurants/:id` | công khai | Quán pending, đang review hoặc bị từ chối trả 404, trừ admin và chính owner. Quán `closed` thường vẫn xem được |
-| `GET /restaurants/nearby`, recommended, weather, chat, food-recommendations | công khai | Áp quy tắc hiển thị |
-| `GET /restaurants/admin/review-queue?page&limit` | admin | **Mới**. Gồm quán `requiresManualReview` hoặc `pending`. Trả giá trị thô, không bịa |
-| `PATCH /restaurants/:id/review` `{decision:'approve'\|'reject', note?}` | admin | **Mới**. Bắt buộc có note khi reject. Ghi AuditLog trước, ghi lỗi thì không áp dụng quyết định |
-| `GET /restaurants/:id/review-history` | admin | **Mới**. Đọc từ AuditLog |
-| `GET /internal/restaurants/candidates` | nội bộ (planning) | Áp quy tắc hiển thị, kể cả cùng `$near` (giữ ở cấp ngoài, không dùng `$and`) |
-| `GET /internal/restaurants/:id` | nội bộ (planning, chỉ dùng cho "thêm điểm dừng") | Quán closed, pending, bị cờ hoặc bị từ chối trả 404. Planning đã đổi 404 thành "không tìm thấy" nên không cần sửa. Điểm dừng đã lưu là bản chụp, không bị ảnh hưởng |
-
-Quy tắc quyết định (`REVIEW_REQUIRED_WARNING_CODES`):
-- `rejected`: lỗi normalizer (thiếu tên, thiếu ID nguồn, sai rating…) hoặc lặp chính xác một bản ghi trước trong cùng batch.
-- `review_required`: quarantine theo trạng thái nguồn, `MISSING_ADDRESS`, `INCOMPLETE_ADDRESS`, `INVALID_OR_MISSING_COORDINATES`, `AMBIGUOUS_RATING_SCALE`, `INVALID_PRICE_RANGE`, trùng chính xác với quán trong DB nhưng khác ID nguồn, hoặc nghi trùng.
-- `valid`: còn lại. Thiếu giá, ảnh, giờ, tags, SĐT chỉ ghi vào `missingOptionalFields`.
-- Nghi trùng: tên giống nhau ≥ 0.7 (Dice, đã bỏ dấu) trong bán kính **150 m**, hoặc cùng SĐT (9 số cuối), hoặc cùng tên + địa chỉ sau khi bỏ dấu.
-- Approve: `status=open`, `requiresManualReview=false`, `reviewStatus=approved`, xoá `quarantineReason`. Reject: `status=closed`, `reviewStatus=rejected`, `quarantineReason=REJECTED_BY_ADMIN`.
-
-**Database:** chỉ thêm field tuỳ chọn `reviewStatus`, `reviewedAt`, `reviewedBy`, `reviewNote`. Collection `auditlogs` tự tạo khi ghi lần đầu. **Không migration, không backfill, không thêm index.** Rollback: revert commit. Không kết nối DB thật nào trong phiên.
-
-## 8. Nghiệp vụ và quyết định đã thống nhất
-
-Phiên 3: người dùng xác nhận kế hoạch Admin FE M13.3, yêu cầu "nếu phát hiện vấn đề ngoài phạm vi hoặc cần thay đổi nghiệp vụ, dừng lại và hỏi". Vì phần này đã có sẵn ở PR #5, phiên 3 dùng tiếp worktree, branch, PR đó thay vì tạo bản trùng.
-
-Người dùng xác nhận trong phiên 2:
-- Một route `/data-quality` có 2 tab.
-- Sửa lỗi 100 KB bằng commit trên nhánh BE #50.
-- Kiểm tra E2E bằng MongoDB local trong Docker.
-
-Quyết định kỹ thuật:
-- Không thêm import qua API; giữ pipeline CLI (ledger, rollback).
-- Role lấy từ JwtStrategy (kiểm tra DB), không tin payload token.
-- Ghi audit trước khi cập nhật nhà hàng; ghi audit lỗi thì từ chối quyết định.
-- Quán `closed` thường vẫn xem được theo ID, chỉ ẩn khỏi danh sách.
-- Quán do owner tạo vào `pending` chờ duyệt (thay đổi nghiệp vụ, **cần xác nhận khi review**).
-- Quán `pending` chỉ đổi trạng thái qua luồng duyệt (bảng, modal chi tiết, form sửa). Quán bị cờ nhưng `status` là `open`/`closed` vẫn đổi được trạng thái; việc này không gỡ cờ duyệt.
-
-## 9. Hiển thị công khai (tóm tắt)
-
-`status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'`. BE: `restaurant-visibility.ts`. AI: `PUBLIC_RESTAURANT_QUERY`.
+## 9. Nghiệp vụ và quyết định
+- Lỗi AI hoặc upstream thì trả 4xx/5xx đúng nghĩa. Fallback chỉ dùng khi nó là dữ liệu thật (danh sách quán gần, quán đánh giá cao, tìm theo từ khóa), và phải có cờ `degraded`.
+- Không bịa điểm AI, không bịa thời tiết. Thời tiết chỉ là tín hiệu phụ cho gợi ý cá nhân hóa: lỗi thì bỏ qua.
+- Không đổi thuật toán hay trọng số recommendation (không có bằng chứng cho thấy chúng gây lỗi).
+- Sửa CI AI bằng PR riêng, không sửa trong #6 (người dùng đã quyết định ở phiên 4).
+- Các quyết định M13.3 vẫn giữ: quán owner tạo vào `pending`; quán `closed` vẫn xem được theo ID; giới hạn body 3 MB. **Ba thay đổi hành vi này vẫn chờ người dùng xác nhận** (mục 18).
+- Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
 
-**Phiên 4, sau khi sửa A12 (BE `db86458`, Admin FE `4299161`), DB mới trong container `gw-m13-3-e2e-mongo`:**
-
-| Hạng mục | Kết quả |
-|---|---|
-| BE `npx jest apps libs` | 52 suites / 469 tests pass (trước: 51 / 457) |
-| Spec mới chạy với controller cũ | 9/12 fail (xác nhận test bắt được lỗi) |
-| BE `npx tsc -p tsconfig.build.json --noEmit` | sạch |
-| BE `npx tsc --noEmit` | chỉ lỗi cũ trong 7 file spec |
-| ESLint | spec mới sạch; controller giữ nguyên số lỗi cũ (10) |
-| Endpoint nội bộ với MongoDB thật (`gw_m13_3_s4_internal`) | 15/15 pass |
-| API E2E (`gw_m13_3_s4_api2`) | 35/35 pass |
-| UI E2E (`gw_m13_3_s4_ui2`) | 26/26 pass |
-| E2E form sửa | 5/5 pass |
-| CI BE #50 | xanh (`db86458`) |
-| CI `main` sau merge | BE `ab5daaf` xanh; Admin FE `ae89789` xanh |
-
-**Chạy lại trong phiên 4, trước khi sửa (không đổi mã, Admin FE `4299161` + BE `9e0fcaf`):**
-
-| Hạng mục | Kết quả |
-|---|---|
-| Admin FE `npm test` | 35/35 pass (11 suite) |
-| Admin FE `npx tsc --noEmit` | sạch (exit 0) |
-| Admin FE `npm run lint` | 0 lỗi, 11 warning (cũ) |
-| Admin FE `npm run build` | thành công |
-| API E2E (core local + MongoDB Docker, DB mới `gw_m13_3_s4_api`) | 35/35 pass |
-| UI E2E (Edge headless, `next start`, DB mới `gw_m13_3_s4_ui`) | 26/26 pass |
-| E2E form sửa quán chờ duyệt | 5/5 pass |
-
-Ảnh `05-review-queue.png` từng cho thấy gạch chân sai tab. Đo lại: `aria-selected` đúng ngay khi bấm, màu và gạch chân đúng sau khoảng 1 giây; mở thẳng `?tab=review` cũng đúng. Ảnh bị chụp lúc hiệu ứng `transition-colors` đang chạy, không phải lỗi ứng dụng.
-
-**Chạy trong phiên 3:**
-
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
-| Admin FE `npm test` | 35/35 pass (11 suite) | `4299161` |
-| Admin FE `npx tsc --noEmit` | sạch | `4299161` |
-| Admin FE `npm run lint` | 0 lỗi, 11 warning | `4299161` |
-| Admin FE `npm run build` | thành công | `4299161` |
-| API E2E | 35/35 pass | BE `9e0fcaf`, core local + MongoDB Docker |
-| UI E2E (Edge headless, `next start`) | 26/26 pass | mã bằng `4299161` (chạy trước khi commit) |
-| E2E form sửa | 5/5 pass; trước khi sửa 1/3 (2 check fail, tái hiện A14) | như trên |
-| CI Admin FE #5, BE #50 | xanh | `4299161`, `9e0fcaf` |
-| CI AI #6 | **đỏ** (4 check fail) | `bdc21f8` |
+| BE `npx tsc -p tsconfig.build.json --noEmit` | sạch | `6b5e87c` |
+| BE `npx jest apps/core-service/src/restaurants` | 10 suites / 99 tests pass. Trước khi cập nhật 2 test cũ: 2 fail (test mô tả hành vi cũ) | `6b5e87c` |
+| ESLint file mới | không báo lỗi | `6b5e87c` |
+| Probe local trước khi sửa (stack `gastrowise-*`, image cũ) | Xem mục 5.1 và session log | image 2026-11-29 |
 
-**Từ phiên trước, không chạy lại:**
+**Chưa chạy:**
+- BE `npx jest apps libs` toàn bộ;
+- spec mới cho các nhánh lỗi;
+- E2E qua gateway với code mới;
+- CI BE;
+- mọi test AI (Python 3.12) và tái hiện F1 ở local;
+- deploy Render/Modal (probe bị từ chối quyền);
+- UI Web, Mobile, Admin.
 
-| Hạng mục | Kết quả | Áp dụng cho |
-|---|---|---|
-| BE `npx jest apps libs` | 51 suites / 457 tests pass (phiên 2) | `9e0fcaf` |
-| BE `npx tsc --noEmit` | chỉ lỗi cũ trong 7 file spec (phiên 2) | `9e0fcaf` |
-| AI unittest local | 43 OK (phiên 1) | `bdc21f8` |
-
-**Chưa kiểm chứng:** deploy thực tế sau merge (Vercel Admin FE, BE); planning-service tạo lịch trình end-to-end với core mới (mới kiểm tra endpoint core mà planning gọi); gateway nginx và Docker stack đầy đủ; MongoDB Atlas; Admin FE chạy với BE `main` (kịch bản chỉ merge Admin FE); lịch trình/planning-service; web người dùng và mobile; hiệu năng với 5000 bản ghi; phân trang hàng chờ nhiều hơn 1 trang trên UI; không có component test React.
-
-Lỗi cũ trên main (không sửa): 4 suite legacy trong `src/` của BE (ghi nhận phiên 1); lỗi tsc ở 7 file spec BE; 11 warning lint Admin FE.
+**Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE.
 
 ## 11. Branch, commit, PR
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
-| Admin FE | `feat/m13-3-admin-data-quality` | `4299161` (sau `85f0ed4`), merge `ae89789` | [#5](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/5) **đã merge** |
-| BE | `feat/m13-3-admin-data-quality` | `db86458` (sau `9e0fcaf`, `ac1aacf`), merge `ab5daaf` | [#50](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/50) **đã merge** |
+| BE | `fix/ai-integration-stability` (**chỉ local**, worktree `wt-be-ai-fix`) | `6b5e87c` | chưa có |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
-| Docs (handoff) | `docs/m13-3-session-handoff` | xem PR (commit mới nhất trên nhánh) | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
+| Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
+| Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
+
+`origin/main` lúc bàn giao: BE `ab5daaf`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-
-Kiểm tra cuối phiên 4 (2026-12-05): Admin FE #5 và BE #50 **đã merge** bởi tài khoản người dùng, không có review chính thức trên GitHub. CI `main` của cả hai xanh. AI #6 draft, 4 check đỏ. Docs #4, #5 mở. FE và Mobile không có PR mở.
-
-`origin/main`: BE `ab5daaf`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
-
-Lần CI trên BE `main` trước đó (`b7b16c4`, 2026-12-05 01:32 UTC) **đỏ**, chưa tìm nguyên nhân; lần mới (`ab5daaf`) xanh.
-
-Mọi worktree và clone chính đều sạch, không có commit chưa push, không có stash.
+Không có PR nào mới được merge trong phiên 5. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
-
-1. **CI AI #6 đỏ.** Mọi request trả 500: `fastapi/telemetry/_asgi.py` gọi `_logs.get_logger(...)` → `TypeError`. `requirements.txt` không ghim phiên bản. Lần chạy xanh trên main (2026-12-02) cài `fastapi 0.165.0` + `opentelemetry-api 1.45.3`; lần chạy đỏ của PR cài `0.165.1` + `1.46.0`. Diff của PR chỉ đụng `app/db/mongo.py` và một file test, nên nhiều khả năng do lệch dependency (chưa tái hiện trên main, chưa xác định gói nào gây ra). Image Docker build mới có thể gặp cùng lỗi.
-2. **Bảo mật:** URL `origin` của clone local BE, FE, Admin-FE, Mobile, AI chứa credential dạng plaintext (kiểm tra lại ở phiên 3, vẫn còn; Docs thì không). Nên thu hồi token và dùng `gh auth`. Token không được ghi vào tài liệu nào.
-3. Admin FE chỉ tải 100 quán đầu; bộ lọc "Cần duyệt" ở trang Restaurants chỉ lọc trong số đó. Hàng chờ duyệt thì phân trang đầy đủ.
-4. Owner trong Admin portal chỉ thấy quán công khai trong danh sách; quán chờ duyệt của họ không hiện.
-5. Nút "Mở cửa lại" không gỡ `requiresManualReview`; phải duyệt qua trang Chất lượng dữ liệu.
-6. UI vẫn hiển thị giá trị mặc định tự điền (giờ, giá, tag, điểm) cho quán thiếu dữ liệu: thuộc M13.1.
-7. Preview: tra cứu nearby giới hạn 20 tài liệu mỗi bản ghi (`duplicateLookup.truncated`).
-8. A10: món của quán bị ẩn vẫn lộ qua endpoint món.
-9. ~~A12~~ đã sửa (`db86458`). Lịch trình đã lưu trước đó vẫn giữ bản chụp quán cũ (không tự xoá điểm dừng). Chưa chạy planning-service end-to-end.
-10. `requirements.txt` của AI cũng được `Dockerfile` và `modal_app.py` dùng: build image mới có thể gặp lỗi như CI (suy luận, chưa thử).
-11. Chủ quán thêm quán trên Admin portal: báo thành công nhưng quán không hiện trong danh sách của họ (suy ra từ mục 4; chưa chạy UI luồng này).
+1. F1 (AI dependency): mọi bản build AI mới (CI, Docker, Modal) có thể trả 500 cho mọi request.
+2. F3, F4, F8 (Web): Predict Food trên Web hiển thị sai hoặc giả.
+3. Commit BE `6b5e87c` **chỉ có ở local**: mất máy hoặc xoá worktree là mất. Push ngay khi đã kiểm thử đủ.
+4. Sau khi BE mới lên, weather trả 503 khi AI lỗi. Web vẫn hiện card thời tiết hardcode (F8) cho tới khi FE được sửa.
+5. **Bảo mật:** URL `origin` của các clone local BE, FE, Admin-FE, Mobile, AI chứa token GitHub dạng plaintext. Cần thu hồi token và dùng `gh auth`.
+6. Backup MongoDB theo lịch không chạy từ 2026-11-30 (F12).
+7. Stack local `gastrowise-*` chạy image build ngày 2026-11-29 từ các clone chính ở nhánh cũ, nên không phản ánh `main` hiện tại. Log của container AI dừng ghi từ 11:05.
+8. Rủi ro M13.3 còn mở:
+   - A10: món của quán bị ẩn vẫn lộ qua endpoint món;
+   - Admin chỉ tải 100 quán đầu;
+   - owner không thấy quán chờ duyệt của mình;
+   - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- BE PR (sửa tích hợp) độc lập về build. Nhưng Web FE cần sửa F3/F4 để tận dụng `confidence`/`nutrition` và xử lý 400/503. FE PR nên merge **sau hoặc cùng lúc** với BE PR.
+- AI PR ghim dependency phải merge trước khi cập nhật AI #6.
+- BE đã lọc hiển thị khi hydrate ID từ AI. Sau khi sửa F7, quán chưa xác minh không lộ ra kể cả khi #6 chưa merge.
 
-- Admin FE (`ae89789`) gọi API mới của BE (`ab5daaf`): cả hai đã ở `main`. Môi trường deploy phải chạy BE mới thì trang `/data-quality` mới hoạt động (chưa kiểm chứng).
-- AI #6 độc lập về chức năng (lọc ở tầng AI); core đã lọc lại khi hydrate ID từ AI, nên quán chưa xác minh không lộ ra client kể cả khi AI chưa merge.
+## 15. Thứ tự triển khai đề xuất
+1. AI: PR ghim dependency, cộng F9, F10 nếu người dùng đồng ý gộp; CI xanh.
+2. BE: PR `fix/ai-integration-stability`.
+3. Web FE: PR sửa F3, F4, F8.
+4. AI #6: merge `main` vào nhánh, CI xanh.
 
-## 15. Thứ tự triển khai
-
-1. ~~Admin FE #5~~ (đã merge, `ae89789`). 2. ~~BE #50~~ (đã merge, `ab5daaf`). 3. PR sửa CI AI → cập nhật AI #6 → merge khi CI xanh. Rollback: revert merge commit; không có migration.
+Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
-
-- Không merge PR khi chưa được người dùng cho phép. Không push thẳng `main`.
-- Không kết nối MongoDB Atlas production. Không migration/import trên DB thật.
-- Không làm lại phần đã có trong #5, #50, #6. #5 và #50 đã merge: sửa tiếp thì tạo branch mới từ `origin/main`, không commit lên nhánh cũ.
-- Không gộp M13.1 vào M13.3.
-- Không chuyển nhánh các clone chính của người dùng; dùng worktree.
-- Không ghi PASS khi chưa chạy test.
+- Không merge PR. Không push thẳng `main`. Không deploy production.
+- Không kết nối MongoDB Atlas hoặc production. Không migration, import hay xoá dữ liệu thật.
+- Không đụng container `gastrowise-*` (không restart, không rebuild) nếu người dùng chưa cho phép.
+- Không chuyển nhánh các clone chính; dùng worktree.
+- Không tắt test, guard, validation. Không ghi PASS khi chưa chạy.
+- Không ghi secret vào tài liệu, log hay commit.
+- Không làm lại phần audit phiên 5 (mục 5.1), M13.3 (#5, #50), hay M13.0.
+- Không gọi backend deploy khi chưa có quyền rõ ràng (đã bị từ chối một lần).
 
 ## 17. Phiên tiếp theo
 
 **Trước khi code:**
-1. Đọc file này từ branch `docs/m13-3-session-handoff` (nếu Docs #5 chưa merge) và `docs/session-logs/2026-12-05-M13.3.md`.
-2. `git fetch` mọi repo. Kiểm tra AI #6, Docs #4, #5 và `main` của BE, Admin FE (commit mới, CI).
-3. Trình kế hoạch, chờ người dùng xác nhận, hỏi mục 18.
+1. Đọc file này và `docs/session-logs/2026-12-06-AI-INTEGRATION.md` từ nhánh `docs/m13-3-session-handoff` (nếu Docs #5 chưa merge).
+2. `git fetch` mọi repo. Kiểm tra AI #6, Docs #4, #5, và `main` của các repo (commit mới, CI).
+3. Kiểm tra worktree `GastroWise/wt-be-ai-fix` còn commit `6b5e87c` (`git -C wt-be-ai-fix log --oneline -1`).
 
-**Không làm lại:** Admin FE M13.3 (#5 đã merge), BE M13.3 + A12 (#50 đã merge), AI #6 (chỉ sửa CI), M13.0, các vòng E2E phiên 3–4.
+**Việc 1: hoàn tất BE** (worktree `wt-be-ai-fix`, nhánh `fix/ai-integration-stability`).
+- Viết `apps/core-service/src/restaurants/restaurants.ai-integration.spec.ts`, dựa theo mẫu của `restaurants.recommendation.spec.ts`:
+  - search-by-image: thiếu file → 400; sai MIME → 400; AI 422 → 400; AI 500 hoặc timeout → 503; không nhận diện được → `isConfident:false`; thành công có `confidence`/`nutrition`; có truyền timeout.
+  - weather: lat sai hoặc thiếu lon → 400; AI lỗi → 503; thiếu `weather` → 503; chỉ hydrate quán công khai.
+  - recommended: weather lỗi thì hybrid vẫn được gọi mà không có `weather_type`; fallback có `degraded` và không có `aiScore`/`tasteScore`.
+  - chat: id quán không công khai bị loại; fallback có `degraded`.
+- Chạy `npx jest apps libs`, tsc, eslint.
+- E2E: core build từ worktree, MongoDB Docker mới (giống `m13-3-e2e/session3/README.md`, chỉ insert), AI chạy local. Lập bảng trước/sau theo nghiệp vụ.
+- Push, mở PR với commit message `[feat]: thien fix AI integration stability`. Có thể amend để bỏ chữ "(WIP, not pushed)" trước khi push.
 
-**Việc 1 — sửa CI AI (repo `thienthiencute/KLTN-123-GastroWise-AI`).**
-- Tạo worktree từ `origin/main`, ví dụ `GastroWise/wt-ai-ci`, branch `fix/ai-ci-pin-dependencies`. Đề xuất PR riêng vào `main`, merge xong cập nhật #6.
-- Tái hiện bằng venv Python 3.12 sạch. Lỗi: `TypeError: get_logger() ...` trong `fastapi/telemetry/_asgi.py`. CI xanh trên main (2026-12-02) cài `fastapi 0.165.0` + `opentelemetry-api 1.45.3`; CI đỏ cài `0.165.1` + `1.46.0`. Chưa xác định gói gây lỗi.
-- Nghiệm thu: unittest, contract test, smoke test MongoDB cô lập, CI xanh.
+**Việc 2: AI ghim dependency** (worktree `wt-ai-ai-fix`, tạo nhánh `fix/ai-ci-pin-dependencies`).
+- Cần Python 3.12. Máy chỉ có 3.9, nên dùng container `python:3.12-slim` (đặt tên riêng, mount worktree read-only). Pip cache có sẵn trong volume `gw-aifix-pipcache`. Cài như CI: torch CPU từ `download.pytorch.org/whl/cpu`, rồi `requirements-dev.txt`. Mất hơn 10 phút: chạy nền.
+- Tái hiện `TypeError get_logger` với gói mới nhất. Thử hạ riêng `fastapi==0.165.0`, hoặc `opentelemetry-api==1.45.3`, để tìm gói gây lỗi.
+- Ghim phiên bản trong `requirements.txt`, dựa trên bộ gói của lần CI xanh (`fastapi 0.165.0`, `opentelemetry-api 1.45.3`, `starlette 1.10.0`, `pydantic 2.14.4`, `uvicorn 0.55.0`, `transformers 5.25.0`, `ultralytics 8.4.225`, `scikit-learn 1.9.1`, `pandas 3.1.2`, `numpy 2.5.4`, `pymongo 4.20.2`). Danh sách đầy đủ lấy lại từ log Actions của run `main` 2026-12-02.
+- Hỏi người dùng có gộp F9, F10 vào PR này không, hay để PR riêng.
+- Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
-**Việc 2 — hoàn tất AI #6:** sau khi PR sửa CI merge, cập nhật nhánh #6 từ `main` (merge, không rebase ép), chạy lại unittest, chờ CI xanh, chuyển ready nếu người dùng đồng ý. Người dùng tự merge.
+**Việc 3: Web FE** (worktree `wt-fe-ai-fix`, tạo nhánh `fix/ai-integration-contract`).
+- F3: `src/components/layout/ImageSearchModal.tsx` đọc `detectedFood`/`confidence`.
+- F4: `src/app/(main)/ai-nutri/page.tsx` bỏ "Phở Bò Tái Nạm", dùng `nutrition` từ BE, hiện thông báo lỗi thật.
+- F8: `src/components/features/restaurant/AiWeatherRecommendationCard.tsx` bỏ thời tiết hardcode.
+- Chạy test, lint, build của FE.
 
-**Việc 3 — M13.1** (M13.3 phần BE/Admin đã merge): cập nhật prompt mục 8 của audit (phần quy tắc hiển thị và A12 đã làm), thêm A10, A13. Branch mới từ `origin/main` của BE, ví dụ `feat/m13-1-truthful-visible-restaurant-data`.
+**Việc 4:** cập nhật AI #6 sau Việc 2. **Việc 5:** M13.1 (A10, A11, A13).
 
-**Worktree sẵn có** trong `GastroWise/`: `wt-admin-m13-3`, `wt-be-m13-3` (nhánh đã merge; `node_modules` là symlink sang clone BE chính; có `dist/`, `.next/` bị gitignore), `wt-docs-m13-3` (nhánh handoff, còn dùng). Có thể xoá hai worktree đã merge bằng `git worktree remove` khi người dùng đồng ý. Hai worktree cũ của AI và FE trong scratchpad ở trạng thái `prunable`.
+**Worktree hiện có** (trong `GastroWise/`):
 
-**Clone chính** (không chuyển nhánh): BE `feature/phase-2-3-1-auth-hardening`, Admin-FE và Mobile `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`, FE và AI `main`.
+| Worktree | Trạng thái | Ghi chú |
+|---|---|---|
+| `wt-be-ai-fix` | nhánh `fix/ai-integration-stability`, commit local | `node_modules` symlink sang clone BE chính, cùng lockfile |
+| `wt-ai-ai-fix` | detached `3f56549`, sạch | |
+| `wt-fe-ai-fix` | detached `a106c33`, sạch | |
+| `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
+| `wt-admin-ai-fix` | detached `ae89789`, sạch | |
+| `wt-docs-m13-3` | nhánh handoff | còn dùng |
+| `wt-admin-m13-3`, `wt-be-m13-3` | nhánh đã merge | không commit vào đây; xoá khi người dùng đồng ý |
 
-**E2E:** script ở `GastroWise/m13-3-e2e/` (chỉ local). Bản dùng được ở `m13-3-e2e/session3/` có `README.md`; seed chỉ insert vào DB mới, không xoá gì. `reset-seed.sh` cũ **xoá** dữ liệu và trỏ đường dẫn cũ: không dùng. Container `gw-m13-3-e2e-mongo` đã dừng, còn các DB test `gw_m13_3_e2e`, `gw_m13_3_s3_*`, `gw_m13_3_s4_api`, `gw_m13_3_s4_ui`, `gw_m13_3_s4_internal`, `gw_m13_3_s4_api2`, `gw_m13_3_s4_ui2` (chỉ dữ liệu test, chỉ local). `make-env.sh` tạo `core.env`/`hash.txt` chứa secret tạm: xoá sau khi dùng. Script kiểm tra endpoint nội bộ phiên 4 nằm trong scratchpad, có thể đã mất (15 check, mô tả ở mục 10). Các container `gastrowise-*` là của người dùng, không đụng.
+**Clone chính** (không chuyển nhánh): BE `feature/phase-2-3-1-auth-hardening`, Admin-FE và Mobile `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`, FE và AI `main`. Tất cả sạch.
 
-Admin FE: `AGENTS.md` yêu cầu đọc `node_modules/next/dist/docs/`, thư mục này không có ở Next 15.5.29.
+**E2E:** script M13.3 ở `GastroWise/m13-3-e2e/session3/` (có README). `reset-seed.sh` cũ **xoá dữ liệu**: không dùng. `make-env.sh` tạo file secret tạm: xoá sau khi dùng.
 
 ## 18. Câu hỏi cần người dùng xác nhận
-
-Ba thay đổi hành vi dưới đây **đã lên `main`** (BE #50 merge). Nếu người dùng không đồng ý, cần PR mới từ `origin/main`:
-- Quán owner tạo vào `pending` chờ admin duyệt.
-- Giới hạn body 3 MB cho mọi route core-service (không chỉ route preview).
-- Planning không cho thêm quán `closed` thường làm điểm dừng mới.
-
-Câu hỏi khác:
-- Sửa CI AI bằng PR riêng (đề xuất) hay trong #6? Người dùng đã nói "AI #6 giữ riêng, không sửa dependency trực tiếp trong PR này", nên mặc định là PR riêng.
-- Có xoá worktree `wt-admin-m13-3`, `wt-be-m13-3` đã merge không?
-- Thu hồi token GitHub đang nằm trong URL `origin` của 5 clone (mục 13.2)?
-- Owner có cần thấy quán chờ duyệt của mình trong Admin portal không?
-- Đánh số lại milestone cho khớp roadmap M13.0?
+1. Cho phép push BE `fix/ai-integration-stability` và mở PR sau khi chạy đủ test (Việc 1)?
+2. Ba thay đổi status code (search-by-image 400/413/503, weather 400/503, cờ `degraded`) có chấp nhận được với các client hiện tại không?
+3. Gộp F9, F10 vào PR ghim dependency AI, hay tách PR riêng?
+4. Có cho phép probe backend deploy (Render) và AI (Modal) bằng request chỉ đọc để xác minh F11 không? (Đã bị auto-mode từ chối.)
+5. Có cho phép rebuild stack local `gastrowise-*` từ code mới để E2E không, hay dựng một stack riêng?
+6. Thu hồi token GitHub trong URL `origin` của 5 clone, và cấu hình secret `BACKUP_MONGO_URI`?
+7. Ba thay đổi hành vi M13.3 đã merge (owner tạo quán vào `pending`; giới hạn body 3 MB; planning không thêm quán `closed`) có giữ không?
+8. Có xoá worktree `wt-admin-m13-3`, `wt-be-m13-3` không?
