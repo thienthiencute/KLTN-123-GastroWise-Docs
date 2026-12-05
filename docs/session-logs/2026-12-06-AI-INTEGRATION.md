@@ -61,3 +61,77 @@ Log của container `gastrowise-ai-service` dừng ghi từ 11:05 (Docker Deskto
 
 ## Dang dở
 Xem handoff mục 17.
+
+---
+
+# Phiên 6 (2026-12-06): Phase A, hoàn tất BE
+
+Đánh giá phase: **XONG, chờ review** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51)). Task tổng thể vẫn PARTIAL.
+
+## Khôi phục
+- GitHub khớp với handoff phiên 5: `main` các repo không đổi, không PR mới; Docs #4, #5 mở; AI #6 draft, 4 check đỏ.
+- Worktree `wt-be-ai-fix` còn `6b5e87c`, sạch. Các worktree `*-ai-fix` khác detached ở `origin/main`, sạch.
+- Stack `gastrowise-*` được khởi động lại lúc 22:37 ngày 05/12 (Docker Desktop), vẫn image ngày 29/11. Không đụng tới.
+
+## Đã làm
+1. Đọc lại diff `6b5e87c`. Đọc code client trên `main`:
+   - Web: weather card `catch` rồi giữ card mặc định (F8); `RestaurantList`/`SearchFilterBar` `catch` rồi hiện toast; `ImageSearchModal` đọc sai key (F3).
+   - Mobile: weather `catch` thì ẩn card; badge "Hợp gu" chỉ hiện khi có `tasteScore`.
+   - Admin: chỉ dùng chat.
+   - Kết luận: giữ status 400/413/503, vì chúng đúng với lỗi thực tế và mọi client đều xử lý được.
+2. Viết `restaurants.ai-integration.spec.ts` (38 test):
+   - tầng service: mock `HttpService` với lỗi kiểu axios (status/code);
+   - tầng HTTP: controller thật + supertest, kiểm tra multer sai MIME → 400 và > 8 MB → 413.
+3. Kiểm tra spec có tác dụng: tạm đặt service và controller về bản `ab5daaf`, chạy spec thì **33/38 fail**; sau đó khôi phục từ bản sao lưu, diff xác nhận đã khôi phục đúng.
+4. Thêm type `AiPredictFoodResponse`, `AiWeatherResponse` thay cho `any`; bỏ biến `aiBaseUrl` thừa trong `chatWithAI`.
+5. E2E local, không đụng stack `gastrowise-*`:
+   - core build từ nhánh (port 3111) và từ `ab5daaf` (port 3112, lấy bằng `git archive` vào scratchpad);
+   - MongoDB test `gw-m13-3-e2e-mongo` (port 27117), 2 DB mới chỉ insert: 1 quán mở, 1 quán đóng, 1 quán cách ly;
+   - AI giả lập `stub-ai.mjs` (port 5199), kiểm tra khóa nội bộ như AI thật;
+   - secret ngẫu nhiên dùng một lần, quyền 600, không in ra.
+6. Commit `ffc9b55` phía trên `6b5e87c` (không amend). Push qua URL sạch, credential từ `gh`. Mở PR #51, base `main`.
+
+## Bằng chứng E2E (core `main` → core nhánh mới)
+| Case | `main` | Nhánh mới |
+|---|---|---|
+| P2 không gửi file | 201 `Lỗi xử lý hình ảnh` | 400 |
+| P3 gửi PDF | 201, PDF được chuyển sang AI | 400, không gọi AI |
+| P4 ảnh 9 MB | 201, ảnh được chuyển sang AI | 413, không gọi AI |
+| P5 AI không nhận diện được | 201 `{data:[],message}` | 201 `detectedFood:null, isConfident:false, confidence:0.18` |
+| P6/P7/P9 AI 422/500/401 | 201 `Lỗi xử lý hình ảnh` | 400 / 503 / 503 |
+| P8 AI treo | không phản hồi sau 40 giây | 503 sau 20,0 giây |
+| P1 thành công | 201 | 201, có thêm `confidence:0.93`, `nutrition` |
+| W3/W4 `lat=abc` / chỉ có lat | 200, AI vẫn được gọi | 400, không gọi AI |
+| W5 AI 500 | **200, 28°C "Trời nắng mát" (bịa)** | 503 |
+| W6 AI treo | không phản hồi sau 40 giây | 503 sau 8,0 giây |
+| W7 AI thiếu `weather` | 200, không có thời tiết | 503 |
+| W1/W2 AI OK | 200, chỉ quán mở | 200, chỉ quán mở |
+| R1 AI OK | 200, chỉ quán mở, `aiScore 0.88` | giống `main` |
+| R2 weather 500, hybrid OK | hybrid nhận `weather_type`/`temperature` mặc định | hybrid được gọi không kèm weather |
+| R3/R5 hybrid 500/treo (có tọa độ) | 200, `aiScore 0.85`/`tasteScore 0.8` giả | 200, `degraded`, `fallbackSource:nearby`, không có điểm |
+| R4 hybrid 500 (không tọa độ) | 200, điểm giả | 200, `degraded`, `top_rated`, chỉ quán công khai |
+| C1/C4 AI trả quán đóng + cách ly | **201, lộ 2 quán không công khai** (tái hiện F7) | 201, chỉ quán mở |
+| C2/C3 AI 500/treo | 201 fallback | 201 fallback, `degraded:true` (treo: 5,0 giây) |
+
+- Mọi lời gọi sang AI đều gửi đúng khóa (`keyOk=true`).
+- Grep log core mới, core base và log AI giả lập bằng giá trị khóa: 0 lần xuất hiện.
+- C4 (Bearer giả): chat vẫn chạy ở chế độ ẩn danh, đúng với hành vi optional-auth hiện có.
+
+## Test
+- `npx tsc -p tsconfig.build.json --noEmit`: sạch.
+- `npx jest apps libs`: 53 suites / 507 tests pass. Module restaurants: 11 suites / 137 tests.
+- ESLint: 2 file mới sạch; `restaurants.service.ts` 509 → 477 lỗi. 10 lỗi prettier trong file này có sẵn từ `main`.
+- CI PR #51: xem trên GitHub.
+
+## Sự cố
+- `prettier --write` trên cả `restaurants.service.ts` định dạng lại 9 đoạn không liên quan, vì file trên `main` chưa theo prettier. Đã khôi phục file về HEAD rồi áp dụng lại đúng các thay đổi chủ động.
+- Formatter kết quả viết bằng f-string có `\`, lỗi trên Python 3.9. Đã chuyển sang file `fmt.py`.
+- **Credential:** `git fetch --all` ở bước khôi phục chạy qua `origin`, nên đã ngầm dùng credential nhúng của 5 clone (chỉ đọc). Sau khi nhận ra, push dùng URL sạch với `gh`.
+
+## Chưa kiểm thử
+E2E với AI thật (chờ Phase B), qua nginx gateway, deploy Render/Modal, UI Web/Mobile.
+
+## Rủi ro còn lại
+- Không có tọa độ thì recommend vẫn gọi weather không GPS. AI dùng vị trí mặc định, đây là hành vi có từ trước, không đổi.
+- `6b5e87c` còn chữ "WIP, not pushed" trong message.
+- Web vẫn hiện thời tiết hardcode khi nhận 503, cho tới khi xong Phase C.
