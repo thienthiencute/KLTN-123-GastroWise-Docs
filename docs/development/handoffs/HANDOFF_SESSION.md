@@ -1,11 +1,11 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-05 (phiên 3) · Milestone: **M13.3 — Admin Data Quality & Duplicate Detection Integration**
-Đánh giá chung: **PASS WITH CONDITIONS**. Chưa PR nào được merge hay review.
+Cập nhật: 2026-12-05 (phiên 4) · Milestone: **M13.3 — Admin Data Quality & Duplicate Detection Integration**
+Đánh giá chung: **PASS WITH CONDITIONS**. Admin FE #5 **đã merge** (người dùng merge, `ae89789`). BE #50 và AI #6 chưa merge, chưa có review.
 
 | Phần | Đánh giá | Còn thiếu |
 |---|---|---|
-| Admin FE (#5) | **PASS** trong phạm vi đã test (mục 10) | Chuyển ready, review, merge |
+| Admin FE (#5) | **PASS, đã merge** vào `main` lúc 2026-12-05 16:15 UTC (merge commit `ae89789`, cây mã bằng `4299161`; CI `main` xanh) | Không còn. Trang `/data-quality` chỉ chạy được khi BE #50 đã deploy |
 | Backend (#50) | **PASS WITH CONDITIONS** | Câu hỏi nghiệp vụ (mục 18); lỗ hổng endpoint nội bộ (mục 13) |
 | AI (#6) | **BLOCKED** | CI đỏ |
 
@@ -140,6 +140,20 @@ Quyết định kỹ thuật:
 
 ## 10. Kết quả kiểm thử
 
+**Chạy lại trong phiên 4 (không đổi mã, Admin FE `4299161` + BE `9e0fcaf`):**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Admin FE `npm test` | 35/35 pass (11 suite) |
+| Admin FE `npx tsc --noEmit` | sạch (exit 0) |
+| Admin FE `npm run lint` | 0 lỗi, 11 warning (cũ) |
+| Admin FE `npm run build` | thành công |
+| API E2E (core local + MongoDB Docker, DB mới `gw_m13_3_s4_api`) | 35/35 pass |
+| UI E2E (Edge headless, `next start`, DB mới `gw_m13_3_s4_ui`) | 26/26 pass |
+| E2E form sửa quán chờ duyệt | 5/5 pass |
+
+Ảnh `05-review-queue.png` từng cho thấy gạch chân sai tab. Đo lại: `aria-selected` đúng ngay khi bấm, màu và gạch chân đúng sau khoảng 1 giây; mở thẳng `?tab=review` cũng đúng. Ảnh bị chụp lúc hiệu ứng `transition-colors` đang chạy, không phải lỗi ứng dụng.
+
 **Chạy trong phiên 3:**
 
 | Hạng mục | Kết quả | Áp dụng cho |
@@ -170,7 +184,7 @@ Lỗi cũ trên main (không sửa): 4 suite legacy trong `src/` của BE (ghi n
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
-| Admin FE | `feat/m13-3-admin-data-quality` | `4299161` (sau `85f0ed4`) | [#5](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/5) |
+| Admin FE | `feat/m13-3-admin-data-quality` | `4299161` (sau `85f0ed4`), merge `ae89789` | [#5](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/5) **đã merge** |
 | BE | `feat/m13-3-admin-data-quality` | `9e0fcaf` (sau `ac1aacf`) | [#50](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/50) |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) |
@@ -178,9 +192,9 @@ Lỗi cũ trên main (không sửa): 4 suite legacy trong `src/` của BE (ghi n
 
 ## 12. Review và merge
 
-Kiểm tra 2026-12-05 (phiên 3): cả 5 PR đang mở, mergeable, **chưa merge, chưa có review**. Admin FE #5, BE #50, AI #6 là draft. Docs #4, #5 không phải draft. Mọi commit local đã push; không repo nào có thay đổi chưa commit hay stash. FE và Mobile không có PR mở.
+Kiểm tra 2026-12-05 (phiên 4): Admin FE #5 **đã merge** (16:15 UTC, người dùng merge). BE #50, AI #6 còn draft; Docs #4, #5 mở. Chưa PR nào có review. FE và Mobile không có PR mở.
 
-`origin/main`: BE `b7b16c4`, Admin FE `f34a36a`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
+`origin/main`: BE `b7b16c4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
 
 Mô tả BE #50 còn ghi "Admin FE integration has not started": **đã cũ**, cần sửa trước khi chuyển ready.
 
@@ -206,7 +220,7 @@ Mô tả BE #50 còn ghi "Admin FE integration has not started": **đã cũ**, c
 
 ## 15. Thứ tự triển khai
 
-1. Merge Admin FE #5. 2. Merge BE #50 ngay sau đó. 3. AI #6 khi CI xanh. Rollback: revert commit; không có migration.
+1. ~~Merge Admin FE #5~~ (đã xong, `ae89789`). 2. Merge BE #50 càng sớm càng tốt: Admin FE trên `main` đã gọi API mới của BE. 3. AI #6 khi CI xanh. Rollback: revert commit; không có migration.
 
 ## 16. Tuyệt đối không
 
