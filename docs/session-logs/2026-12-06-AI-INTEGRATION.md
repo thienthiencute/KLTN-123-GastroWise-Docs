@@ -212,3 +212,11 @@ AI thật qua nginx gateway (Phase D), Safari/iOS, bản deploy. Các component 
 ## Bàn giao cuối phiên 8
 - FE `fix/ai-integration-ui` = `de1b52b` trên remote, PR #16 mở, CI xanh, chưa review.
 - Tiếp theo: người dùng review/merge #16 → Việc 4 (AI #6) → Phase D.
+
+## Audit bàn giao cuối phiên 8
+- Qua `gh api` (không dùng `origin` có token): `main` BE `b116ca4`, FE **`d61ae37`** (người dùng merge FE #16 lúc 18:17 UTC; merge commit không đổi file so với `de1b52b`; CI `main` run 47552774266 xanh), Admin `ae89789`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
+- PR mở: AI #6 (draft, `bdc21f8`, CI đỏ), Docs #4 (`8258316`), Docs #5 (nhánh handoff). Không có review chính thức nào; FE #16 chỉ có comment của Vercel bot.
+- 6 clone chính sạch, nhánh không đổi. 8 worktree sạch; `wt-fe-ai-fix` ở `de1b52b` (đã merge). Không có commit chưa push.
+- Container: `gw-m13-3-e2e-mongo` dừng (Claude dừng sau E2E). **Cả 5 container `gastrowise-*` dừng lúc 18:23 UTC**, core/planning exit 137, không OOM. Không phải do Claude; không khởi động lại.
+- Phân loại: task tổng PARTIAL; Phase A PASS (merged); Phase B, C PASS WITH CONDITIONS (merged; chưa kiểm chứng với AI thật và deploy).
+- File local ngoài repo: `ai-fix-e2e/` (có `core.env` chứa secret ngẫu nhiên chỉ dùng cho E2E local, quyền 600; `stub-ai.mjs` có 2 mode mới); script UI E2E và ảnh chụp trong scratchpad phiên 8 (có thể mất).

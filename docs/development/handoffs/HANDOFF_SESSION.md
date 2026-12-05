@@ -1,8 +1,8 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (cuối phiên 8, sau Phase C).
+Cập nhật: 2026-12-06 (cuối phiên 8, audit bàn giao sau khi FE #16 merge).
 
-**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong và **đã merge** ([AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7), `main` = `9932854`). Phase C (Web FE) xong: [FE PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) mở, chờ review. Phase D (integration với AI thật) chưa làm.
+**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong và **đã merge** ([AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7), `main` = `9932854`). Phase C (Web FE) xong và **đã merge** ([FE PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16), `main` = `d61ae37`). Phase D (integration với AI thật) chưa làm.
 
 **Milestone trước:** M13.3 (Admin Data Quality). Admin FE #5 và BE #50 đã merge. AI #6 vẫn draft, CI đỏ.
 
@@ -10,7 +10,7 @@ Cập nhật: 2026-12-06 (cuối phiên 8, sau Phase C).
 |---|---|
 | BE sửa tích hợp AI | **Đã merge** 2026-12-05 (`b116ca4`): PR #51, nhánh `fix/ai-integration-stability` (`6b5e87c` + `ffc9b55`). Spec riêng 38 test, `jest apps libs` 507/507, E2E 25 case với AI giả lập |
 | AI ghim dependency (sửa CI) | **Đã merge** 2026-12-05 17:54 UTC (`9932854`): PR #7. CI `main` xanh (run 47550538353) |
-| Web FE (F3, F4, F8) | **Xong, chờ review**: PR #16, nhánh `fix/ai-integration-ui` (`de1b52b`). Unit test 29/29, UI E2E 44/44 với AI giả lập. CI xanh (Lint, Typecheck, Test & Build; Vercel preview) |
+| Web FE (F3, F4, F8) | **Đã merge** 2026-12-05 18:17 UTC (`d61ae37`): PR #16, nhánh `fix/ai-integration-ui` (`de1b52b`). Unit test 29/29, UI E2E 44/44 với AI giả lập. CI `main` xanh (run 47552774266) |
 | Mobile, Admin | Không thấy lỗi cần sửa; chỉ cần kiểm thử lại sau khi BE đổi status code |
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
 | AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency. #7 đã merge nên giờ có thể merge `main` vào nhánh (Việc 4) |
@@ -19,10 +19,10 @@ Cập nhật: 2026-12-06 (cuối phiên 8, sau Phase C).
 
 | Hạng mục | Phân loại | Căn cứ |
 |---|---|---|
-| Task tổng "AI Integration Stability" | **PARTIAL** | A, B đã merge; C xong, chờ review; D chưa làm |
+| Task tổng "AI Integration Stability" | **PARTIAL** | A, B, C đã merge; D (AI thật, Mobile/Admin) chưa làm |
 | Phase A (BE #51) | **PASS** (đã merge) | jest 507/507, spec 38/38, E2E 25 case với AI giả lập, CI xanh trên `main` |
 | Phase B (AI #7) | **PASS WITH CONDITIONS** (đã merge) | CI xanh trên `main`. Điều kiện còn lại: chưa build Docker thật, chưa redeploy Modal |
-| Phase C (FE #16) | **PASS WITH CONDITIONS** | type-check sạch, test 29/29, lint 0 error, build pass, UI E2E 44/44 (desktop + mobile). Điều kiện: chưa merge, chưa thử với AI thật (Phase D) |
+| Phase C (FE #16) | **PASS WITH CONDITIONS** (đã merge) | type-check sạch, test 29/29, lint 0 error, build pass, UI E2E 44/44 (desktop + mobile), CI `main` xanh. Điều kiện còn lại: chưa thử với AI thật, chưa kiểm tra bản deploy (Phase D) |
 | Phase D (integration, AI thật) | Chưa bắt đầu | |
 
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
@@ -203,7 +203,7 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 
 1. **Phase A, BE:** xong, **đã merge** (#51, `b116ca4`). Còn E2E với AI thật (Phase D).
 2. **Phase B, AI CI:** **đã merge** (#7, `9932854`). Còn: chưa build Docker image thật, chưa redeploy Modal. F9, F10 vẫn để PR AI riêng.
-3. **Phase C, Web FE:** **xong ở phiên 8**, [PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) chờ review (mục 5.5). Người dùng giới hạn phạm vi ở 3 lỗi F3, F4, F8, nên **chưa rà** `RestaurantList`, `SearchFilterBar`, `GastroBotWidget` và hàm `searchRestaurantsByImage` trong `lib/api/axios.ts` (nuốt lỗi, trả `null`; hiện không component nào trong 3 luồng đã sửa dùng hàm này). Để Phase D hoặc PR sau.
+3. **Phase C, Web FE:** **xong ở phiên 8, đã merge** ([PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16), `d61ae37`; mục 5.5). Người dùng giới hạn phạm vi ở 3 lỗi F3, F4, F8, nên **chưa rà** `RestaurantList`, `SearchFilterBar`, `GastroBotWidget` và hàm `searchRestaurantsByImage` trong `lib/api/axios.ts` (nuốt lỗi, trả `null`; hiện không component nào trong 3 luồng đã sửa dùng hàm này). Để Phase D hoặc PR sau.
 4. **Phase D, integration:**
    - GET/POST Weather, Copilot, Recommend, Predict Food qua FE ↔ BE ↔ AI thật;
    - JWT và khóa nội bộ;
@@ -282,25 +282,25 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 |---|---|---|---|
 | BE | `fix/ai-integration-stability` (worktree `wt-be-ai-fix`) | `ffc9b55` | [#51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) **đã merge** (`b116ca4`) |
 | AI (Phase B) | `fix/ai-ci-pin-dependencies` (worktree `wt-ai-ai-fix`) | `fe5817c` | [#7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) **đã merge** (`9932854`) |
-| FE (Phase C) | `fix/ai-integration-ui` (worktree `wt-fe-ai-fix`) | `de1b52b` | [#16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) mở, chờ review |
+| FE (Phase C) | `fix/ai-integration-ui` (worktree `wt-fe-ai-fix`) | `de1b52b` | [#16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) **đã merge** (`d61ae37`) |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
 
-`origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
+`origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). Phiên 8 mở FE #16. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
+BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
 1. F1 (AI dependency): đã merge (#7). Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào; cần redeploy (người dùng quyết định).
-2. F3, F4, F8 (Web): đã sửa ở FE #16, **chưa merge**. Cho tới khi merge, Web production vẫn hiện dữ liệu giả.
+2. F3, F4, F8 (Web): đã merge (FE #16). Bản deploy production Web chưa được kiểm tra xem đã lên `d61ae37` chưa.
 3. (Đã xử lý phiên 6) Commit BE đã được push (PR #51). Commit `6b5e87c` còn chữ "WIP, not pushed" trong message; không rewrite, có thể squash khi merge.
-4. Sau khi BE mới lên, weather trả 503 khi AI lỗi. Web hiện card thời tiết hardcode (F8) cho tới khi FE #16 được merge và deploy.
+4. BE trả 503 khi AI lỗi; Web từ `d61ae37` hiện trạng thái lỗi + Thử lại. Mobile ẩn card thời tiết khi lỗi (chưa kiểm thử lại, Phase D).
 5. **Bảo mật:** URL `origin` của 5 clone local BE, FE, Admin-FE, Mobile, AI chứa credential GitHub dạng plaintext (đã kiểm tra lại ở phiên 6, không in giá trị). Docs sạch. Lệnh `git fetch --all` ở đầu phiên 6 đã ngầm dùng các credential này để đọc. Từ phiên 6, push/fetch dùng URL sạch với `gh` làm credential helper. Cần: thu hồi token trên GitHub, rồi `git remote set-url origin https://github.com/<owner>/<repo>.git` ở 5 clone.
 6. Backup MongoDB theo lịch không chạy từ 2026-11-30 (F12).
-7. Stack local `gastrowise-*` chạy image build ngày 2026-11-29 từ các clone chính ở nhánh cũ, nên không phản ánh `main` hiện tại. Log của container AI dừng ghi từ 11:05.
+7. Stack local `gastrowise-*` chạy image build ngày 2026-11-29 từ các clone chính ở nhánh cũ, nên không phản ánh `main` hiện tại. **Cuối phiên 8, cả 5 container `gastrowise-*` đã dừng lúc 2026-12-05 18:23 UTC** (core/planning exit 137, không OOM). Claude **không** gây ra việc này (lệnh docker duy nhất của Claude là start/stop `gw-m13-3-e2e-mongo`); có thể do người dùng hoặc Docker Desktop. Không tự khởi động lại.
 8. Rủi ro M13.3 còn mở:
    - A10: món của quán bị ẩn vẫn lộ qua endpoint món;
    - Admin chỉ tải 100 quán đầu;
@@ -315,7 +315,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 ## 15. Thứ tự triển khai và merge đề xuất
 1. BE #51: **đã merge**.
 2. AI #7: **đã merge**.
-3. FE #16 `fix/ai-integration-ui` (Phase C), phụ thuộc #51 (đã ở `main`), merge độc lập được.
+3. FE #16 (Phase C): **đã merge**.
 4. AI #6: merge `main` vào nhánh, CI xanh. Sau đó PR AI riêng cho F9/F10.
 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
@@ -357,8 +357,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
 **Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 8):**
-1. Kiểm tra FE #16 (CI, review). Có yêu cầu sửa → sửa trong `wt-fe-ai-fix`, nhánh `fix/ai-integration-ui`, push qua URL sạch.
-2. **Việc 4** (cập nhật AI #6): #7 đã merge nên làm được ngay.
+1. Kiểm tra lại GitHub (A, B, C đã merge cuối phiên 8; AI #6 draft; Docs #4, #5 mở). Không làm lại Phase A, B, C.
+2. **Việc 4** (cập nhật AI #6): #7 đã merge nên làm được ngay. Tạo worktree mới cho nhánh `feat/m13-3-ai-verified-data-only` (vd. `wt-ai-m13-3-a8`), fetch qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, `git merge main` (không rebase, không force-push), chạy test trong container `python:3.12-slim` (pip cache `gw-aifix-pipcache`) gồm 3 bộ unittest của CI + `tests/test_verified_data_only.py` + smoke với Mongo cô lập, push vào nhánh #6, chờ CI. Không bỏ draft hay merge nếu người dùng chưa cho phép.
 3. **Phase D**: AI build từ bộ gói đã ghim (local container riêng, không phải `gastrowise-*`), FE ↔ BE ↔ AI thật; kiểm thử lại Mobile/Admin. Có thể tái dùng script UI E2E (mục 5.5).
 4. PR AI riêng F9/F10; rà các component Web còn lại (mục 6.3); M13.1.
 
@@ -378,11 +378,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 |---|---|---|
 | `wt-be-ai-fix` | nhánh `fix/ai-integration-stability` `ffc9b55`, **đã merge** (PR #51) | `node_modules` symlink sang clone BE chính, cùng lockfile |
 | `wt-ai-ai-fix` | nhánh `fix/ai-ci-pin-dependencies` `fe5817c`, đã push (PR #7), sạch | dùng lại khi cần sửa #7 |
-| `wt-fe-ai-fix` | nhánh `fix/ai-integration-ui` `de1b52b`, đã push (PR #16), sạch | có `node_modules`, `.next` (không commit); dùng lại khi sửa #16 |
+| `wt-fe-ai-fix` | nhánh `fix/ai-integration-ui` `de1b52b`, **đã merge** (PR #16), sạch | có `node_modules`, `.next` (không commit). Việc FE mới: tạo nhánh mới từ FE `main` `d61ae37` |
 | `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
 | `wt-admin-m13-3`, `wt-be-m13-3` | nhánh đã merge | không commit vào đây; xoá khi người dùng đồng ý |
+
+**Phase D (gợi ý cách làm):** build image AI từ AI `main` `9932854` thành container riêng (tên `gw-phaseD-*`, không dùng `gastrowise-*`), cần model YOLO và Mongo test có dữ liệu. Chạy core từ BE `main` trỏ vào AI thật, FE build từ FE `main` trỏ vào core, rồi tái dùng kịch bản UI E2E của phiên 8 (thay AI giả lập bằng AI thật: chỉ các ca thành công, ảnh rác và mất kết nối AI). Weather thật cần gọi Open-Meteo (Internet công cộng, không phải dịch vụ production của dự án). Ghi bảng kết quả theo nghiệp vụ.
 
 **Clone chính** (không chuyển nhánh): BE `feature/phase-2-3-1-auth-hardening`, Admin-FE và Mobile `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`, FE và AI `main`. Tất cả sạch.
 
