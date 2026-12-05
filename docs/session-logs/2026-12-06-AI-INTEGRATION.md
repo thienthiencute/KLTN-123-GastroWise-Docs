@@ -121,7 +121,7 @@ Xem handoff mục 17.
 - `npx tsc -p tsconfig.build.json --noEmit`: sạch.
 - `npx jest apps libs`: 53 suites / 507 tests pass. Module restaurants: 11 suites / 137 tests.
 - ESLint: 2 file mới sạch; `restaurants.service.ts` 509 → 477 lỗi. 10 lỗi prettier trong file này có sẵn từ `main`.
-- CI PR #51: xem trên GitHub.
+- CI PR #51: 4/4 check pass (Build, Typecheck, Lint & Test; Python syntax check), mergeable.
 
 ## Sự cố
 - `prettier --write` trên cả `restaurants.service.ts` định dạng lại 9 đoạn không liên quan, vì file trên `main` chưa theo prettier. Đã khôi phục file về HEAD rồi áp dụng lại đúng các thay đổi chủ động.
@@ -135,3 +135,12 @@ E2E với AI thật (chờ Phase B), qua nginx gateway, deploy Render/Modal, UI 
 - Không có tọa độ thì recommend vẫn gọi weather không GPS. AI dùng vị trí mặc định, đây là hành vi có từ trước, không đổi.
 - `6b5e87c` còn chữ "WIP, not pushed" trong message.
 - Web vẫn hiện thời tiết hardcode khi nhận 503, cho tới khi xong Phase C.
+
+## Bàn giao cuối phiên 6
+- Audit lại qua URL sạch: `main` các repo không đổi (BE `ab5daaf`, FE `a106c33`, Admin `ae89789`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`). 6 clone chính sạch, không có commit chưa push. Mọi worktree sạch. Nhánh BE trên remote bằng `ffc9b55`.
+- PR: BE #51 mở, CI xanh, chưa có review. AI #6 draft, CI đỏ. Docs #4, #5 mở.
+- Người dùng dừng sau Phase A. Phase B, C, D **chưa bắt đầu**; chưa có worktree hay nhánh nào cho chúng.
+- Còn lại ở máy local (ngoài repo, không commit):
+  - `GastroWise/ai-fix-e2e/`: script E2E, `core.env` (secret tạm), log, `results.jsonl`;
+  - `gw-m13-3-e2e-mongo`: đã dừng; giữ DB `gw_aifix_e2e_new`, `gw_aifix_e2e_base`;
+  - bản base trong scratchpad (có thể mất khi khởi động lại máy).
