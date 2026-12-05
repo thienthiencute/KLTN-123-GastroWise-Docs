@@ -144,3 +144,33 @@ E2E với AI thật (chờ Phase B), qua nginx gateway, deploy Render/Modal, UI 
   - `GastroWise/ai-fix-e2e/`: script E2E, `core.env` (secret tạm), log, `results.jsonl`;
   - `gw-m13-3-e2e-mongo`: đã dừng; giữ DB `gw_aifix_e2e_new`, `gw_aifix_e2e_base`;
   - bản base trong scratchpad (có thể mất khi khởi động lại máy).
+
+---
+
+# Phiên 7 (2026-12-06): Phase B, ghim dependency AI
+
+## Khôi phục
+- Qua `gh api`: BE #51 **đã được người dùng merge** 2026-12-05 17:30 UTC (`main` = `b116ca4`, Backend CI xanh). Handoff phiên 6 vẫn ghi "mở". `main` các repo khác không đổi. Mọi clone và worktree sạch.
+- AI #6 vẫn draft, CI đỏ. Docs #4, #5 mở.
+
+## Đã làm
+1. Tải log Actions của run xanh `main` (46852266470, 2026-12-02) và run đỏ #6 (47398774700, 2026-12-04). Diff "Successfully installed": 9 gói lệch: fastapi 0.165.0→0.165.1, opentelemetry-api 1.45.3→1.46.0, transformers 5.25.0→5.26.0, ultralytics 8.4.225→8.4.227, huggingface-hub, httpx2/httpcore2, idna, regex, ultralytics-platform. Job quality của run đỏ: 33 test, 20 fail, 2 error. Job smoke: `GET /` 500, `TypeError get_logger()` trong `fastapi/telemetry/_asgi.py:332`.
+2. Container `gw-aipin-py` (`python:3.12-slim`, worktree mount read-only, pip cache `gw-aifix-pipcache`). Cài như CI, không ghim. Hôm nay bản mới nhất là fastapi **0.165.2** + otel-api **1.46.1**: mọi bước CI và smoke **pass**, tức upstream đã tự sửa.
+3. Ma trận `pip install --no-deps fastapi==X opentelemetry-api==Y` (9 tổ hợp): chỉ 0.165.0/0.165.1 × 1.46.0 lỗi. In `inspect.signature(get_logger)`: 1.46.0 keyword-only, 1.45.3 và 1.46.1 nhận tham số vị trí. Ràng buộc của fastapi là `opentelemetry-api>=1.44.0`.
+4. Ghim theo run xanh `main` (bảng ở handoff mục 5.4). Ghim thêm opentelemetry-api, starlette, numpy, torchvision. Ghim bước cài torch CPU của CI.
+5. Venv sạch, cài đúng lệnh workflow mới: không tải lại torch từ PyPI; `pip check` sạch. Syntax, ruff fatal, 28 + 10 + 24 test OK; smoke với `mongo:7.0` cô lập (`--network container:gw-aipin-py`) PASSED. `pip install --dry-run -r requirements.txt` từ PyPI mặc định resolve đúng bản ghim.
+6. Commit `fe5817c` `[feat]: thien pin ai service dependencies to fix ci`, push qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`. Mở **PR #7** (không dùng #6: #6 là thay đổi nghiệp vụ M13.3 A8, và từ phiên 4 đã quyết định sửa CI bằng PR riêng).
+7. CI PR #7: push run 47549492284 và PR run 47549525000 đều **4/4 pass**. Log xác nhận cài fastapi 0.165.0, opentelemetry-api 1.45.3, starlette 1.10.0, torch 2.15.0+cpu, torchvision 0.29.2+cpu.
+8. Gỡ container `gw-aipin-py`, `gw-aipin-mongo`. Giữ volume `gw-aifix-pipcache`. Không đụng `gastrowise-*`, Atlas, Render, Modal.
+
+## Chưa kiểm chứng
+- Build Docker image AI thật, deploy Modal (deploy hiện tại có thể đã build với bộ gói bất kỳ: chưa kiểm tra vì không được gọi Modal).
+- CI của #6 sau khi merge `main`.
+
+## Rủi ro còn lại
+- 6 gói gián tiếp vẫn trôi (handoff mục 5.4). Một lock/constraints đầy đủ sẽ triệt để hơn, nhưng cần đổi lệnh cài ở CI, Dockerfile và Modal: để người dùng quyết định.
+- Ghim cũ hơn bản mới nhất: fastapi 0.165.0 thay vì 0.165.2. Muốn nâng cấp sau này phải nâng theo bộ và có CI chứng minh.
+
+## Bàn giao cuối phiên 7
+- AI `fix/ai-ci-pin-dependencies` = `fe5817c` trên remote, PR #7 mở, CI xanh, chưa merge.
+- Tiếp theo: người dùng review/merge #7 → cập nhật #6 → Phase C (Web FE `fix/ai-integration-ui`).

@@ -1,15 +1,15 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (cuối phiên 6, sau Phase A).
+Cập nhật: 2026-12-06 (cuối phiên 7, sau Phase B).
 
-**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong: [BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) mở, chờ review. Phase B (AI CI), C (Web FE), D (integration) chưa làm.
+**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong: [AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI xanh, chờ review. Phase C (Web FE), D (integration) chưa làm.
 
 **Milestone trước:** M13.3 (Admin Data Quality). Admin FE #5 và BE #50 đã merge. AI #6 vẫn draft, CI đỏ.
 
 | Phần | Trạng thái |
 |---|---|
-| BE sửa tích hợp AI | **Xong, chờ review**: PR #51, nhánh `fix/ai-integration-stability` (`6b5e87c` + `ffc9b55`). Spec riêng 38 test, `jest apps libs` 507/507, E2E 25 case với AI giả lập |
-| AI ghim dependency (sửa CI) | **BLOCKED / chưa làm**: đã có bằng chứng lệch gói, chưa cô lập gói gây lỗi, chưa sửa |
+| BE sửa tích hợp AI | **Đã merge** 2026-12-05 (`b116ca4`): PR #51, nhánh `fix/ai-integration-stability` (`6b5e87c` + `ffc9b55`). Spec riêng 38 test, `jest apps libs` 507/507, E2E 25 case với AI giả lập |
+| AI ghim dependency (sửa CI) | **Xong, chờ review**: PR #7, nhánh `fix/ai-ci-pin-dependencies` (`fe5817c`). Nguyên nhân: `opentelemetry-api 1.46.0` × `fastapi` ≤ 0.165.1. CI 4/4 xanh |
 | Web FE contract Predict Food | **Chưa sửa** (lỗi đã xác nhận, mục 13) |
 | Mobile, Admin | Không thấy lỗi cần sửa; chỉ cần kiểm thử lại sau khi BE đổi status code |
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
@@ -94,6 +94,63 @@ Vì vậy lỗi người dùng gặp nhiều khả năng xuất hiện ở các 
 - E2E local, so sánh core `main` và core nhánh mới với cùng MongoDB test và AI giả lập: 25 case. Bảng kết quả nằm trong PR #51 và session log.
 - Push qua URL sạch `https://github.com/maanxx/...`, credential lấy từ `gh` (keyring), **không dùng token nhúng trong `origin`**. Mở PR #51.
 
+### 5.4 Phiên 7: Phase B (AI CI) hoàn tất
+**Nguyên nhân gốc (đã tái hiện bằng Python 3.12.16 trong `python:3.12-slim`):** `requirements.txt` không ghim phiên bản. `fastapi` chỉ yêu cầu `opentelemetry-api>=1.44.0`. **`opentelemetry-api 1.46.0`** đổi `get_logger()` thành `(name, *, version, schema_url, attributes, logger_provider)` (keyword-only). `fastapi` ≤ 0.165.1 gọi theo vị trí `get_logger("fastapi", __version__, provider, schema_url=...)` trong `fastapi/telemetry/_asgi.py:332`, nên mọi request ném `TypeError` và trả 500. `opentelemetry-api 1.46.1` đã trả lại tham số vị trí; `fastapi 0.165.2` đã đổi cách gọi.
+
+Ma trận (TestClient, `GET /openapi.json` + `GET /`):
+
+| fastapi \ otel-api | 1.45.3 | 1.46.0 | 1.46.1 |
+|---|---|---|---|
+| 0.165.0 | 200 | TypeError | 200 |
+| 0.165.1 | 200 | TypeError | 200 |
+| 0.165.2 | 200 | 200 | 200 |
+
+Run đỏ của #6 (2026-12-04) cài 0.165.1 + 1.46.0. Run xanh `main` (2026-12-02, run 46852266470) cài 0.165.0 + 1.45.3.
+
+**Thay đổi (commit `fe5817c`, chỉ file dependency và bước cài của CI):**
+
+| Gói | Trước | Sau |
+|---|---|---|
+| fastapi | không ghim | 0.165.0 |
+| starlette (mới, transitive của FastAPI) | — | 1.10.0 |
+| opentelemetry-api (mới, gói gây lỗi) | — | 1.45.3 |
+| uvicorn | không ghim | 0.55.0 |
+| pandas | không ghim | 3.1.2 |
+| numpy (mới, code import trực tiếp) | — | 2.5.4 |
+| pymongo | không ghim | 4.20.2 |
+| scikit-learn | không ghim | 1.9.1 |
+| transformers | không ghim | 5.25.0 |
+| torch | không ghim | 2.15.0 |
+| torchvision (mới) | — | 0.29.2 |
+| ultralytics | không ghim | 8.4.225 |
+| pydantic | không ghim | 2.14.4 |
+| python-multipart | không ghim | 0.0.34 |
+| Pillow | không ghim | 13.0.0 |
+| opencv-python-headless | không ghim | 5.1.0.95 |
+| requests | không ghim | 2.34.2 |
+| httpx (`requirements-dev.txt`) | `>=0.27.0` | 0.29.0 |
+| `ai-ci.yml`, bước cài torch CPU (2 job) | `torch torchvision` | `torch==2.15.0 torchvision==0.29.2` |
+
+**Lý do chọn phiên bản:** đúng bộ gói của run CI xanh cuối cùng trên `main`, tức bộ đã được CI thật kiểm chứng. Không nâng cấp gói nào. Bước cài torch CPU trong CI phải ghim cùng phiên bản; nếu không, khi có bản CPU mới hơn, `pip install -r requirements-dev.txt` sẽ thay torch bằng wheel PyPI.
+
+**Kiểm thử đã chạy:**
+
+| Lệnh | Bộ mới nhất, không ghim (fastapi 0.165.2, otel 1.46.1) | Bộ đã ghim |
+|---|---|---|
+| `py_compile` mọi file `.py` | OK | OK |
+| `ruff check --select E9,F63,F7,F82 …` | pass | pass |
+| `unittest discover -s tests` | 28 OK | 28 OK |
+| `unittest discover -s evaluation/tests` | 10 OK | 10 OK |
+| `unittest test_internal_auth.py test_m7_… test_routing_contract.py` | 24 OK | 24 OK |
+| Smoke (script nguyên văn từ workflow, `mongo:7.0` cô lập) | PASSED | PASSED |
+| `pip check` | — | không lỗi |
+| `pip install --dry-run -r requirements.txt` từ PyPI mặc định (đường Docker/Modal) | — | resolve đúng bản đã ghim |
+| **CI GitHub PR #7** (push run 47549492284, PR run 47549525000) | — | **4/4 pass**; log xác nhận cài fastapi 0.165.0, otel-api 1.45.3, torch 2.15.0+cpu |
+
+**Còn lệch** so với run xanh (gói gián tiếp, không liên quan đến lỗi, vẫn pass): httpx2/httpcore2 2.18.0, huggingface-hub 2.6.0, idna 3.21, regex 2026.12.2, ultralytics-platform 0.1.135. Muốn khoá hết thì cần thêm file constraints/lock riêng (chưa làm, cần người dùng quyết định).
+
+**Chưa kiểm chứng:** build Docker image thật (sẽ tải torch CUDA từ PyPI, nhiều GB), deploy Modal, AI #6 sau khi merge `main`.
+
 ### 5.3 M13.3 (phiên 1–4, đã merge)
 A1–A7, A9, A12, A14 đã sửa: preview data-quality có tra DB, duplicate exact/suspected, quyết định từng bản ghi, review queue + AuditLog, quy tắc hiển thị công khai, lọc endpoint nội bộ cho planning, route Admin `/data-quality`. Chi tiết bảng A1–A14, API, quy tắc quyết định: xem `docs/session-logs/2026-12-05-M13.3.md` và bản trước của file này (commit `1c43ecc`).
 
@@ -105,13 +162,8 @@ Còn mở:
 ## 6. Chưa hoàn thành
 Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau mỗi phase, và chỉ chuyển phase khi phase trước đã có báo cáo.
 
-1. **Phase A, BE:** xong. PR #51 có CI xanh (4/4 check). Còn chờ review và merge (người dùng tự merge), và E2E với AI thật (Phase D).
-2. **Phase B, AI CI** (PR riêng `fix/ai-ci-pin-dependencies`): **chưa bắt đầu.**
-   - Tái hiện F1 bằng Python 3.12 và cô lập gói gây lỗi. Không được mặc định FastAPI hay OpenTelemetry là nguyên nhân khi chưa tái hiện.
-   - Kiểm tra lockfile, phiên bản Python, Dockerfile, `modal_app.py`, và workflow CI.
-   - Ghim phiên bản có căn cứ.
-   - Test, CI xanh, kiểm tra build và khởi động AI.
-   - **Không gộp F9, F10** (sửa nghiệp vụ Weather/Predict) vào PR này; người dùng đã quyết định ở phiên 6. Hai lỗi này để PR AI riêng, sau Phase B.
+1. **Phase A, BE:** xong, **đã merge** (#51, `b116ca4`). Còn E2E với AI thật (Phase D).
+2. **Phase B, AI CI:** **xong ở phiên 7**, [PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI xanh, chờ người dùng review/merge. Chi tiết ở mục 5.4. Còn: chưa build Docker image thật, chưa deploy Modal. F9, F10 vẫn để PR AI riêng.
 3. **Phase C, Web FE** (PR riêng, nhánh **`fix/ai-integration-ui`**):
    - F3: modal đọc `detectedFood`/`confidence`;
    - F4: bỏ món giả, dùng `nutrition` từ BE;
@@ -127,14 +179,16 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–6)
+## 7. File và module đã thay đổi (phiên 5–7)
+**AI phiên 7** (`fe5817c`): sửa `requirements.txt`, `requirements-dev.txt`, `.github/workflows/ai-ci.yml` (chỉ bước cài torch CPU). Không sửa code ứng dụng.
+
 **BE phiên 6** (`ffc9b55`): mới `restaurants.ai-integration.spec.ts`; sửa `ai-integration.util.ts` (type response AI), `restaurants.service.ts` (dùng type, bỏ biến thừa).
 
 **BE phiên 5** (`6b5e87c`, base `ab5daaf`, 4 file):
 - mới: `apps/core-service/src/restaurants/ai-integration.util.ts`
 - sửa: `restaurants.service.ts` (`searchByImage`, `fetchAiWeather` mới, `getWeatherRecommendation`, `getPersonalizedRecommendations`, `getFallbackRecommendations`, `chatWithAI`), `restaurants.controller.ts` (multer limit + fileFilter cho `search-by-image`), `restaurants.service.spec.ts` (2 test cập nhật theo contract mới)
 
-Không xoá file nào. Các repo khác chưa thay đổi.
+Không xoá file nào. FE, Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
 
@@ -180,7 +234,7 @@ Không xoá file nào. Các repo khác chưa thay đổi.
 
 **Chưa chạy:**
 - E2E BE với AI thật, qua nginx gateway;
-- mọi test AI (Python 3.12) và tái hiện F1 ở local;
+- (Đã chạy ở phiên 7: test AI Python 3.12 và tái hiện F1, xem mục 5.4.) Còn thiếu: build Docker image AI thật;
 - deploy Render/Modal (probe bị từ chối quyền);
 - UI Web, Mobile, Admin.
 
@@ -190,19 +244,20 @@ Không xoá file nào. Các repo khác chưa thay đổi.
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
-| BE | `fix/ai-integration-stability` (worktree `wt-be-ai-fix`) | `ffc9b55` | [#51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) mở, chờ review |
+| BE | `fix/ai-integration-stability` (worktree `wt-be-ai-fix`) | `ffc9b55` | [#51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) **đã merge** (`b116ca4`) |
+| AI (Phase B) | `fix/ai-ci-pin-dependencies` (worktree `wt-ai-ai-fix`) | `fe5817c` | [#7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) mở, CI 4/4 xanh, chờ review |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
 
-`origin/main` lúc bàn giao: BE `ab5daaf`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
+`origin/main` lúc bàn giao (phiên 7): BE `b116ca4`, Admin FE `ae89789`, FE `a106c33`, Mobile `16144fe`, AI `3f56549`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-Không có PR nào mới được merge trong phiên 5–6. BE #51 mới mở. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
+BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). Phiên 7 mở AI #7. AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
-1. F1 (AI dependency): mọi bản build AI mới (CI, Docker, Modal) có thể trả 500 cho mọi request.
+1. F1 (AI dependency): đã sửa ở PR #7, **chưa merge**. Cho tới khi merge, `main` vẫn không ghim. Hôm nay bản mới nhất (fastapi 0.165.2 + otel-api 1.46.1) tình cờ chạy được, nhưng bản phát hành lỗi tiếp theo sẽ gây lại sự cố. Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào.
 2. F3, F4, F8 (Web): Predict Food trên Web hiển thị sai hoặc giả.
 3. (Đã xử lý phiên 6) Commit BE đã được push (PR #51). Commit `6b5e87c` còn chữ "WIP, not pushed" trong message; không rewrite, có thể squash khi merge.
 4. Sau khi BE mới lên, weather trả 503 khi AI lỗi. Web vẫn hiện card thời tiết hardcode (F8) cho tới khi FE được sửa.
@@ -221,8 +276,8 @@ Không có PR nào mới được merge trong phiên 5–6. BE #51 mới mở. A
 - BE đã lọc hiển thị khi hydrate ID từ AI. Sau khi sửa F7, quán chưa xác minh không lộ ra kể cả khi #6 chưa merge.
 
 ## 15. Thứ tự triển khai và merge đề xuất
-1. BE #51 (đã mở, CI xanh): merge trước hoặc cùng lúc với PR Web FE.
-2. AI: PR `fix/ai-ci-pin-dependencies` (Phase B). Phải merge trước khi cập nhật AI #6.
+1. BE #51: **đã merge**.
+2. AI #7 `fix/ai-ci-pin-dependencies` (Phase B, CI xanh). Phải merge trước khi cập nhật AI #6.
 3. Web FE: PR `fix/ai-integration-ui` (Phase C), phụ thuộc #51.
 4. AI #6: merge `main` vào nhánh, CI xanh. Sau đó PR AI riêng cho F9/F10.
 
@@ -243,7 +298,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 **Trước khi code:**
 1. Đọc file này và `docs/session-logs/2026-12-06-AI-INTEGRATION.md` từ nhánh `docs/m13-3-session-handoff` (nếu Docs #5 chưa merge).
 2. `git fetch` mọi repo. Kiểm tra AI #6, Docs #4, #5, và `main` của các repo (commit mới, CI).
-3. Kiểm tra PR #51 (CI, review). **Không fetch/push qua `origin` của 5 clone có credential nhúng**: dùng `git fetch https://github.com/<owner>/<repo>.git` hoặc `gh`.
+3. Kiểm tra AI PR #7 (CI, review, đã merge chưa). BE #51 đã merge. **Không fetch/push qua `origin` của 5 clone có credential nhúng**: dùng `git fetch https://github.com/<owner>/<repo>.git` hoặc `gh`.
 4. E2E local của phiên 6: `GastroWise/ai-fix-e2e/` (không commit). Gồm `setup.sh <db_mới>` (secret tạm, quyền 600; seed chỉ insert), `core.sh <new|base> <db> <port>`, `stub-ai.mjs` (port 5199), `run_e2e.py`. Mongo test là `gw-m13-3-e2e-mongo` (port 27117), đang dừng.
 
 **Việc 1: hoàn tất BE: XONG ở phiên 6 (PR #51).** Nội dung bên dưới giữ để tham khảo.
@@ -256,7 +311,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - E2E: core build từ worktree, MongoDB Docker mới (giống `m13-3-e2e/session3/README.md`, chỉ insert), AI chạy local. Lập bảng trước/sau theo nghiệp vụ.
 - Push, mở PR với commit message `[feat]: thien fix AI integration stability`. Có thể amend để bỏ chữ "(WIP, not pushed)" trước khi push.
 
-**Việc 2: AI ghim dependency** (worktree `wt-ai-ai-fix`, tạo nhánh `fix/ai-ci-pin-dependencies`).
+**Việc 2: AI ghim dependency: XONG ở phiên 7 (PR #7).** Nội dung bên dưới giữ để tham khảo; kết quả ở mục 5.4.
 - Cần Python 3.12. Máy chỉ có 3.9, nên dùng container `python:3.12-slim` (đặt tên riêng, mount worktree read-only). Pip cache có sẵn trong volume `gw-aifix-pipcache`. Cài như CI: torch CPU từ `download.pytorch.org/whl/cpu`, rồi `requirements-dev.txt`. Mất hơn 10 phút: chạy nền.
 - Tái hiện `TypeError get_logger` với gói mới nhất. Thử hạ riêng `fastapi==0.165.0`, hoặc `opentelemetry-api==1.45.3`, để tìm gói gây lỗi.
 - Ghim phiên bản trong `requirements.txt`, dựa trên bộ gói của lần CI xanh (`fastapi 0.165.0`, `opentelemetry-api 1.45.3`, `starlette 1.10.0`, `pydantic 2.14.4`, `uvicorn 0.55.0`, `transformers 5.25.0`, `ultralytics 8.4.225`, `scikit-learn 1.9.1`, `pandas 3.1.2`, `numpy 2.5.4`, `pymongo 4.20.2`). Danh sách đầy đủ lấy lại từ log Actions của run `main` 2026-12-02.
@@ -270,7 +325,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - F8: `src/components/features/restaurant/AiWeatherRecommendationCard.tsx` bỏ thời tiết hardcode.
 - Chạy test, lint, build của FE.
 
-**Việc 4:** cập nhật AI #6 sau Việc 2. **Việc 5:** M13.1 (A10, A11, A13).
+**Việc 4:** cập nhật AI #6 sau khi #7 được merge: merge `main` vào `feat/m13-3-ai-verified-data-only` (qua URL sạch), chạy lại CI. Sau đó PR AI riêng cho F9/F10. **Việc 5:** M13.1 (A10, A11, A13).
 
 **Worktree hiện có** (trong `GastroWise/`):
 
