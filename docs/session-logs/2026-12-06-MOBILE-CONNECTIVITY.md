@@ -118,3 +118,26 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - Credential nhúng trong `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI) vẫn còn (kiểm tra có che giá trị). Docs sạch. Chưa được thu hồi.
 - Dang dở: quyết định REST-03 (câu hỏi 19), BE compose (câu hỏi 20), review #6/#7, Task B, biến môi trường EAS, gốc 503 AI trên Render, Việc 4 (AI #6), Phase D.
 - Không chạy Render deploy, Modal, EAS; không đụng container `gastrowise-*`; không kết nối DB thật.
+
+## 9. Phiên 11: REST-03 theo contract 503 (Mobile PR #7)
+- **Khôi phục (đầu phiên):** đọc handoff và session log, đối chiếu với `gh`: khớp hoàn toàn với cuối phiên 10. Mọi worktree sạch; head local trùng head PR (#6 `33bad9b`, #7 `446ffa1`, Docs #5 `24609fe`). Báo cáo và lập kế hoạch, chờ người dùng xác nhận.
+- **Yêu cầu của người dùng:** REST-03 chấp nhận 503 đúng contract, không chấp nhận 200 với thời tiết giả, không sửa Backend, không `|| true`, chạy tiếp PLAN-01..03 và AUTH-05, giữ cơ chế key/mask/teardown, commit `[fix]: thien align weather e2e contract` trên nhánh PR #7.
+- **Contract thực tế:** BE `main` `b116ca4`: `getWeatherRecommendation` ném `ServiceUnavailableException('Dịch vụ gợi ý theo thời tiết tạm thời không khả dụng')` khi gọi AI lỗi hoặc AI thiếu `weather`. Không có global filter; nginx không có `proxy_intercept_errors`. Log CI run 47616241293 xác nhận body `{"message":"…","error":"Service Unavailable","statusCode":503}`. Stack CI cố ý không chạy `ai-service`.
+- **Đối chiếu trước PLAN/AUTH-05:** Planning `POST /itineraries/generate` (không `@HttpCode`, nên 201), `GET /itineraries/:id`, `PATCH /itineraries/:id` (status), Core `POST /auth/logout` (`@HttpCode(200)`). Generate gọi AI optimizer trong `try`, có fallback.
+- **Sửa** `scripts/e2e.sh` (+31/−5), commit `d616d3f`:
+  - cờ `E2E_AI_SERVICE_AVAILABLE` (mặc định `false`);
+  - `false`: 200 → fail "fabricated weather"; khác 503 → fail; 503 phải có `statusCode` 503, `error` "Service Unavailable", `message` không rỗng, không có `weather`/`data`;
+  - `true`: 200 + `weather` object + `data` mảng;
+  - giá trị khác → fail.
+- **Kiểm thử local:** `bash -n`, `shellcheck` sạch. Gateway giả lập (Node, scratchpad, không commit), 8 kịch bản, tất cả đúng kỳ vọng (xem handoff mục 5.8).
+- **Push** qua `https://github.com/maanxx/KLTN-123-GastroWise-Mobile.git`. CI: Mobile Quality CI success (47624063019, 47624066946); **E2E success (47624066895), 11/11 PASS**: AUTH-01 201, AUTH-02 200, AUTH-03 200, AUTH-04 401, REST-01 200, REST-02 200, REST-03 503 (contract), PLAN-01 201, PLAN-02 200, PLAN-03 200, AUTH-05 200.
+- **Quét secret:** 0 giá trị `AUTH_ENCRYPTION_KEY`; 13 hex64 = digest sha256 image; 0 JWT; 0 Atlas; 0 artifact.
+- Comment kết quả lên PR #7. Dừng để người dùng review.
+- **Sau đó người dùng merge #7 lúc 07:54 UTC** (`6d5b003`). CI `main`: Quality 47625138344 success, E2E 47625138356 success.
+
+## 10. Phiên 11: bàn giao cuối phiên (~08:10 UTC)
+- Audit qua `gh`: `main` BE `b116ca4`, FE `d61ae37`, Admin `ae89789`, **Mobile `6d5b003`**, AI `9932854`, Docs `74d7ea5`. PR mở: Mobile #6 (`33bad9b`, ahead 1 / behind 3, `MERGEABLE`/`UNSTABLE`, E2E đỏ ở run cũ 47615043339), AI #6 (draft), Docs #4, #5.
+- Local: 6 clone chính + 10 worktree sạch, mọi nhánh đã push; clone chính không bị chuyển nhánh. `.env` của clone Mobile được gitignore (không đọc nội dung).
+- Credential nhúng trong `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI) **vẫn còn** (kiểm tra không in giá trị). Docs sạch.
+- Dang dở / chưa xác minh: cập nhật nhánh PR #6 và chạy lại E2E (cần cho phép, câu hỏi 21); review #6; Task B; BE compose (câu hỏi 20); EAS env; gốc 503 AI trên Render; PLAN-01 AI hay fallback (câu hỏi 22); Việc 4 (AI #6); Phase D.
+- Không chạy Render deploy, Modal, EAS; không đụng container `gastrowise-*`; không kết nối DB thật.
