@@ -1,6 +1,6 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (phiên 10, 06:00 UTC: đã tạo Mobile PR #6 cho Task A).
+Cập nhật: 2026-12-06 (phiên 10, 06:15 UTC: Mobile PR #6 cho Task A; Mobile PR #7 sửa CI E2E `AUTH_ENCRYPTION_KEY`).
 
 **Task mới nhất (phiên 9): Mobile ↔ Backend (Render) connectivity.** Đánh giá: **PARTIAL**.
 - Audit: xong. Báo cáo ở `docs/audit/MOBILE_BACKEND_CONNECTIVITY_AUDIT.md` (nhánh này).
@@ -241,7 +241,8 @@ Còn mở:
 
 **Phiên 9 (Mobile ↔ Render):**
 1. ~~Tạo Mobile PR~~: **xong ở phiên 10** ([#6](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/6)). Chờ người dùng review. Không merge.
-1b. Sửa workflow `e2e-integration.yml` của Mobile: thêm `AUTH_ENCRYPTION_KEY` chỉ dùng cho CI (sinh ngẫu nhiên) vào `.env.docker.ci`. PR riêng, cần người dùng đồng ý.
+1b. Sửa workflow E2E Mobile: **xong ở phiên 10, [PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7) chờ review** (`446ffa1`). Core/Planning healthy, seed chạy, AUTH-01..04, REST-01..02 pass. **REST-03 fail** (test mong 200, Core trả 503 đúng nghĩa vì stack CI không có `ai-service`; trước BE #51 Core trả thời tiết bịa). PLAN-01..03, AUTH-05 chưa chạy. Cần quyết định: sửa REST-03 trong `scripts/e2e.sh` hay thêm AI vào stack CI.
+1c. BE (PR riêng, chưa làm): thêm `AUTH_ENCRYPTION_KEY` vào `environment:` của `core-service` trong `docker-compose.yml`.
 2. Người dùng (hoặc Claude, nếu được phép và có quyền vào project Expo): tạo biến môi trường EAS `preview` (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_PLANNING_API_URL`, `plaintext`), rồi `npm run update:preview`, rồi kiểm tra group mới trên thiết bị thật.
 3. **Task B:** BE nhánh `fix/planning-render-port`. Đổi `apps/planning-service/src/main.ts` thành `PLANNING_SERVICE_PORT || PORT || 3003`, thêm test, commit `[fix]: thien support render planning port`, tạo PR riêng. Chỉ làm sau khi PR Task A đã được review.
 4. Gốc lỗi 503 AI trên Render (cần log Core trên Render hoặc quyền probe Modal). Có thể trùng với redeploy Modal (câu hỏi 12).
@@ -367,6 +368,7 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
 | **Mobile (phiên 9, Task A)** | `fix/mobile-render-cold-start` (worktree `wt-mobile-cold-start`) | `33bad9b` | [#6](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/6) **mở, chờ review** (tạo phiên 10) |
+| **Mobile (phiên 10, CI E2E)** | `fix/mobile-e2e-auth-encryption-key` (worktree `wt-mobile-e2e-key`) | `446ffa1` | [#7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7) **mở, chờ review**; E2E đỏ ở REST-03 (lỗi contract test, xem mục 6) |
 | BE (phiên 9, Task B) | `fix/planning-render-port` (chưa tạo) | — | — |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
@@ -518,7 +520,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 11. AI: có muốn khoá cả gói gián tiếp bằng file constraints/lock (phải đổi lệnh cài ở CI, Dockerfile, `modal_app.py`) không, hay giữ mức ghim trực tiếp như #7?
 12. Sau khi merge #7, có redeploy Modal để bản deploy dùng bộ gói đã ghim không? (Claude không được gọi Modal khi chưa có quyền.)
 13. (Đã trả lời ở phiên 10: tạo PR #6.)
-18. (Phiên 10) Có sửa workflow E2E của Mobile (thêm `AUTH_ENCRYPTION_KEY` cho CI) bằng PR riêng không?
+18. (Đã trả lời ở phiên 10: sửa, PR #7.)
+19. (Phiên 10) REST-03 trong `scripts/e2e.sh`: chấp nhận 503 khi stack CI không có AI (vẫn chặn 200 với dữ liệu giả), hay thêm AI thật/giả lập vào stack CI?
+20. (Phiên 10) Có tạo BE PR thêm `AUTH_ENCRYPTION_KEY` vào `docker-compose.yml` (`core-service`) không?
 14. (Phiên 9) Ai tạo biến môi trường EAS `preview` và publish update mới? Claude chỉ làm khi được phép và có quyền vào project Expo của owner `minhman910`.
 15. (Phiên 9) Có cung cấp log Core trên Render, hoặc cho phép probe Modal (chỉ đọc), để tìm gốc lỗi 503 AI không?
 16. (Phiên 9) Có nâng gói Render, hoặc dùng cron ping `/health` trong thời gian demo, để tránh cold start không? Có đặt Health Check Path là `/health/ready` không?

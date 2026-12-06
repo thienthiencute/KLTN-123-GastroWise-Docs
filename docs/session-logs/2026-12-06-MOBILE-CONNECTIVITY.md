@@ -100,3 +100,14 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
   - Mobile Quality CI (run 47615043398): **success**.
   - End-to-End Integration Tests (run 47615043339): **failure, lỗi có sẵn**. Core build từ BE `main` thoát ngay: `AUTH_ENCRYPTION_KEY must be set`. Workflow `e2e-integration.yml` không đặt biến này, còn BE bắt buộc từ #49 (2026-12-04). E2E xanh cuối: 2026-12-03. Đã comment giải thích trên PR #6. Chưa sửa workflow (ngoài phạm vi).
 - Không chạy Render/Modal/EAS, không làm Task B.
+
+## 7. Phiên 10: sửa Mobile CI E2E (`AUTH_ENCRYPTION_KEY`)
+- Nguyên nhân: (1) BE #49 bắt Core có `AUTH_ENCRYPTION_KEY` (32 bytes, 64 hex hoặc base64); (2) `docker-compose.yml` của BE `main` không truyền biến này vào `core-service`, nên chỉ thêm vào `--env-file` là không đủ. Đã đối chiếu các biến bắt buộc khác (JWT, 2 key nội bộ, Mongo): đủ. CORS production không làm crash; thiếu `REDIS_URL` chỉ cảnh báo.
+- Sửa (chỉ `.github/workflows/e2e-integration.yml`, worktree `wt-mobile-e2e-key`, nhánh `fix/mobile-e2e-auth-encryption-key` = `446ffa1`):
+  - sinh key mỗi lần chạy bằng `openssl rand -hex 32`, `::add-mask::`, kiểm tra định dạng, chỉ ghi vào `.env.docker.ci` tạm;
+  - file override tạm `docker-compose.ci-auth.yml` thêm `AUTH_ENCRYPTION_KEY=${…:?}` vào `core-service`;
+  - build/up/logs/down đều dùng override; teardown xoá cả hai file tạm.
+- Kiểm thử local: parse YAML, `actionlint` 1.7.12 sạch; chạy đúng 3 script sinh file trích từ workflow + `docker compose config` với compose của BE `main`: chỉ core có key (64 hex); bỏ override thì thiếu key (tái hiện lỗi); xoá key thì compose fail-fast. Không chạy full stack local (tên container `gastrowise-*` cố định, trùng stack của người dùng).
+- [Mobile PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7). CI: Mobile Quality CI success. E2E run 47616241293: core Healthy, planning Healthy, seed 2 quán, AUTH-01..04 + REST-01..02 PASS, **REST-03 FAIL** (mong 200, nhận 503; log core `EAI_AGAIN ai-service`: stack CI không có AI; trước BE #51 Core trả thời tiết bịa 200). PLAN-01..03, AUTH-05 chưa chạy. Teardown success.
+- Kiểm tra lộ secret: log không có giá trị key (14 chuỗi hex64 đều là digest sha256 image/artifact); artifact không có hex64 hay `AUTH_ENCRYPTION`.
+- Không sửa REST-03 (người dùng yêu cầu báo cáo riêng). Không đụng PR #6, Backend, Render, EAS.
