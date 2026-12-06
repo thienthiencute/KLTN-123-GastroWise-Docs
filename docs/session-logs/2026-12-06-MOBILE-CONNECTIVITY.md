@@ -141,3 +141,37 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - Credential nhúng trong `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI) **vẫn còn** (kiểm tra không in giá trị). Docs sạch.
 - Dang dở / chưa xác minh: cập nhật nhánh PR #6 và chạy lại E2E (cần cho phép, câu hỏi 21); review #6; Task B; BE compose (câu hỏi 20); EAS env; gốc 503 AI trên Render; PLAN-01 AI hay fallback (câu hỏi 22); Việc 4 (AI #6); Phase D.
 - Không chạy Render deploy, Modal, EAS; không đụng container `gastrowise-*`; không kết nối DB thật.
+
+## 11. Phiên 12: hoàn thiện Mobile PR #6 (Task A)
+- **Khôi phục (đầu phiên):** đọc handoff và log, đối chiếu với `gh`: khớp với cuối phiên 11 (Mobile `main` `6d5b003`; #6 `33bad9b`, nhánh hơn `main` 1 commit và thiếu 3; không có review hay merge mới). Mọi clone và worktree sạch. Báo cáo, chờ người dùng xác nhận.
+- **Người dùng cho phép:** cập nhật PR #6 từ `main`, chạy lại CI/E2E, kiểm tra fallback của Planning, rà warm-up/retry/banner/lỗi itinerary (chỉ sửa khi có bằng chứng), chuẩn bị checklist thiết bị và cấu hình EAS. Không sửa BE, không đụng Atlas, không merge, không deploy.
+- **Merge `main`:** `8790507` (`Merge branch 'main' into fix/mobile-render-cold-start`), không có xung đột (hai bên sửa các file khác nhau). Baseline sau merge: type-check sạch, test 46/46.
+- **Lỗi 1, có bằng chứng (đọc BE `main` `b116ca4`):** `apps/planning-service/src/auth/jwt.strategy.ts` gọi Core `GET /api/v1/internal/users/:id/auth-status` (timeout 3000 ms, `acl/core-api.client.ts`) ở mọi request Planning có JWT, sau đó dùng `.catch(() => null)` và ném `UnauthorizedException` (401). Khi Core ngủ trên Render, Planning trả 401; `apiClient` của Mobile coi 401 (với request không phải login/register) là hết phiên, nên xoá token và gọi handler đăng xuất. Commit `23a6941` `[fix]: thien wake core before planning requests`: thêm `ensurePlanningReady()` (kiểm tra Core và Planning song song), dùng ở màn danh sách, generate và chi tiết. Test 49/49; mutation (bỏ Core) làm 3 test fail.
+- **Planning: AI hay fallback?** Theo code: `ai-api.client.ts` gọi AI `POST /routes/optimize` (timeout 3500 ms). Lỗi 5xx, timeout hoặc mất kết nối → `solveGreedyHeuristic` (`optimizedBy = 'Gastronomic Greedy Fallback'`). AI trả 0 stop → `'Gastronomic Progression Heuristic'`. Lỗi 401/403/400/422 → ném lỗi, không fallback. `optimizedBy` được lưu trong itinerary và trả về client. Commit `8d60ea4` `[fix]: thien log planning solver in e2e`: PLAN-01 in thêm `optimizedBy` và số stop (chỉ log, không đổi điều kiện pass/fail). **Kết quả CI: `optimizedBy="Gastronomic Greedy Fallback" stops=2`**, nghĩa là itinerary trong CI không phải do AI tối ưu.
+- **Phát hiện UI (có sẵn trên `main`, chưa sửa):** `itinerary/[id].tsx` luôn ghi "Hành Trình Tối Ưu Hóa Tuyến Đường AI" kèm `🤖 {optimizedBy}`; `ai-planner.tsx` luôn alert "AI đã tối ưu hóa xong", kể cả khi BE dùng fallback. Đề xuất PR riêng.
+- **Lỗi 2, có bằng chứng (EAS):** `eas whoami` cho thấy máy đang đăng nhập bằng tài khoản owner của project. `npm run env:check:preview` (`eas env:list --environment preview`) fail: `expo config --json exited with non-zero code: 1`. Tái hiện bằng `EXPO_NO_DOTENV=1 npx expo config`: guard trong `app.config.js` chặn. Chạy với cờ thoát `GASTROWISE_ALLOW_LOCAL_API=1` (chỉ để đọc) thì ra "No variables found": **môi trường `preview` chưa có biến nào**. Commit `ff68337` `[fix]: thien move preview env guard to metro config`: guard chuyển sang `metro.config.js`; `app.config.js` trả về config, không kiểm tra gì; README cập nhật. Kiểm chứng:
+  - `expo config` ở chế độ EAS: exit 0;
+  - `eas env:list`: chạy được;
+  - export ở chế độ EAS thiếu biến, URL LAN, hoặc `EAS_BUILD=true`: exit 1;
+  - export với URL https (`--clear`): exit 0 và URL có trong file `.hbc`;
+  - export kiểu CI: exit 0.
+  
+  Test mới (guard nằm ở Metro, không ở app config): 50/50; mutation (đưa guard về `app.config.js`) làm 1 test fail.
+- **Phát hiện Metro cache:** lần export đầu không có `--clear` vẫn ra bundle không chứa URL https đã đặt (dùng lại transform cũ). Khi publish nên dùng `eas update … --clear-cache`.
+- Docs Expo (AGENTS.md yêu cầu đọc bản v57) không mô tả cơ chế `process.env` lúc `eas update` bundle; phần guard dựa trên kiểm chứng thực nghiệm ở trên.
+- CI `8d60ea4` và `ff68337`: Quality ×2 success, E2E success, 11/11 PASS. Comment lên PR: issuecomment-7454427071.
+- **Review của người dùng trên `ff68337`:** màn chi tiết bỏ qua kết quả của `ensurePlanningReady()`. Commit `2d9dbc8` `[fix]: thien gate itinerary detail on planning readiness`:
+  - mới `src/lib/api/planning.ts` (`withPlanningReady`, `fetchItineraryDetail`, `PlanningUnavailableError` không có `statusCode`);
+  - màn chi tiết có trạng thái lỗi kèm "Quay lại" và "Thử lại" (force);
+  - **7 thao tác** (reorder ×2, xoá stop, thêm stop, recalculate, status, xoá itinerary) đều đi qua gate;
+  - 6 test mới (không gửi request, phiên giữ nguyên, GET có JWT khi sẵn sàng, force retry, timeout không xoá phiên).
+
+  Test 56/56; mutation (bỏ `if (!ready)`) làm 4 test fail.
+- **CI `2d9dbc8`:** Mobile Quality CI success (push 47628856752, PR 47628859899); **E2E success (47628859883) 11/11 PASS**; log không có JWT hay chuỗi Atlas; PR CLEAN. Comment: issuecomment-7454561548.
+- Không sửa BE, không đụng Render, Modal, Atlas hay container `gastrowise-*`; không tạo biến EAS, không build, không publish, không merge.
+
+## 12. Phiên 12: bàn giao cuối phiên
+- Audit qua `gh`: `main` BE `b116ca4`, FE `d61ae37`, Admin `ae89789`, Mobile `6d5b003`, AI `9932854`, Docs `74d7ea5` (không đổi trong phiên). PR mở: **Mobile #6 `2d9dbc8`** (hơn `main` 6 commit, không thiếu commit nào, CLEAN, 0 review, 3 comment), AI #6 (draft), Docs #4, #5.
+- Local: 6 clone chính + 10 worktree sạch; nhánh `fix/mobile-render-cold-start` đã push tới `2d9dbc8`. Clone chính không bị chuyển nhánh. Không đọc `.env`.
+- Credential nhúng trong `origin` của 5 clone **vẫn còn**. Trong phiên này, lệnh kiểm tra remote ở đầu phiên đã in URL có token ra output terminal local (không gửi đi đâu, không ghi vào tài liệu). Cần thu hồi token.
+- Dang dở: review và merge #6; BE PR cho `jwt.strategy` (401 → 503); Task B; BE compose; biến EAS và publish; test thiết bị thật; PR UI nhãn "AI tối ưu"; Việc 4 (AI #6); Phase D.
