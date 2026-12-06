@@ -192,3 +192,18 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - [BE PR #52](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/52): CI pass (47630166517, 47630201489), `CLEAN`, chưa review, không merge.
 - Chưa kiểm chứng: Render thật; `HEALTHCHECK`/`EXPOSE` 3003 trong Dockerfile nếu Render chạy bằng Docker; không được đặt `PLANNING_SERVICE_PORT` trên Render.
 - Dang dở: review #52 và #6; BE `jwt.strategy` 503; BE compose; EAS; thiết bị thật; nhãn AI; AI #6; Phase D.
+
+## 14. Phiên 13: bàn giao cuối phiên (audit 08:58 UTC)
+- Audit qua `gh`: `main` BE `b116ca4`, FE `d61ae37`, Admin `ae89789`, Mobile `6d5b003`, AI `9932854`, Docs `74d7ea5` (không đổi). PR mở:
+  - BE #52 `6887463`: `CLEAN`, check SUCCESS, 0 review;
+  - Mobile #6 `2d9dbc8`: `CLEAN`, check SUCCESS, 0 review;
+  - AI #6 `bdc21f8`: draft, `UNSTABLE`, check FAILURE;
+  - Docs #4 `8258316`, Docs #5 (nhánh handoff).
+- Local: 6 clone chính và 11 worktree sạch; clone chính không bị chuyển nhánh; local và GitHub khớp ở `wt-be-planning-port`, `wt-docs-m13-3`, `wt-mobile-cold-start`, `wt-ai-ai-fix`, clone Docs. Không có thay đổi chưa commit hay chưa push.
+- Credential trong `origin` của 5 clone vẫn còn (không in giá trị). File secret tạm `ai-fix-e2e/core.env` vẫn còn (quyền 600).
+- Thất bại trong phiên, đã xử lý:
+  - typecheck đầu tiên TS2559, sửa trước commit;
+  - một lần chạy Jest với `--testPathPatterns` không lọc được, chạy cả repo và làm lộ 10 test fail sẵn ở `src/` cũ; kết quả mutation vẫn đọc được, sau đó chạy lại đúng file spec;
+  - lệnh prettier đầu tiên sai vì zsh không tách biến danh sách file.
+- Không chạy Render, Modal, EAS, Docker up; không kết nối Atlas; không merge.
+- Dang dở: review/merge BE #52 và Mobile #6; câu hỏi 23 (`jwt.strategy` 503), 24, 20, 14, 26–28; AI #6 (Việc 4); Phase D.

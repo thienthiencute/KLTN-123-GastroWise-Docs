@@ -1,6 +1,6 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (phiên 13, ~09:00 UTC).
+Cập nhật: 2026-12-06 (cuối phiên 13, ~09:00 UTC; audit bàn giao lúc 08:58 UTC).
 
 **Phiên 13 (mới nhất): Task B xong, chờ review.** [BE PR #52](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/52), nhánh `fix/planning-render-port` (worktree `wt-be-planning-port`, base `main` `b116ca4`), commit **`6887463`** `[fix]: thien support render planning port`. Planning chọn port theo thứ tự `PLANNING_SERVICE_PORT` → `PORT` → `3003` (hàm `resolvePlanningPort(env)`). Kết quả:
 - Jest Planning 57 → **64/64**; `jest libs/ apps/` **514/514**;
@@ -91,7 +91,7 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Mobile Preview: EAS Update, project `d70c9ec7-d530-4621-9714-c610f600dcdc` (owner `minhman910`), branch `preview`, SDK 58, runtime `1.0.0` (policy `appVersion`). Bản publish 2026-12-05 18:38 UTC (group `620628fb-…`) được build từ `.env` local của clone Mobile.
 
 ## 3. Milestone hiện tại
-Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobile, PR #6), Task B (BE planning port, chưa làm). Phiên 10 thêm việc phụ: sửa CI E2E của Mobile (PR #7) vì nó đỏ với mọi PR; phiên 11 hoàn tất (REST-03), người dùng đã merge #7. Còn: PR #6 (chờ cập nhật nhánh + review), Task B, EAS env, test thiết bị. Task này nối tiếp phạm vi M13.1/M13.2 (độ ổn định khi deploy).
+Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobile, PR #6), Task B (BE planning port; phiên 13 xong, BE PR #52 chờ review). Phiên 10 thêm việc phụ: sửa CI E2E của Mobile (PR #7) vì nó đỏ với mọi PR; phiên 11 hoàn tất (REST-03), người dùng đã merge #7. Còn (cuối phiên 13): review/merge Mobile #6 và BE #52, BE `jwt.strategy` 503, EAS env, test thiết bị, kiểm tra Planning trên Render sau deploy. Task này nối tiếp phạm vi M13.1/M13.2 (độ ổn định khi deploy).
 
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
@@ -519,7 +519,7 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
 
-`origin/main` lúc phiên 13 (~09:00 UTC): không đổi: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `6d5b003`, AI `9932854`, Docs `74d7ea5`. Thêm worktree `wt-be-planning-port`. PR mở: **BE #52** (`6887463`), Mobile #6 (`2d9dbc8`, 0 review, `CLEAN`), AI #6 (draft, `bdc21f8`, `UNSTABLE`), Docs #4, #5.
+`origin/main` lúc bàn giao phiên 13 (audit 08:58 UTC): không đổi: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `6d5b003`, AI `9932854`, Docs `74d7ea5`. 6 clone chính và **11 worktree** (thêm `wt-be-planning-port`) sạch; nhánh của mọi worktree có commit mới đều đã push (đã so local với GitHub). PR mở: **BE #52** (`6887463`), Mobile #6 (`2d9dbc8`, 0 review, `CLEAN`), AI #6 (draft, `bdc21f8`, `UNSTABLE`), Docs #4, #5.
 
 `origin/main` lúc bàn giao phiên 12 (~09:00 UTC): không đổi so với phiên 11: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `6d5b003`, AI `9932854`, Docs `74d7ea5`. 6 clone chính và 10 worktree sạch; mọi nhánh đã push. PR mở: Mobile #6 (`2d9dbc8`), AI #6 (draft), Docs #4, #5.
 
@@ -532,6 +532,8 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 13 (audit 08:58 UTC): BE #52 mở, 0 review, 0 comment, `CLEAN`, check SUCCESS. Mobile #6 mở, 0 review chính thức, 3 comment (của Claude), `CLEAN`, check SUCCESS. AI #6 draft, `UNSTABLE`, check FAILURE. Docs #4, #5 mở, `CLEAN`. Không có merge mới; `main` của 6 repo không đổi.
+
 Phiên 12: người dùng review `ff68337` qua chat (chưa có review chính thức trên GitHub) và yêu cầu sửa gate ở màn chi tiết; đã sửa ở `2d9dbc8`. Mobile #6: mở, 0 review chính thức, `CLEAN`. Không có merge mới.
 
 Phiên 11: người dùng merge Mobile #7 lúc 07:54 UTC (merge commit `6d5b003`, 0 review chính thức). Mobile #6: mở, 0 review, `MERGEABLE`/`UNSTABLE` (E2E đỏ ở run cũ trước khi #7 merge).
@@ -550,7 +552,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - **BE `jwt.strategy` (Planning) đổi lỗi kết nối tới Core thành 401.** Mobile đã giảm rủi ro bằng readiness gate (PR #6), nhưng vẫn còn cửa sổ nhỏ: Core có thể ngủ lại sau lần kiểm tra cuối (TTL readiness 10 phút, Render ngủ sau khoảng 15 phút không có request). Web FE và Admin chưa được rà cho lỗi này. Cần BE PR.
    - UI Mobile luôn ghi "AI tối ưu", kể cả khi dùng fallback (sai sự thật với người dùng).
    - EAS `preview` chưa có biến; publish sẽ bị guard chặn (đúng ý đồ). Metro cache có thể inline giá trị cũ: dùng `--clear-cache`.
-   - Credential trong `origin` của 5 clone vẫn còn; trong phiên 12, URL có token bị in ra terminal local một lần (không gửi đi đâu). **Cần thu hồi token.**
+   - Credential trong `origin` của 5 clone vẫn còn (kiểm tra lại cuối phiên 13, không in giá trị; phiên 13 luôn che khi in); trong phiên 12, URL có token bị in ra terminal local một lần (không gửi đi đâu). **Cần thu hồi token.**
 0. **Phiên 9:**
    - Render free tier ngủ: cold start 28–33 s. Mobile đã xử lý (Task A, chưa merge). Web FE chưa được rà cho trường hợp này.
    - Tính năng AI trên Render hỏng: weather 503, recommended `degraded`. Chưa rõ gốc.
@@ -619,7 +621,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 ## 17. Phiên tiếp theo
 
 **Bắt đầu nhanh (phiên 14):**
-1. Đọc file này (Docs PR #5) và `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` mục 13.
+1. Đọc file này (Docs PR #5) và `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` mục 13–14.
 2. Kiểm tra bằng `gh`: BE #52 (`6887463`, review? merge?), Mobile #6 (`2d9dbc8`), BE `main` (`b116ca4` hoặc merge commit của #52), AI #6, Docs #4/#5. GitHub thắng file này.
 3. Việc tiếp, tuỳ người dùng:
    a. sửa theo review #52 (worktree `wt-be-planning-port`; test `npx jest apps/planning-service`, kỳ vọng 64/64; push qua `https://github.com/maanxx/KLTN-123-GastroWise-BE.git`);
@@ -770,5 +772,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 23. (Phiên 12) Có tạo BE PR để Planning `jwt.strategy` trả 503 (không phải 401) khi Core không phản hồi không? (Gốc của lỗi đăng xuất khi cold start.)
 24. (Phiên 12) Có tạo Mobile PR sửa nhãn "AI tối ưu" theo `optimizedBy` không?
 25. (Phiên 12) Có muốn thêm `--clear-cache` vào script `update:preview` không?
+26. (Phiên 13) Render chạy Planning bằng Dockerfile hay bằng Node native? Nếu bằng Dockerfile, có cần PR riêng để `HEALTHCHECK`/`EXPOSE` trong `apps/planning-service/Dockerfile` theo `PORT` không? Cần xác nhận Render không đặt `PLANNING_SERVICE_PORT`.
+27. (Phiên 13) Có giữ hành vi mới "port sai định dạng thì dừng khi khởi động" trong BE #52 không, hay chỉ cần đổi thứ tự ưu tiên?
+28. (Phiên 13) File secret tạm `GastroWise/ai-fix-e2e/core.env` (quyền 600, ngoài mọi repo) vẫn còn: có xoá không? (giống câu hỏi 9)
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
