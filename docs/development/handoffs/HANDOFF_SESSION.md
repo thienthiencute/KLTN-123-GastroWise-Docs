@@ -364,7 +364,12 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–12)
+## 7. File và module đã thay đổi (phiên 5–13)
+**BE phiên 13** (PR #52, `6887463`):
+- mới: `apps/planning-service/src/planning-port.util.ts`, `apps/planning-service/src/planning-port.util.spec.ts`;
+- sửa: `apps/planning-service/src/main.ts` (+2/−1);
+- không đổi: Dockerfile, `docker-compose.yml`, `.env.example`, CI, Core, nginx; không đổi API contract, database hay dependency.
+
 **Mobile phiên 12** (PR #6, `8790507`..`2d9dbc8`):
 - mới: `src/lib/api/planning.ts`;
 - sửa: `src/lib/api/warmup.ts` (`ensurePlanningReady`), `src/app/(tabs)/itineraries.tsx`, `src/app/ai-planner.tsx`, `src/app/itinerary/[id].tsx`, `app.config.js` (bỏ guard), `metro.config.js` (thêm guard), `README.md`, `scripts/e2e.sh` (log solver PLAN-01), `src/lib/__tests__/backend-cold-start.test.mjs` (+10 test), `tsconfig.test.json`;
@@ -438,6 +443,14 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
+| (Phiên 13) `npx jest apps/planning-service` | trước 57/57; sau **64/64** (7 suite) | BE #52 `6887463` |
+| (Phiên 13) `npm run test:microservices` (`jest libs/ apps/`) | **514/514** (54 suite) | BE #52 |
+| (Phiên 13) `tsc -p tsconfig.build.json --noEmit`, `build:shared` + `build:all` | sạch, thành công (lần đầu TS2559, đã sửa trước commit) | BE #52 |
+| (Phiên 13) eslint 3 file thay đổi | file mới sạch; `main.ts` 1 error + 1 warning **có sẵn trên `b116ca4`** | BE #52 |
+| (Phiên 13) mutation | bỏ `PORT` thì 4/7 fail; đảo thứ tự thì 1/7 fail | BE #52 |
+| (Phiên 13) CI | Build/Typecheck/Lint/Test + Python check pass (47630166517, 47630201489) | BE #52 |
+| (Phiên 13) `jest src` (ngoài CI) | 10 fail ở `src/restaurants`, `src/reviews` (cây cũ, có sẵn, không liên quan) | BE `main` |
+| (Phiên 13) Render thật | **chưa kiểm thử** | BE #52 |
 | BE `npx tsc -p tsconfig.build.json --noEmit` | sạch | `6b5e87c` |
 | BE `npx jest apps/core-service/src/restaurants` | 10 suites / 99 tests pass. Trước khi cập nhật 2 test cũ: 2 fail (test mô tả hành vi cũ) | `6b5e87c` |
 | ESLint file mới | không báo lỗi | `6b5e87c` |
