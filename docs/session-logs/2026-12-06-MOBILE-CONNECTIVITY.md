@@ -90,3 +90,13 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - Cả 5 container `gastrowise-*` **đang chạy** lúc 05:20 UTC. Cuối phiên 8 chúng đã dừng; Claude không khởi động lại, nhiều khả năng do người dùng.
 - `wt-docs-m13-3` có file audit mới. `wt-mobile-cold-start` sạch, đã push.
 - File tạm của phiên này (probe, manifest, script live warm-up) nằm trong scratchpad, không commit.
+
+## 6. Phiên 10: tạo Mobile PR cho Task A
+- Khôi phục qua `gh api`: mọi `main` khớp handoff phiên 9; nhánh `fix/mobile-render-cold-start` = `33bad9b`, ahead 1 / behind 0 so với `main`; không có PR trùng; mọi clone và worktree sạch.
+- Rà diff (15 file, +1242/−8): đúng phạm vi cold start + guard EAS + tài liệu; không sửa `.github/`, không có secret.
+- Chạy lại trên `33bad9b`: `npm run type-check` sạch, `npm test` 46/46.
+- Tạo [Mobile PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/6) `[fix]: thien handle mobile render cold start` (base `main`). Trạng thái: mở, mergeable, chưa review. Không merge.
+- CI của PR:
+  - Mobile Quality CI (run 47615043398): **success**.
+  - End-to-End Integration Tests (run 47615043339): **failure, lỗi có sẵn**. Core build từ BE `main` thoát ngay: `AUTH_ENCRYPTION_KEY must be set`. Workflow `e2e-integration.yml` không đặt biến này, còn BE bắt buộc từ #49 (2026-12-04). E2E xanh cuối: 2026-12-03. Đã comment giải thích trên PR #6. Chưa sửa workflow (ngoài phạm vi).
+- Không chạy Render/Modal/EAS, không làm Task B.
