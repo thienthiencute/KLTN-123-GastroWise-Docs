@@ -1,6 +1,8 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (phiên 10, 06:15 UTC: Mobile PR #6 cho Task A; Mobile PR #7 sửa CI E2E `AUTH_ENCRYPTION_KEY`).
+Cập nhật: 2026-12-06 (cuối phiên 10, 06:30 UTC).
+
+**Phiên 10 (mới nhất):** tạo Mobile PR #6 (Task A) và Mobile PR #7 (sửa CI E2E thiếu `AUTH_ENCRYPTION_KEY`). Cả hai **mở, chưa review, chưa merge**. Job E2E của cả hai vẫn đỏ: #6 vì thiếu key (#7 sửa), #7 vì test REST-03 mong 200 trong khi Core trả 503 đúng nghĩa (stack CI không có AI). **Chờ người dùng review và quyết định hướng sửa REST-03.** Chi tiết: mục 5.7.
 
 **Task mới nhất (phiên 9): Mobile ↔ Backend (Render) connectivity.** Đánh giá: **PARTIAL**.
 - Audit: xong. Báo cáo ở `docs/audit/MOBILE_BACKEND_CONNECTIVITY_AUDIT.md` (nhánh này).
@@ -21,9 +23,10 @@ Cập nhật: 2026-12-06 (phiên 10, 06:15 UTC: Mobile PR #6 cho Task A; Mobile 
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
 | AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency. #7 đã merge nên giờ có thể merge `main` vào nhánh (Việc 4) |
 | **Mobile cold start (phiên 9, Task A)** | [PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/6) mở, chờ review (`33bad9b`). Test 46/46; Mobile Quality CI xanh (push 47612562453, PR 47615043398); E2E fail lỗi có sẵn (run 47615043339) |
-| BE planning `PORT` (phiên 9, Task B) | Chưa làm, chờ review PR Task A |
+| **Mobile CI E2E `AUTH_ENCRYPTION_KEY` (phiên 10)** | [PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7) mở, chờ review (`446ffa1`). Core/Planning healthy, seed chạy, 6 test đầu pass; **REST-03 fail** (contract test cũ, cần quyết định) |
+| BE planning `PORT` (phiên 9, Task B) | Chưa làm, chờ review PR Task A (#6) |
 
-**Phân loại nghiệm thu (cuối phiên 9):**
+**Phân loại nghiệm thu (cuối phiên 10):**
 
 | Hạng mục | Phân loại | Căn cứ |
 |---|---|---|
@@ -34,10 +37,11 @@ Cập nhật: 2026-12-06 (phiên 10, 06:15 UTC: Mobile PR #6 cho Task A; Mobile 
 | Phase D (integration, AI thật) | Chưa bắt đầu | |
 | Audit Mobile ↔ Render (phiên 9) | **PASS** (audit chỉ đọc) | Probe thật 2 host; hash bundle EAS khớp `dist/`; báo cáo `docs/audit/…` |
 | Task A Mobile cold start (phiên 9) | **PASS WITH CONDITIONS** (PR #6 chờ review) | type-check, test 46/46 (chạy lại phiên 10), export, Mobile Quality CI xanh, warm-up thật với Render 28,1 s. Điều kiện còn lại: chưa review, chưa test thiết bị thật, chưa tạo biến môi trường EAS và chưa publish, job E2E đỏ do workflow thiếu `AUTH_ENCRYPTION_KEY` |
+| Sửa CI E2E Mobile (phiên 10, PR #7) | **PARTIAL** | Đúng mục tiêu: Core/Planning healthy, seed, E2E chạy thật (AUTH-01..04, REST-01..02 pass); key ngẫu nhiên mỗi lần chạy, không lộ trong log/artifact. Job E2E vẫn đỏ ở REST-03 (lỗi contract test, ngoài phạm vi); PLAN-01..03, AUTH-05 chưa chạy |
 | Task B BE planning `PORT` | Chưa bắt đầu | Chờ review PR Task A |
 
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
-- `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` (phiên 9)
+- `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` (phiên 9 và phiên 10, mục 6–8)
 - `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5–8, bằng chứng chi tiết)
 - `docs/session-logs/2026-12-05-M13.3.md` (phiên 1–4)
 
@@ -67,7 +71,7 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Mobile Preview: EAS Update, project `d70c9ec7-d530-4621-9714-c610f600dcdc` (owner `minhman910`), branch `preview`, SDK 58, runtime `1.0.0` (policy `appVersion`). Bản publish 2026-12-05 18:38 UTC (group `620628fb-…`) được build từ `.env` local của clone Mobile.
 
 ## 3. Milestone hiện tại
-Phiên 9: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobile), Task B (BE planning port). Task này nối tiếp phạm vi M13.1/M13.2 (độ ổn định khi deploy).
+Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobile, PR #6), Task B (BE planning port, chưa làm). Phiên 10 thêm việc phụ: sửa CI E2E của Mobile (PR #7) vì nó đỏ với mọi PR. Task này nối tiếp phạm vi M13.1/M13.2 (độ ổn định khi deploy).
 
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
@@ -229,6 +233,21 @@ Run đỏ của #6 (2026-12-04) cài 0.165.1 + 1.46.0. Run xanh `main` (2026-12-
 - README, `.env.example`, 34 test mới.
 - Bằng chứng kiểm thử: mục 10.
 
+### 5.7 Phiên 10: Mobile PR #6 và sửa CI E2E (PR #7)
+
+**PR #6 (Task A):**
+- Kiểm tra trước khi tạo: nhánh `fix/mobile-render-cold-start` = `33bad9b` (ahead 1 / behind 0), không có PR trùng, diff 15 file +1242/−8 đúng phạm vi (không sửa `.github/`, không secret). Chạy lại: type-check sạch, `npm test` 46/46.
+- Tạo [PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/6) `[fix]: thien handle mobile render cold start`. Mobile Quality CI success (PR run 47615043398). E2E run 47615043339 fail vì Core thoát ngay: thiếu `AUTH_ENCRYPTION_KEY`. Đã comment giải thích trên PR.
+
+**PR #7 (CI E2E):**
+- Nguyên nhân: (1) BE #49 (2026-12-04) bắt Core có `AUTH_ENCRYPTION_KEY` (32 bytes, 64 hex hoặc base64; fail-fast trong `AuthModule.onModuleInit`); workflow không có biến này. (2) `docker-compose.yml` của BE `main` **không truyền** biến này vào `core-service`, nên chỉ thêm vào `--env-file` là không đủ.
+- Sửa (chỉ `.github/workflows/e2e-integration.yml`, +34/−3):
+  - bước sinh key mỗi lần chạy: `openssl rand -hex 32`, `::add-mask::`, kiểm tra `^[0-9a-f]{64}$`, chỉ ghi vào `.env.docker.ci` tạm;
+  - bước tạo `docker-compose.ci-auth.yml` tạm: thêm `AUTH_ENCRYPTION_KEY=${AUTH_ENCRYPTION_KEY:?…}` cho `core-service`;
+  - build/up/logs/down dùng thêm `-f docker-compose.ci-auth.yml`; teardown (`if: always()`) xoá cả hai file tạm.
+- Không sửa Backend, code Mobile, health check, seed hay `scripts/e2e.sh`.
+- Kết quả E2E (run 47616241293): Core Healthy, Planning Healthy, seed 2 quán, AUTH-01..04 + REST-01..02 PASS, **REST-03 FAIL**: `GET /restaurants/weather-recommend` mong 200 nhưng Core trả 503 (`EAI_AGAIN ai-service`; stack CI không khởi động AI). Trước BE #51 Core trả thời tiết bịa 28°C với 200 (F5), nên test từng pass. PLAN-01..03, AUTH-05 chưa chạy (`set -e`). Đã comment kết quả trên PR #7.
+- Theo yêu cầu người dùng: lỗi nghiệp vụ/contract sau khi Backend khởi động được **báo cáo riêng, không tự sửa**.
 
 A1–A7, A9, A12, A14 đã sửa: preview data-quality có tra DB, duplicate exact/suspected, quyết định từng bản ghi, review queue + AuditLog, quy tắc hiển thị công khai, lọc endpoint nội bộ cho planning, route Admin `/data-quality`. Chi tiết bảng A1–A14, API, quy tắc quyết định: xem `docs/session-logs/2026-12-05-M13.3.md` và bản trước của file này (commit `1c43ecc`).
 
@@ -263,7 +282,11 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–9)
+## 7. File và module đã thay đổi (phiên 5–10)
+**Mobile phiên 10** (`446ffa1`, PR #7): sửa `.github/workflows/e2e-integration.yml`. Không thêm hay xoá file nào được commit (2 file `.env.docker.ci`, `docker-compose.ci-auth.yml` chỉ tạo tạm trong runner CI).
+
+**Docs phiên 10:** cập nhật file này và `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` (mục 6–8).
+
 **Mobile phiên 9** (`33bad9b`):
 - mới: `src/lib/api/warmup.ts`, `src/components/BackendStatusBanner.tsx`, `src/lib/__tests__/backend-cold-start.test.mjs`, `eas.json`, `app.config.js`, `scripts/public-api-env.js`;
 - sửa: `src/lib/api/client.ts`, `src/app/_layout.tsx`, `src/app/(tabs)/itineraries.tsx`, `src/app/ai-planner.tsx`, `src/app/itinerary/[id].tsx`, `package.json` (2 script), `tsconfig.test.json`, `README.md`, `.env.example`.
@@ -347,6 +370,15 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | Warm-up thật với Render (05:19 UTC) | Core 200 / 27,8 s, Planning 200 / 28,1 s, song song 28,1 s | `33bad9b` |
 | CI Mobile nhánh (run 47612562453) | success (type-check, test, export, expo-doctor) | `33bad9b` |
 | Probe Render (audit, 04:35–04:38 UTC) | xem `docs/audit/…` mục 2.3 | deploy hiện tại |
+| (Phiên 10) Mobile `npm run type-check` + `npm test` chạy lại | sạch / **46/46** | `33bad9b` |
+| (Phiên 10) CI PR #6: Mobile Quality CI / E2E | success (47615043398) / **failure** do thiếu `AUTH_ENCRYPTION_KEY` (47615043339) | `33bad9b` |
+| (Phiên 10) Parse YAML (ruby) + `actionlint` 1.7.12 (Docker, `--network none`) | OK / không lỗi (cả bản gốc `main`) | `446ffa1` |
+| (Phiên 10) Script sinh file trích từ workflow + `docker compose config` với compose BE `main` | chỉ `core-service` có key (64 hex); không override → thiếu key (tái hiện lỗi); xoá key → compose fail-fast; 0 container tạo ra | `446ffa1` |
+| (Phiên 10) CI PR #7: Mobile Quality CI (push 47616205238, PR 47616241213) | success | `446ffa1` |
+| (Phiên 10) CI PR #7: E2E (47616241293) | build ✓, Core/Planning **Healthy** ✓, seed 2 quán ✓, AUTH-01..04 ✓, REST-01..02 ✓, **REST-03 ✗** (503, không có AI), PLAN-01..03 và AUTH-05 chưa chạy, teardown ✓ | `446ffa1` |
+| (Phiên 10) Quét log run và artifact `docker-logs` tìm key | không có giá trị key; 14 chuỗi hex64 trong log đều là digest sha256 (13 image + 1 zip artifact); artifact 0 hex64, 0 `AUTH_ENCRYPTION` | `446ffa1` |
+
+**Chưa chạy (phiên 10):** full stack compose ở local (BE compose đặt cố định `container_name: gastrowise-*`, trùng stack local của người dùng, không được đụng); PLAN-01..03, AUTH-05 trong CI.
 
 **Chưa chạy (phiên 9):** UI Mobile trên thiết bị thật; luồng cần JWT trên Render; `eas update` với biến môi trường EAS; Expo Go hay development build.
 
@@ -373,12 +405,14 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
 
+`origin/main` lúc bàn giao phiên 10 (06:30 UTC): không đổi: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`. Mọi clone/worktree sạch, mọi nhánh đã push.
+
 `origin/main` lúc bàn giao phiên 9 (05:20 UTC): không đổi so với phiên 8: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-Phiên 10: tạo Mobile PR #6 (Task A), mergeable, chưa có review. Thêm comment giải thích job E2E fail là lỗi có sẵn. Phiên 9: chưa tạo PR nào.
+Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `mergeStateStatus` UNSTABLE (E2E đỏ), 0 review, mỗi PR có 1 comment của Claude giải thích CI. Phiên 9: chưa tạo PR nào.
 
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
@@ -388,7 +422,9 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - Tính năng AI trên Render hỏng: weather 503, recommended `degraded`. Chưa rõ gốc.
    - Bản EAS Preview hiện tại build từ `.env` local, chưa có biến môi trường trên EAS. Publish tiếp với `--environment preview` khi chưa tạo biến sẽ bị guard chặn (sau khi Task A merge); trên code `main` cũ, bundle sẽ âm thầm trỏ về localhost.
    - Planning bỏ qua `PORT` (Task B).
-   - **(Phiên 10) Job E2E của Mobile CI đỏ với mọi PR:** `e2e-integration.yml` build BE `main`, nhưng `.env.docker.ci` không có `AUTH_ENCRYPTION_KEY` mà Core bắt buộc từ BE #49 (merge 2026-12-04). Core thoát ngay (`Missing mandatory security configuration: AUTH_ENCRYPTION_KEY`). E2E xanh cuối: 2026-12-03 (run 47192436763). Không liên quan PR #6.
+   - **(Phiên 10) Job E2E của Mobile CI đỏ với mọi PR:** `e2e-integration.yml` build BE `main`, nhưng `.env.docker.ci` không có `AUTH_ENCRYPTION_KEY` mà Core bắt buộc từ BE #49 (merge 2026-12-04). Core thoát ngay. E2E xanh cuối: 2026-12-03 (run 47192436763). **Đã sửa trong PR #7 (chưa merge).**
+   - **(Phiên 10) REST-03 trong `scripts/e2e.sh` lỗi thời:** khẳng định `weather-recommend` trả 200 dù stack CI không có AI; từ BE #51 Core trả 503 đúng nghĩa. Job E2E sẽ tiếp tục đỏ cho tới khi sửa test hoặc thêm AI vào CI. PLAN-01..03, AUTH-05 chưa được chạy lại kể từ 2026-12-03, có thể còn lỗi khác.
+   - **(Phiên 10) BE `docker-compose.yml` không truyền `AUTH_ENCRYPTION_KEY` vào `core-service`:** stack Docker local dựng từ BE `main` cũng sẽ không khởi động được. Cần BE PR riêng.
    - Chưa rõ Expo Go có mở được update runtime `1.0.0` không.
    - Cả 5 container `gastrowise-*` đang chạy lúc 05:20 UTC (không phải do Claude).
 1. F1 (AI dependency): đã merge (#7). Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào; cần redeploy (người dùng quyết định).
@@ -409,9 +445,11 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - AI PR ghim dependency phải merge trước khi cập nhật AI #6.
 - BE đã lọc hiển thị khi hydrate ID từ AI. Sau khi sửa F7, quán chưa xác minh không lộ ra kể cả khi #6 chưa merge.
 
+- (Phiên 10) Mobile PR #7 độc lập với PR #6 (khác file). Sau khi #7 merge, chạy lại E2E cho #6 (re-run job hoặc merge `main` vào nhánh, cần người dùng cho phép). Nếu BE sửa `docker-compose.yml` (thêm `AUTH_ENCRYPTION_KEY`), override trong CI vẫn tương thích.
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0a. (Phiên 10) Mobile #7 (CI) và quyết định REST-03 → (nếu chọn) PR sửa REST-03 → E2E xanh → merge #7 → chạy lại E2E cho #6 → merge #6.
 0. (Phiên 9) Mobile PR Task A, rồi người dùng review, rồi Task B (BE PR riêng). Sau khi Mobile PR merge: tạo biến môi trường EAS, `npm run update:preview`, rồi test thiết bị thật.
 1. BE #51: **đã merge**.
 2. AI #7: **đã merge**.
@@ -432,6 +470,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Không tạo biến môi trường EAS, không chạy `eas update`/`eas build`, không đổi runtimeVersion hay cấu hình Render nếu người dùng chưa cho phép.
 - Không làm Task B trước khi PR Task A được review.
 - Không làm lại audit Mobile ↔ Render hay Task A (phiên 9).
+- (Phiên 10) Không tạo lại PR #6/#7; không sửa REST-03 hay thêm AI vào CI khi người dùng chưa chọn hướng; không sửa Backend để né validation `AUTH_ENCRYPTION_KEY`.
+- (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
 
@@ -459,7 +499,20 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Fetch/push qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, không qua `origin`.
 - Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
-**Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 9):**
+**Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 10):**
+
+*Trước khi code:*
+1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và mục 6–8 của `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md`.
+2. Kiểm tra GitHub: Mobile #6, #7 (review, merge, comment mới của người dùng), `main` Mobile (`16144fe`?), BE `main` (`b116ca4`?: nếu BE đã thêm `AUTH_ENCRYPTION_KEY` vào compose thì ghi lại), AI #6, Docs #4, #5. Fetch qua URL sạch hoặc `gh`, **không qua `origin` của 5 clone**.
+3. Hỏi/đọc quyết định của người dùng cho câu hỏi 19 (REST-03) và 20 (BE compose).
+
+*Việc cụ thể theo quyết định:*
+- **REST-03, hướng (a), đề xuất:** trong worktree `wt-mobile-e2e-key` (nhánh `fix/mobile-e2e-auth-encryption-key`, PR #7) hoặc nhánh mới từ `main` nếu người dùng muốn PR riêng. Sửa `scripts/e2e.sh` REST-03: chấp nhận `200` kèm `data.weather` là object **hoặc** `503` có `statusCode:503` (stack không có AI); vẫn FAIL với status khác hoặc 200 thiếu `weather`. Ghi log rõ nhánh nào được chấp nhận. Push → chờ E2E; kiểm PLAN-01..03, AUTH-05 có pass không (Planning generate gọi AI: có thể cũng cần xử lý tương tự, **báo cáo trước khi sửa**).
+- **REST-03, hướng (b):** thêm AI giả lập vào stack CI (ví dụ service Node nhỏ trả đúng schema `/weather`), đặt `AI_SERVICE_URL` qua override. Phức tạp hơn; cần người dùng duyệt thiết kế.
+- **BE compose (nếu đồng ý):** worktree mới từ BE `main`, nhánh vd. `fix/compose-auth-encryption-key`; thêm `- AUTH_ENCRYPTION_KEY=${AUTH_ENCRYPTION_KEY:?AUTH_ENCRYPTION_KEY is required in .env.docker.local}` vào `core-service`; cập nhật `.env.example`/README Docker nếu có; kiểm bằng `docker compose config` (không `up`, tránh đụng `gastrowise-*`). PR riêng.
+- **Sau review #6:** Task B như dưới (mục "cập nhật phiên 9", bước 3).
+
+**Thứ tự ưu tiên (phiên 9, giữ để tham khảo; bước 1–2 đã xong ở phiên 10):**
 1. Kiểm tra GitHub: Mobile nhánh `fix/mobile-render-cold-start` (head `33bad9b`?), đã có PR chưa (người dùng có thể đã tự tạo), Docs #5, AI #6, `main` các repo.
 2. (**Xong phiên 10: PR #6.**) Nếu chưa có PR: tạo **Mobile PR** từ `fix/mobile-render-cold-start` vào `main` (`gh pr create -R maanxx/KLTN-123-GastroWise-Mobile`). Nội dung PR lấy từ mục 5.6 và mục 10. Ghi rõ phần chưa kiểm chứng: thiết bị thật, biến môi trường EAS. Không merge.
 3. Chờ người dùng review. Sau đó làm **Task B** trong worktree BE mới (vd. `wt-be-planning-port`, từ BE `main` `b116ca4`, fetch qua URL sạch):
@@ -497,7 +550,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 | `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
-| `wt-mobile-cold-start` | nhánh `fix/mobile-render-cold-start` `33bad9b`, đã push, sạch | có `node_modules` (clone APFS, không commit). Dùng để sửa theo review PR Task A |
+| `wt-mobile-cold-start` | nhánh `fix/mobile-render-cold-start` `33bad9b`, đã push, sạch, **PR #6** | có `node_modules` (clone APFS, không commit). Dùng để sửa theo review PR #6 |
+| `wt-mobile-e2e-key` | nhánh `fix/mobile-e2e-auth-encryption-key` `446ffa1` (từ `main` `16144fe`), đã push, sạch, **PR #7** | không có `node_modules` (chỉ sửa workflow/script). Dùng để sửa theo review PR #7 / REST-03 |
 | `wt-admin-m13-3`, `wt-be-m13-3` | nhánh đã merge | không commit vào đây; xoá khi người dùng đồng ý |
 
 **Phase D (gợi ý cách làm):** build image AI từ AI `main` `9932854` thành container riêng (tên `gw-phaseD-*`, không dùng `gastrowise-*`), cần model YOLO và Mongo test có dữ liệu. Chạy core từ BE `main` trỏ vào AI thật, FE build từ FE `main` trỏ vào core, rồi tái dùng kịch bản UI E2E của phiên 8 (thay AI giả lập bằng AI thật: chỉ các ca thành công, ảnh rác và mất kết nối AI). Weather thật cần gọi Open-Meteo (Internet công cộng, không phải dịch vụ production của dự án). Ghi bảng kết quả theo nghiệp vụ.

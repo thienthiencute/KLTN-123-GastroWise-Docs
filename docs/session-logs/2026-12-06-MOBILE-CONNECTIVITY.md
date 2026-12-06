@@ -111,3 +111,10 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - [Mobile PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7). CI: Mobile Quality CI success. E2E run 47616241293: core Healthy, planning Healthy, seed 2 quán, AUTH-01..04 + REST-01..02 PASS, **REST-03 FAIL** (mong 200, nhận 503; log core `EAI_AGAIN ai-service`: stack CI không có AI; trước BE #51 Core trả thời tiết bịa 200). PLAN-01..03, AUTH-05 chưa chạy. Teardown success.
 - Kiểm tra lộ secret: log không có giá trị key (14 chuỗi hex64 đều là digest sha256 image/artifact); artifact không có hex64 hay `AUTH_ENCRYPTION`.
 - Không sửa REST-03 (người dùng yêu cầu báo cáo riêng). Không đụng PR #6, Backend, Render, EAS.
+
+## 8. Phiên 10: bàn giao cuối phiên (06:30 UTC)
+- Audit lại qua `gh`: `main` BE `b116ca4`, FE `d61ae37`, Admin `ae89789`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5` (không đổi trong phiên). PR mở: Mobile #6 (`33bad9b`), #7 (`446ffa1`), AI #6 (draft), Docs #4, #5. Không PR nào có review; không có merge mới.
+- Local: 6 clone chính và 10 worktree (thêm `wt-mobile-e2e-key`) đều sạch; mọi nhánh của phiên đã push. Clone chính không bị chuyển nhánh.
+- Credential nhúng trong `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI) vẫn còn (kiểm tra có che giá trị). Docs sạch. Chưa được thu hồi.
+- Dang dở: quyết định REST-03 (câu hỏi 19), BE compose (câu hỏi 20), review #6/#7, Task B, biến môi trường EAS, gốc 503 AI trên Render, Việc 4 (AI #6), Phase D.
+- Không chạy Render deploy, Modal, EAS; không đụng container `gastrowise-*`; không kết nối DB thật.
