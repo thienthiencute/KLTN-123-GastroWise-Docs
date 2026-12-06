@@ -1,8 +1,14 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-06 (cuối phiên 8, audit bàn giao sau khi FE #16 merge).
+Cập nhật: 2026-12-06 (cuối phiên 9, 05:25 UTC).
 
-**Task hiện tại:** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong và **đã merge** ([AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7), `main` = `9932854`). Phase C (Web FE) xong và **đã merge** ([FE PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16), `main` = `d61ae37`). Phase D (integration với AI thật) chưa làm.
+**Task mới nhất (phiên 9): Mobile ↔ Backend (Render) connectivity.** Đánh giá: **PARTIAL**.
+- Audit: xong. Báo cáo ở `docs/audit/MOBILE_BACKEND_CONNECTIVITY_AUDIT.md` (nhánh này).
+- Task A (Mobile cold start): code, test và CI xanh; nhánh `fix/mobile-render-cold-start` = `33bad9b` **đã push, CHƯA có PR** (người dùng ngắt ngay sau bước push).
+- Task B (BE planning `PORT`): chưa làm. Theo yêu cầu, chỉ làm sau khi PR Task A đã được review.
+- Chi tiết: mục 5.6 và `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md`.
+
+**Task trước (vẫn mở):** AI Integration Stability & API Repair (Weather, Copilot, Recommend, Predict Food). Đánh giá: **PARTIAL**. Phase A (BE) xong và **đã merge** ([BE PR #51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51), `main` = `b116ca4`). Phase B (AI CI) xong và **đã merge** ([AI PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7), `main` = `9932854`). Phase C (Web FE) xong và **đã merge** ([FE PR #16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16), `main` = `d61ae37`). Phase D (integration với AI thật) chưa làm.
 
 **Milestone trước:** M13.3 (Admin Data Quality). Admin FE #5 và BE #50 đã merge. AI #6 vẫn draft, CI đỏ.
 
@@ -14,8 +20,10 @@ Cập nhật: 2026-12-06 (cuối phiên 8, audit bàn giao sau khi FE #16 merge)
 | Mobile, Admin | Không thấy lỗi cần sửa; chỉ cần kiểm thử lại sau khi BE đổi status code |
 | M13.3 Admin FE #5, BE #50 | Đã merge (`ae89789`, `ab5daaf`), CI `main` xanh |
 | AI #6 (M13.3 A8) | Draft, CI đỏ vì dependency. #7 đã merge nên giờ có thể merge `main` vào nhánh (Việc 4) |
+| **Mobile cold start (phiên 9, Task A)** | Nhánh `fix/mobile-render-cold-start` `33bad9b` đã push, **chưa có PR**. Test 46/46, CI nhánh xanh (run 47612562453) |
+| BE planning `PORT` (phiên 9, Task B) | Chưa làm, chờ review PR Task A |
 
-**Phân loại nghiệm thu (cuối phiên 8):**
+**Phân loại nghiệm thu (cuối phiên 9):**
 
 | Hạng mục | Phân loại | Căn cứ |
 |---|---|---|
@@ -24,8 +32,12 @@ Cập nhật: 2026-12-06 (cuối phiên 8, audit bàn giao sau khi FE #16 merge)
 | Phase B (AI #7) | **PASS WITH CONDITIONS** (đã merge) | CI xanh trên `main`. Điều kiện còn lại: chưa build Docker thật, chưa redeploy Modal |
 | Phase C (FE #16) | **PASS WITH CONDITIONS** (đã merge) | type-check sạch, test 29/29, lint 0 error, build pass, UI E2E 44/44 (desktop + mobile), CI `main` xanh. Điều kiện còn lại: chưa thử với AI thật, chưa kiểm tra bản deploy (Phase D) |
 | Phase D (integration, AI thật) | Chưa bắt đầu | |
+| Audit Mobile ↔ Render (phiên 9) | **PASS** (audit chỉ đọc) | Probe thật 2 host; hash bundle EAS khớp `dist/`; báo cáo `docs/audit/…` |
+| Task A Mobile cold start (phiên 9) | **PASS WITH CONDITIONS** (chưa có PR) | type-check, test 46/46, export, CI xanh, warm-up thật với Render 28,1 s. Điều kiện còn lại: chưa có PR/review, chưa test thiết bị thật, chưa tạo biến môi trường EAS và chưa publish |
+| Task B BE planning `PORT` | Chưa bắt đầu | Chờ review PR Task A |
 
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
+- `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md` (phiên 9)
 - `docs/session-logs/2026-12-06-AI-INTEGRATION.md` (phiên 5–8, bằng chứng chi tiết)
 - `docs/session-logs/2026-12-05-M13.3.md` (phiên 1–4)
 
@@ -51,10 +63,13 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Luồng gọi: client → nginx gateway `/api/v1` (proxy_read_timeout 30 giây, `client_max_body_size 10M`) → core-service → AI (`AI_SERVICE_URL`, header `X-Internal-AI-Key`).
 - AI từ chối mọi request thiếu hoặc sai key (401/403). Nếu chưa cấu hình `INTERNAL_AI_KEY`, AI trả 500 (fail-closed).
 - AI deploy bằng Modal (`modal_app.py`, thêm ngày 2026-12-02): `scaledown_window=60`, image cài từ `requirements.txt` không ghim phiên bản.
-- Backend deploy trên Render (`api-gastrowise.onrender.com`, theo cấu hình FE).
+- Backend deploy trên Render, **2 service riêng**: Core `https://gastrowise-core.onrender.com`, Planning `https://gastrowise-planning.onrender.com` (người dùng cung cấp ở phiên 9). Free tier ngủ khi rảnh: cold start đo được 28–33 s. Cấu hình FE còn nhắc `api-gastrowise.onrender.com` (chưa kiểm tra).
+- Mobile Preview: EAS Update, project `d70c9ec7-d530-4621-9714-c610f600dcdc` (owner `minhman910`), branch `preview`, SDK 58, runtime `1.0.0` (policy `appVersion`). Bản publish 2026-12-05 18:38 UTC (group `620628fb-…`) được build từ `.env` local của clone Mobile.
 
 ## 3. Milestone hiện tại
-Task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
+Phiên 9: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobile), Task B (BE planning port). Task này nối tiếp phạm vi M13.1/M13.2 (độ ổn định khi deploy).
+
+Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
 Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Predict Food trên Web, Admin, Mobile. Yêu cầu:
@@ -190,7 +205,31 @@ Run đỏ của #6 (2026-12-04) cài 0.165.1 + 1.46.0. Run xanh `main` (2026-12-
 
 **Ghi chú môi trường:** worktree `wt-fe-ai-fix` đã có `node_modules` (`npm ci`) và `.next` (build trỏ core E2E `127.0.0.1:3111`, không commit). AI giả lập `ai-fix-e2e/stub-ai.mjs` có thêm mode predict `full` (đúng schema `NutritionInfo`) và `lowconf`. Script UI E2E nằm trong scratchpad phiên 8 (có thể mất khi khởi động lại máy).
 
-### 5.3 M13.3 (phiên 1–4, đã merge)
+### 5.6 Phiên 9: audit Mobile ↔ Render và Task A (Mobile cold start)
+
+**Audit** (chỉ đọc, chi tiết ở `docs/audit/MOBILE_BACKEND_CONNECTIVITY_AUDIT.md`):
+
+| Hạng mục | Kết quả |
+|---|---|
+| Prefix `/api/v1`, health ngoài prefix | Đúng (probe: `/health` 200, `/api/v1/health` 404) |
+| Routing itinerary → Planning, còn lại → Core | Đúng (code, bundle đã publish, probe 404 khi gửi nhầm host) |
+| CORS / JWT | Tương thích (app native không gửi Origin; không token → 401 trên cả hai host) |
+| URL nhúng trong bản EAS Preview | Đúng 2 URL Render (hash bundle `dist/` khớp launchAsset đã publish) |
+| **Nguyên nhân Mobile không kết nối được** | **Cold start Core 32,8 s, Planning 28,0 s, dài hơn timeout Mobile 15/20/30 s** |
+| AI trên Render | `weather-recommend` luôn 503, `recommended` luôn `degraded`. Lỗi nhanh (0,7–2 s) ở đường Core → AI. **Chưa rõ gốc** (Modal build cũ F1? sai key? sai URL?) |
+| Planning `PORT` | `main.ts` bỏ qua `PORT`; Render vẫn định tuyến được, rủi ro tiềm ẩn |
+
+**Task A** (Mobile, nhánh `fix/mobile-render-cold-start`, commit `33bad9b`, worktree `wt-mobile-cold-start`):
+- `warmup.ts`: health song song Core và Planning, ngân sách 60 s, tối đa 3 lần thử, chạy 1 lần mỗi phiên app, không gửi trùng request, trạng thái `ready` được tin trong 10 phút.
+- Banner không chặn thao tác, có "Thử lại".
+- Retry 1 lần cho GET/HEAD chỉ khi không có response. **Không bao giờ retry POST/PUT/PATCH/DELETE**, không retry HTTP status nào.
+- Màn itinerary chờ Planning (có giới hạn). `ai-planner` không gửi generate khi Planning chưa sẵn sàng.
+- `eas.json` (preview/production gắn với channel và EAS environment).
+- `app.config.js` và `scripts/public-api-env.js`: chặn export do EAS quản lý khi URL thiếu, http, localhost hoặc LAN. Lý do: với SDK ≥ 55, `eas update --environment` bỏ qua `.env`.
+- README, `.env.example`, 34 test mới.
+- Bằng chứng kiểm thử: mục 10.
+
+
 A1–A7, A9, A12, A14 đã sửa: preview data-quality có tra DB, duplicate exact/suspected, quyết định từng bản ghi, review queue + AuditLog, quy tắc hiển thị công khai, lọc endpoint nội bộ cho planning, route Admin `/data-quality`. Chi tiết bảng A1–A14, API, quy tắc quyết định: xem `docs/session-logs/2026-12-05-M13.3.md` và bản trước của file này (commit `1c43ecc`).
 
 Còn mở:
@@ -199,6 +238,15 @@ Còn mở:
 - A11, A13: giá trị tự điền, form gửi điểm 5.0. Thuộc M13.1.
 
 ## 6. Chưa hoàn thành
+
+**Phiên 9 (Mobile ↔ Render):**
+1. Tạo **Mobile PR** cho `fix/mobile-render-cold-start` (`33bad9b`), chờ người dùng review. Không merge.
+2. Người dùng (hoặc Claude, nếu được phép và có quyền vào project Expo): tạo biến môi trường EAS `preview` (`EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_PLANNING_API_URL`, `plaintext`), rồi `npm run update:preview`, rồi kiểm tra group mới trên thiết bị thật.
+3. **Task B:** BE nhánh `fix/planning-render-port`. Đổi `apps/planning-service/src/main.ts` thành `PLANNING_SERVICE_PORT || PORT || 3003`, thêm test, commit `[fix]: thien support render planning port`, tạo PR riêng. Chỉ làm sau khi PR Task A đã được review.
+4. Gốc lỗi 503 AI trên Render (cần log Core trên Render hoặc quyền probe Modal). Có thể trùng với redeploy Modal (câu hỏi 12).
+5. Test thiết bị thật: banner, itinerary khi Planning ngủ, login. Xác minh Expo Go hay development build mở được link Preview.
+
+**Task AI Integration (phiên 5–8, vẫn mở):**
 Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau mỗi phase, và chỉ chuyển phase khi phase trước đã có báo cáo.
 
 1. **Phase A, BE:** xong, **đã merge** (#51, `b116ca4`). Còn E2E với AI thật (Phase D).
@@ -213,7 +261,15 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–8)
+## 7. File và module đã thay đổi (phiên 5–9)
+**Mobile phiên 9** (`33bad9b`):
+- mới: `src/lib/api/warmup.ts`, `src/components/BackendStatusBanner.tsx`, `src/lib/__tests__/backend-cold-start.test.mjs`, `eas.json`, `app.config.js`, `scripts/public-api-env.js`;
+- sửa: `src/lib/api/client.ts`, `src/app/_layout.tsx`, `src/app/(tabs)/itineraries.tsx`, `src/app/ai-planner.tsx`, `src/app/itinerary/[id].tsx`, `package.json` (2 script), `tsconfig.test.json`, `README.md`, `.env.example`.
+
+Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
+
+**Docs phiên 9:** `docs/audit/MOBILE_BACKEND_CONNECTIVITY_AUDIT.md`, `docs/session-logs/2026-12-06-MOBILE-CONNECTIVITY.md`, file này.
+
 **FE phiên 8** (`de1b52b`): mới `src/lib/api/aiIntegration.ts`, `src/lib/api/__tests__/ai-integration.test.ts`; sửa `ImageSearchModal.tsx`, `ai-nutri/page.tsx`, `AiWeatherRecommendationCard.tsx`, `tsconfig.test.json`.
 
 **AI phiên 7** (`fe5817c`): sửa `requirements.txt`, `requirements-dev.txt`, `.github/workflows/ai-ci.yml` (chỉ bước cài torch CPU). Không sửa code ứng dụng.
@@ -246,12 +302,16 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 **Database:** không đổi schema, không migration, không kết nối DB thật.
 
+**Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
+
 ## 9. Nghiệp vụ và quyết định
 - Lỗi AI hoặc upstream thì trả 4xx/5xx đúng nghĩa. Fallback chỉ dùng khi nó là dữ liệu thật (danh sách quán gần, quán đánh giá cao, tìm theo từ khóa), và phải có cờ `degraded`.
 - Không bịa điểm AI, không bịa thời tiết. Thời tiết chỉ là tín hiệu phụ cho gợi ý cá nhân hóa: lỗi thì bỏ qua.
 - Không đổi thuật toán hay trọng số recommendation (không có bằng chứng cho thấy chúng gây lỗi).
 - Sửa CI AI bằng PR riêng, không sửa trong #6 (người dùng đã quyết định ở phiên 4).
 - Các quyết định M13.3 vẫn giữ: quán owner tạo vào `pending`; quán `closed` vẫn xem được theo ID; giới hạn body 3 MB. **Ba thay đổi hành vi này vẫn chờ người dùng xác nhận** (mục 18).
+- (Phiên 9) Không đổi URL, kiến trúc routing hay auth khi chưa có bằng chứng lỗi. Chỉ retry request đọc (GET/HEAD) đúng 1 lần, và chỉ khi không có response. Request ghi (generate, chat, upload, review, favorite…) không bao giờ tự retry. Không đổi runtimeVersion khi chưa đánh giá tương thích.
+- (Phiên 9) Biến môi trường của bản Preview phải nằm trong EAS environment `preview`, không dựa vào `.env` của máy publish.
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
@@ -277,6 +337,17 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | FE UI E2E (Edge headless, 1280 + 390px, FE → core BE `main` → Mongo test → AI giả lập) | **44/44 pass** (weather 9, modal 16, ai-nutri 19) | `de1b52b` |
 | CI FE PR #16 / `main` | pass / xanh (run 47552774266) | `de1b52b` / `d61ae37` |
 
+| Mobile `npm run type-check` | sạch | `33bad9b` |
+| Mobile `npm test` | **46/46** (34 mới + 12 cũ; baseline `main` 12/12). Mutation retry-POST: 8 fail; mutation LAN: 1 fail (test bắt đúng) | `33bad9b` |
+| Mobile `expo export` iOS + Android (env CI) | exit 0 | `33bad9b` |
+| Mobile `expo config` (có `app.config.js`) so với `main` | giống hệt | `33bad9b` |
+| Guard export kiểu EAS (`EXPO_NO_DOTENV=1`) | không có biến: chặn; URL Render: pass, bundle nhúng 2 URL | `33bad9b` |
+| Warm-up thật với Render (05:19 UTC) | Core 200 / 27,8 s, Planning 200 / 28,1 s, song song 28,1 s | `33bad9b` |
+| CI Mobile nhánh (run 47612562453) | success (type-check, test, export, expo-doctor) | `33bad9b` |
+| Probe Render (audit, 04:35–04:38 UTC) | xem `docs/audit/…` mục 2.3 | deploy hiện tại |
+
+**Chưa chạy (phiên 9):** UI Mobile trên thiết bị thật; luồng cần JWT trên Render; `eas update` với biến môi trường EAS; Expo Go hay development build.
+
 **Chưa chạy:**
 - E2E BE và Web với AI thật, qua nginx gateway;
 - (Đã chạy ở phiên 7: test AI Python 3.12 và tái hiện F1, xem mục 5.4.) Còn thiếu: build Docker image AI thật;
@@ -294,15 +365,28 @@ Không xoá file nào. Mobile, Admin chưa thay đổi.
 | FE (Phase C) | `fix/ai-integration-ui` (worktree `wt-fe-ai-fix`) | `de1b52b` | [#16](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/16) **đã merge** (`d61ae37`) |
 | AI | `feat/m13-3-ai-verified-data-only` | `bdc21f8` | [#6](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/6) draft, CI đỏ |
 | Docs (M13.0) | `docs/m13-product-gap-audit` | `8258316` | [#4](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/4) mở |
+| **Mobile (phiên 9, Task A)** | `fix/mobile-render-cold-start` (worktree `wt-mobile-cold-start`) | `33bad9b` | **chưa có PR**; nhánh đã push, CI xanh |
+| BE (phiên 9, Task B) | `fix/planning-render-port` (chưa tạo) | — | — |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
+
+`origin/main` lúc bàn giao phiên 9 (05:20 UTC): không đổi so với phiên 8: BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 9: chưa tạo PR nào. Mobile Task A mới push nhánh. Docs #5 sẽ nhận thêm commit handoff phiên 9.
+
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+0. **Phiên 9:**
+   - Render free tier ngủ: cold start 28–33 s. Mobile đã xử lý (Task A, chưa merge). Web FE chưa được rà cho trường hợp này.
+   - Tính năng AI trên Render hỏng: weather 503, recommended `degraded`. Chưa rõ gốc.
+   - Bản EAS Preview hiện tại build từ `.env` local, chưa có biến môi trường trên EAS. Publish tiếp với `--environment preview` khi chưa tạo biến sẽ bị guard chặn (sau khi Task A merge); trên code `main` cũ, bundle sẽ âm thầm trỏ về localhost.
+   - Planning bỏ qua `PORT` (Task B).
+   - Chưa rõ Expo Go có mở được update runtime `1.0.0` không.
+   - Cả 5 container `gastrowise-*` đang chạy lúc 05:20 UTC (không phải do Claude).
 1. F1 (AI dependency): đã merge (#7). Modal deploy hiện tại chưa được kiểm tra xem đã build với bộ gói nào; cần redeploy (người dùng quyết định).
 2. F3, F4, F8 (Web): đã merge (FE #16). Bản deploy production Web chưa được kiểm tra xem đã lên `d61ae37` chưa.
 3. (Đã xử lý phiên 6) Commit BE đã được push (PR #51). Commit `6b5e87c` còn chữ "WIP, not pushed" trong message; không rewrite, có thể squash khi merge.
@@ -321,7 +405,10 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - AI PR ghim dependency phải merge trước khi cập nhật AI #6.
 - BE đã lọc hiển thị khi hydrate ID từ AI. Sau khi sửa F7, quán chưa xác minh không lộ ra kể cả khi #6 chưa merge.
 
+- (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
+
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 9) Mobile PR Task A, rồi người dùng review, rồi Task B (BE PR riêng). Sau khi Mobile PR merge: tạo biến môi trường EAS, `npm run update:preview`, rồi test thiết bị thật.
 1. BE #51: **đã merge**.
 2. AI #7: **đã merge**.
 3. FE #16 (Phase C): **đã merge**.
@@ -337,7 +424,10 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Không tắt test, guard, validation. Không ghi PASS khi chưa chạy.
 - Không ghi secret vào tài liệu, log hay commit.
 - Không làm lại phần audit phiên 5 (mục 5.1), M13.3 (#5, #50), hay M13.0.
-- Không gọi backend deploy khi chưa có quyền rõ ràng (đã bị từ chối một lần).
+- Không gọi backend deploy khi chưa có quyền rõ ràng (đã bị từ chối một lần). Phiên 9: người dùng cho phép **audit chỉ đọc** 2 host Render `gastrowise-core` và `gastrowise-planning` (GET/OPTIONS, không token, không ghi). Vẫn chưa được probe Modal.
+- Không tạo biến môi trường EAS, không chạy `eas update`/`eas build`, không đổi runtimeVersion hay cấu hình Render nếu người dùng chưa cho phép.
+- Không làm Task B trước khi PR Task A được review.
+- Không làm lại audit Mobile ↔ Render hay Task A (phiên 9).
 
 ## 17. Phiên tiếp theo
 
@@ -365,7 +455,19 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - Fetch/push qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, không qua `origin`.
 - Nghiệm thu: `python -m unittest` (các bước trong `.github/workflows/ai-ci.yml`), smoke test với MongoDB cô lập, CI xanh.
 
-**Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 8):**
+**Thứ tự ưu tiên phiên tiếp theo (cập nhật phiên 9):**
+1. Kiểm tra GitHub: Mobile nhánh `fix/mobile-render-cold-start` (head `33bad9b`?), đã có PR chưa (người dùng có thể đã tự tạo), Docs #5, AI #6, `main` các repo.
+2. Nếu chưa có PR: tạo **Mobile PR** từ `fix/mobile-render-cold-start` vào `main` (`gh pr create -R maanxx/KLTN-123-GastroWise-Mobile`). Nội dung PR lấy từ mục 5.6 và mục 10. Ghi rõ phần chưa kiểm chứng: thiết bị thật, biến môi trường EAS. Không merge.
+3. Chờ người dùng review. Sau đó làm **Task B** trong worktree BE mới (vd. `wt-be-planning-port`, từ BE `main` `b116ca4`, fetch qua URL sạch):
+   - sửa `apps/planning-service/src/main.ts`: `PLANNING_SERVICE_PORT || PORT || 3003`;
+   - tách hàm resolve port để test;
+   - thêm spec: dùng `PORT` khi không có `PLANNING_SERVICE_PORT`; `PLANNING_SERVICE_PORT` được ưu tiên; mặc định 3003;
+   - chạy `npx jest apps/planning-service` và tsc build;
+   - commit `[fix]: thien support render planning port`, PR riêng.
+4. Tìm gốc lỗi 503 AI trên Render: hỏi người dùng log Core trên Render hoặc quyền probe Modal.
+5. Các việc cũ: Việc 4 (AI #6), Phase D, PR AI F9/F10, M13.1.
+
+**Thứ tự ưu tiên (phiên 8, giữ để tham khảo):**
 1. Kiểm tra lại GitHub (A, B, C đã merge cuối phiên 8; AI #6 draft; Docs #4, #5 mở). Không làm lại Phase A, B, C.
 2. **Việc 4** (cập nhật AI #6): #7 đã merge nên làm được ngay. Tạo worktree mới cho nhánh `feat/m13-3-ai-verified-data-only` (vd. `wt-ai-m13-3-a8`), fetch qua `https://github.com/thienthiencute/KLTN-123-GastroWise-AI.git`, `git merge main` (không rebase, không force-push), chạy test trong container `python:3.12-slim` (pip cache `gw-aifix-pipcache`) gồm 3 bộ unittest của CI + `tests/test_verified_data_only.py` + smoke với Mongo cô lập, push vào nhánh #6, chờ CI. Không bỏ draft hay merge nếu người dùng chưa cho phép.
 3. **Phase D**: AI build từ bộ gói đã ghim (local container riêng, không phải `gastrowise-*`), FE ↔ BE ↔ AI thật; kiểm thử lại Mobile/Admin. Có thể tái dùng script UI E2E (mục 5.5).
@@ -391,6 +493,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 | `wt-mobile-ai-fix` | detached `16144fe`, sạch | |
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
+| `wt-mobile-cold-start` | nhánh `fix/mobile-render-cold-start` `33bad9b`, đã push, sạch | có `node_modules` (clone APFS, không commit). Dùng để sửa theo review PR Task A |
 | `wt-admin-m13-3`, `wt-be-m13-3` | nhánh đã merge | không commit vào đây; xoá khi người dùng đồng ý |
 
 **Phase D (gợi ý cách làm):** build image AI từ AI `main` `9932854` thành container riêng (tên `gw-phaseD-*`, không dùng `gastrowise-*`), cần model YOLO và Mongo test có dữ liệu. Chạy core từ BE `main` trỏ vào AI thật, FE build từ FE `main` trỏ vào core, rồi tái dùng kịch bản UI E2E của phiên 8 (thay AI giả lập bằng AI thật: chỉ các ca thành công, ảnh rác và mất kết nối AI). Weather thật cần gọi Open-Meteo (Internet công cộng, không phải dịch vụ production của dự án). Ghi bảng kết quả theo nghiệp vụ.
@@ -412,3 +515,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 10. (Đã ngoài tầm: #51 merge không squash, `6b5e87c` đã nằm trong lịch sử `main`. Không rewrite.)
 11. AI: có muốn khoá cả gói gián tiếp bằng file constraints/lock (phải đổi lệnh cài ở CI, Dockerfile, `modal_app.py`) không, hay giữ mức ghim trực tiếp như #7?
 12. Sau khi merge #7, có redeploy Modal để bản deploy dùng bộ gói đã ghim không? (Claude không được gọi Modal khi chưa có quyền.)
+13. (Phiên 9) Có tạo Mobile PR cho `fix/mobile-render-cold-start` ngay không (phiên 9 dừng ngay sau khi push)?
+14. (Phiên 9) Ai tạo biến môi trường EAS `preview` và publish update mới? Claude chỉ làm khi được phép và có quyền vào project Expo của owner `minhman910`.
+15. (Phiên 9) Có cung cấp log Core trên Render, hoặc cho phép probe Modal (chỉ đọc), để tìm gốc lỗi 503 AI không?
+16. (Phiên 9) Có nâng gói Render, hoặc dùng cron ping `/health` trong thời gian demo, để tránh cold start không? Có đặt Health Check Path là `/health/ready` không?
+17. (Phiên 9) Người test mở link Preview bằng Expo Go hay development/preview build?
