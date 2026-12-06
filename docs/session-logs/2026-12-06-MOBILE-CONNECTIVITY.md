@@ -175,3 +175,20 @@ Phiên trước: phiên 5–8 ở `2026-12-06-AI-INTEGRATION.md`. Handoff: `docs
 - Local: 6 clone chính + 10 worktree sạch; nhánh `fix/mobile-render-cold-start` đã push tới `2d9dbc8`. Clone chính không bị chuyển nhánh. Không đọc `.env`.
 - Credential nhúng trong `origin` của 5 clone **vẫn còn**. Trong phiên này, lệnh kiểm tra remote ở đầu phiên đã in URL có token ra output terminal local (không gửi đi đâu, không ghi vào tài liệu). Cần thu hồi token.
 - Dang dở: review và merge #6; BE PR cho `jwt.strategy` (401 → 503); Task B; BE compose; biến EAS và publish; test thiết bị thật; PR UI nhãn "AI tối ưu"; Việc 4 (AI #6); Phase D.
+
+## 13. Phiên 13: Task B, Planning đọc `PORT` (BE PR #52)
+- **Khôi phục:** GitHub khớp cuối phiên 12; `main` các repo không đổi; Mobile #6 `2d9dbc8` (0 review, `CLEAN`); AI #6 draft `bdc21f8`; mọi clone và worktree sạch, không có commit chưa push. Remote có token được che khi in.
+- **Người dùng giao Task B**, cho làm trước khi #6 có review chính thức. Phạm vi: chỉ BE và Docs; không Render, không Docker up, không Atlas, không merge.
+- Worktree `wt-be-planning-port` từ BE `main` `b116ca4` (fetch qua URL sạch), nhánh `fix/planning-render-port`.
+- Baseline `jest apps/planning-service`: 57/57.
+- Commit `6887463` `[fix]: thien support render planning port`: `planning-port.util.ts` (`resolvePlanningPort(env)`: `PLANNING_SERVICE_PORT` → `PORT` → `3003`, rỗng/khoảng trắng coi như chưa đặt, giá trị sai thì dừng khi khởi động), `main.ts` +2/−1, spec 7 test.
+- Typecheck lần đầu báo TS2559 (kiểu `Partial<Record<...>>` không nhận `ProcessEnv`); đổi sang `Record<string, string | undefined>` giống `cors-origins.util.ts`.
+- Kết quả:
+  - Planning **64/64**; `test:microservices` **514/514**; tsc sạch; `build:shared` + `build:all` thành công; prettier sạch;
+  - eslint: file mới sạch, `main.ts` còn 1 error và 1 warning có sẵn trên `b116ca4` (đã đối chiếu);
+  - `jest src`: 10 test fail ở cây `src/` cũ (ngoài CI, không liên quan).
+- Mutation: bỏ `PORT` thì 4/7 fail; đảo thứ tự thì 1/7 fail; khôi phục xong thì 7/7.
+- Docker/local/CI: compose đặt cả hai biến = 3003; Dockerfile `ENV PORT=3003`; CI không đặt port, nên kết quả không đổi.
+- [BE PR #52](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/52): CI pass (47630166517, 47630201489), `CLEAN`, chưa review, không merge.
+- Chưa kiểm chứng: Render thật; `HEALTHCHECK`/`EXPOSE` 3003 trong Dockerfile nếu Render chạy bằng Docker; không được đặt `PLANNING_SERVICE_PORT` trên Render.
+- Dang dở: review #52 và #6; BE `jwt.strategy` 503; BE compose; EAS; thiết bị thật; nhãn AI; AI #6; Phase D.
