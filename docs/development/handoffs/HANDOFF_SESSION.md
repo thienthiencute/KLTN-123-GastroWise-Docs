@@ -1,8 +1,21 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-08 (cuối phiên 16, audit bàn giao lúc 09:35 UTC).
+Cập nhật: 2026-12-08 (cuối phiên 17, audit bàn giao sau khi mở Docs PR #8).
 
-**Phiên 16 (mới nhất, 2026-12-08): Audit kiến trúc upload và import ảnh (chỉ đọc).** Khôi phục ngữ cảnh (GitHub không đổi so với phiên 15), rồi audit 5 repo code trên `main` theo yêu cầu của người dùng. Kết quả nằm ở [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7) `2bc13de`, nhánh `audit/image-upload-import-architecture`, file `docs/audit/IMAGE_UPLOAD_IMPORT_ARCHITECTURE_AUDIT.md`. Trạng thái: **mở, chờ review**; repo Docs không có CI. Kết luận chính:
+**Phiên 17 (mới nhất, 2026-12-08): Khôi phục + Real Restaurant Dataset Expansion (chỉ nghiên cứu, lập kế hoạch).**
+- **Khôi phục:** phát hiện **người dùng (`thienthiencute`) đã merge [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) → `main` `7895336` và [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) → `main` `2ae18ed` lúc 2026-12-08 09:35 UTC** (0 review chính thức). CI `main` của cả hai: success. Bản handoff phiên 16 (`65293a7`) còn ghi hai PR này "chờ review", nay đã sửa.
+- **Task mới do người dùng giao:** audit khả thi để mở rộng dataset lên 500–1.000+ nhà hàng thật. Kết quả: [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8) `eb601fc`, nhánh `feat/restaurant-dataset-expansion-plan`, file `docs/data-ingestion/REAL_RESTAURANT_DATASET_EXPANSION_PLAN.md`. Trạng thái: **mở, chờ review**. Không ingestion, không import, không ghi DB nào.
+- **Số liệu đo được:**
+  - `gastro_core_test` (local, chỉ đọc) có 211 quán: 178 Cluster01 `closed` + quarantine, 30 demo, 3 fixture giả lập.
+  - Mongo local không có `gastro_core_staging`.
+  - OSM (Overpass) trong vùng TP.HCM: 3.085 `amenity=restaurant`; 1.353 có `cuisine`, 486 có `opening_hours`, 10 có tag ảnh.
+- **Blocker code mới phát hiện:**
+  - AI `app/db/mongo.py` gọi `find({})`, nạp cả quán đang quarantine;
+  - mapper Core bịa giá, giờ, số điện thoại (đã biết từ Q35, giờ là điều kiện tiên quyết để import);
+  - Planning tự điền `open 08:00` / `close 22:00` khi thiếu.
+- **Sự cố bảo mật:** đầu phiên, Claude chạy `git remote -v`, làm token GitHub nhúng trong `origin` của 5 clone bị in ra output local (không gửi đi đâu). **Cần thu hồi token.** Chi tiết ở mục 5.14 và `docs/session-logs/2026-12-08-DATASET-EXPANSION.md`.
+
+**Phiên 16 (2026-12-08): Audit kiến trúc upload và import ảnh (chỉ đọc).** Khôi phục ngữ cảnh (GitHub không đổi so với phiên 15), rồi audit 5 repo code trên `main` theo yêu cầu của người dùng. Kết quả nằm ở [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7) `2bc13de`, nhánh `audit/image-upload-import-architecture`, file `docs/audit/IMAGE_UPLOAD_IMPORT_ARCHITECTURE_AUDIT.md`. Trạng thái: **mở, chờ review**; repo Docs không có CI. Kết luận chính:
 - Chưa có upload ảnh cho quán hay món. Upload file duy nhất là avatar người dùng, ghi ra đĩa local của container Core (`uploads/avatars/`, không có volume). Không có SDK lưu trữ ngoài nào.
 - **Critical:** Admin "Simulate AI Scan" (`src/app/menu/page.tsx:286-316`) ghi một món cố định (ảnh Unsplash, "98%") vào thực đơn thật.
 - 9 avatar người dùng đang được commit trong `uploads/avatars/` của repo BE và đóng vào Docker image.
@@ -11,7 +24,7 @@ Cập nhật: 2026-12-08 (cuối phiên 16, audit bàn giao lúc 09:35 UTC).
 - Không sửa code nghiệp vụ, không đổi schema, không ghi DB. Chi tiết: mục 5.13 và session log `2026-12-08-IMAGE-DATA-INTEGRITY.md` mục 6–7.
 
 
-**Phiên 15 (mới nhất, 2026-12-08): Image Data Integrity.** Audit ảnh 178 quán Cluster01 (chỉ đọc, từ archive gốc): **không có ảnh nào bị mất**. Nguồn chỉ có 1 `avatarUrl` cho mỗi quán, và cả 178 ảnh được giữ nguyên. Sau đó làm hướng B và C theo quyết định của người dùng:
+**Phiên 15 (2026-12-08): Image Data Integrity.** Audit ảnh 178 quán Cluster01 (chỉ đọc, từ archive gốc): **không có ảnh nào bị mất**. Nguồn chỉ có 1 `avatarUrl` cho mỗi quán, và cả 178 ảnh được giữ nguyên. Sau đó làm hướng B và C theo quyết định của người dùng:
 - [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) `5240d02`: Core không còn trả ảnh `picsum.photos` giả cho quán và không lưu ảnh Unsplash khi tạo món; không có ảnh thì trả hoặc lưu `''`. Spec 15 test (trên `main`: 11 fail), `test:microservices` 529/529, CI xanh, **chờ review**.
 - [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) `796c3e1`: form món của Admin không còn gửi ảnh Unsplash khi ô ảnh trống. `npm test` 42/42, build OK, CI xanh, **chờ review**.
 - [Docs PR #6](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/6) `b3e5ad2`: báo cáo `docs/audit/RESTAURANT_IMAGE_DATA_AUDIT.md`, **chờ review**.
@@ -63,7 +76,8 @@ Test 56/56. CI trên `2d9dbc8`: Quality success, **E2E 11/11 PASS**. Itinerary t
 | **Mobile CI E2E `AUTH_ENCRYPTION_KEY` + REST-03 (phiên 10–11)** | [PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Mobile/pull/7) **đã merge** 07:54 UTC (`6d5b003`; nhánh `446ffa1` + `d616d3f`). E2E 11/11 PASS; CI `main` xanh |
 | BE planning `PORT` (phiên 9, Task B) | [PR #52](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/52) **đã merge** 2026-12-06 09:00 UTC (`11ff293`). Backend CI `main` success. Chưa kiểm tra trên Render |
 | **Audit ảnh nhà hàng (phiên 15)** | Xong (chỉ đọc). 178/178 quán có 1 ảnh, 0 ảnh mất, 176 asset truy cập được. Báo cáo ở [Docs PR #6](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/6) |
-| **Bỏ ảnh placeholder (phiên 15, hướng B)** | [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) (`5240d02`) và [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) (`796c3e1`) **mở, chờ review**, CI xanh, `CLEAN` |
+| **Bỏ ảnh placeholder (phiên 15, hướng B)** | [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) và [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) **đã merge** 2026-12-08 09:35 UTC (BE `main` `7895336`, Admin `main` `2ae18ed`; 0 review chính thức). CI `main` success |
+| **Kế hoạch mở rộng dataset (phiên 17)** | Xong (chỉ nghiên cứu). [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8) `eb601fc` **mở, chờ review**. Chưa ingestion hay import |
 | **Audit upload/import ảnh (phiên 16)** | Xong (chỉ đọc). [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7) `2bc13de` **mở, chờ review**. Không có thay đổi code |
 | **Atlas chỉ đọc (phiên 15)** | **BLOCKED**: chưa có thông tin kết nối read-only |
 
@@ -83,6 +97,8 @@ Test 56/56. CI trên `2d9dbc8`: Quality success, **E2E 11/11 PASS**. Itinerary t
 | (Phiên 15) Audit ảnh Cluster01 | **PASS** (audit chỉ đọc) | Đọc trực tiếp archive (SHA khớp), đối chiếu kết quả chuẩn hoá 178/178, HEAD 176 asset |
 | (Phiên 15) Bỏ ảnh placeholder BE #53 + Admin #6 | **PASS WITH CONDITIONS** (chờ review) | BE spec 15/15 (trên `main` 11 fail), 529/529, mutation 3/3 bị bắt, tsc/build sạch; Admin 42/42, build OK; CI xanh. Điều kiện: chưa review; chưa chạy UI thật với quán hoặc món không có ảnh; chưa kiểm tra dữ liệu Atlas |
 | (Phiên 16) Audit kiến trúc upload/import ảnh | **PASS WITH CONDITIONS** (audit chỉ đọc) | Đọc code `main` của BE, Admin, FE, Mobile, AI, có file/dòng cho mọi kết luận. Điều kiện: chưa xác minh runtime (Atlas, Render, Modal, thiết bị); chưa review |
+| (Phiên 17) Kế hoạch mở rộng dataset (Docs #8) | **PASS WITH CONDITIONS** (chỉ tài liệu) | Đọc code `main` BE/AI; đếm offline 178 quán; đếm `gastro_core_test` chỉ đọc; đo OSM qua Overpass. Điều kiện: số liệu Overture/FSQ, tỉ lệ kiểm chéo và lượng công xác minh chỉ là ước tính; chưa review |
+| (Phiên 17) Bỏ ảnh placeholder BE #53 + Admin #6 | **PASS WITH CONDITIONS** (đã merge) | Đã merge, CI `main` xanh. Còn: chưa chạy UI thật với quán/món không ảnh, chưa kiểm dữ liệu Atlas |
 | (Phiên 15) Atlas chỉ đọc | **BLOCKED** | Không có thông tin kết nối read-only |
 | (Phiên 15) Task tổng "Image Data Integrity" | **PARTIAL** | Hướng B và C xong (PR mở); phần Atlas bị chặn |
 | (Phiên 12) Planning AI hay fallback | **Đã xác định** cho CI | E2E log `optimizedBy="Gastronomic Greedy Fallback" stops=2`; stack có AI thật thì chưa kiểm |
@@ -120,6 +136,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Mobile Preview: EAS Update, project `d70c9ec7-d530-4621-9714-c610f600dcdc` (owner `minhman910`), branch `preview`, SDK 58, runtime `1.0.0` (policy `appVersion`). Bản publish 2026-12-05 18:38 UTC (group `620628fb-…`) được build từ `.env` local của clone Mobile.
 
 ## 3. Milestone hiện tại
+**Phiên 17 (hiện tại): Real Restaurant Dataset Expansion, giai đoạn Discovery & Feasibility.** Mới có kế hoạch (Docs #8). Giai đoạn tiếp theo (P0 → P4 trong mục 4.2 của kế hoạch) chỉ bắt đầu khi người dùng trả lời các câu hỏi 42–51. Image Data Integrity vẫn còn mở: hướng B đã merge, phần Atlas bị chặn.
+
 **Phiên 16 (hiện tại): vẫn là Image Data Integrity**, thêm phần audit kiến trúc upload/import ảnh (Docs #7) để chuẩn bị nhập ảnh thật. Chưa có task code mới; người dùng sẽ chọn sau khi review.
 
 **Phiên 15 (hiện tại): Image Data Integrity.** Gồm audit ảnh 178 quán Cluster01 (xong, 0 ảnh mất), bỏ ảnh placeholder ở Core và Admin (hướng B: BE #53, Admin #6, chờ review), lưu báo cáo audit (hướng C: Docs #6), và kiểm tra Atlas chỉ đọc (BLOCKED, chưa có thông tin kết nối). Task này thuộc phạm vi M13.1 (dữ liệu trung thực, không bịa).
@@ -131,6 +149,14 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 17 (Dataset expansion, chỉ nghiên cứu):**
+- Đánh giá khả năng có 500–1.000+ nhà hàng thật, đang hoạt động, xác minh được, ưu tiên TP.HCM.
+- Dữ liệu phải đủ cho search, filter, bản đồ, Taste DNA, AI Recommendation, Weather, Itinerary.
+- Chỉ dùng nguồn hợp pháp. Không vượt CAPTCHA, login hay anti-bot.
+- Không bịa giá, rating, giờ mở cửa, ảnh hay trạng thái.
+- Không ghi Atlas hay `gastro_core`/`gastro_planning`. Không đổi 178 quán hiện có.
+- Chỉ có một sản phẩm: báo cáo trong Docs, nhánh riêng, PR, không merge.
+
 **Phiên 16 (Audit upload/import ảnh, chỉ đọc):** trả lời hệ thống đã có upload ảnh chưa, ảnh lưu ở đâu, Admin/Web/Mobile/AI dùng ảnh thế nào, và có nhập ảnh hàng loạt an toàn được không. Không sửa code nghiệp vụ, không đổi schema, không ghi DB, không tự chọn nhà cung cấp lưu trữ. Chỉ thêm báo cáo trong Docs (nhánh riêng, PR, không merge).
 
 **Phiên 15 (Image Data Integrity):**
@@ -151,6 +177,20 @@ Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Pred
 - Bảng kết quả theo nghiệp vụ; không ghi PASS khi chưa chạy.
 
 ## 5. Đã hoàn thành
+
+### 5.14 Phiên 17: khôi phục + kế hoạch mở rộng dataset
+- **Khôi phục (chỉ đọc):**
+  - Dùng `gh` để kiểm tra `main` và PR của 6 repo.
+  - Phát hiện BE #53 và Admin #6 đã merge lúc 09:35 UTC; CI `main` success. Admin `main` vẫn còn "Simulate AI Scan": `src/app/menu/page.tsx`, handler dòng 286–316, nút khoảng dòng 818.
+  - **Sự cố:** lệnh audit đầu phiên có `git remote -v`, làm in token nhúng trong `origin` của 5 clone ra output local. Đã báo người dùng và đề xuất thu hồi. Từ đó không in remote nữa.
+- **Task dataset (người dùng giao):**
+  - Fetch BE `main` và AI `main` qua URL sạch (`FETCH_HEAD`), đọc bằng `git show`/`git grep`. Đọc các báo cáo M10.2.3, M10.2.4, M10.2.5, M10.2.6, M10.3, M10.7.
+  - Đếm offline `.temp/normalized/cluster01/restaurants.normalized.json` và `.temp/extracted/cluster01/restaurants.raw.json` (178 quán).
+  - Đếm `gastro_core_test` chỉ đọc: `docker exec gastrowise-mongo-test mongosh`, credential lấy từ biến môi trường trong container, chỉ dùng `countDocuments`/`aggregate`.
+  - Đo OSM bằng một truy vấn Overpass `out count`. Hai lần thử tiếp theo bị 502 (quá tải) và mirror `overpass.private.coffee` lỗi DB, nên đã dừng.
+  - Tra cứu web: giấy phép Overture/FSQ, chính sách Google Places, sáp nhập TP.HCM 2025.
+  - Tạo worktree `wt-docs-dataset-plan` từ Docs `main` `74d7ea5`. Commit `eb601fc` `[docs]: thien plan real restaurant dataset expansion` (convention do người dùng chỉ định cho task này). Push qua URL sạch, mở [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8).
+- **Nội dung báo cáo:** 12 mục, mỗi số liệu gắn nhãn [ĐO]/[BÁO CÁO]/[ƯỚC TÍNH]/[CHƯA XÁC MINH]. Phân tầng T0–T3 cho quán được public. Mapping OSM → `Restaurant`. Quy trình xác minh trạng thái hoạt động. Chiến lược ảnh. Dedup. Quy tắc chất lượng Q1–Q10. Mapping từng nghiệp vụ. Kế hoạch local → staging. 10 điểm cần duyệt.
 
 ### 5.13 Phiên 16: khôi phục + audit upload/import ảnh
 - Khôi phục lúc ~09:23 UTC: GitHub giống phiên 15 (không merge, không review mới). Phát hiện: `generateFallbackReviews` còn trả review giả cho **slug quán không tồn tại** (`reviews.service.ts:291`), lẽ ra phải 404. Đề xuất (chưa làm): BE PR bỏ review giả.
@@ -411,13 +451,24 @@ Còn mở:
 
 ## 6. Chưa hoàn thành
 
+**Phiên 17 (Dataset expansion):**
+1. Người dùng review [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8), trả lời câu hỏi 42–51.
+2. **P0, điều kiện tiên quyết** (mỗi mục một PR riêng, chưa làm):
+   - (a) BE: bỏ các giá trị bịa trong `mapRestaurantToDTO` (Q35);
+   - (b) AI hoặc Core: chỉ nạp/trả quán public (`publicVisibilityFilter`). AI `mongo.py` đang `find({})`. Chưa kiểm tra Core có lọc lại kết quả AI không;
+   - (c) BE: normalizer OSM `libs/shared/src/ingestion/osm-restaurant.normalizer.ts`, có test.
+3. P1 pilot OSM khoảng 3 phường trên `gastro_core_test` (chỉ dry-run). Cần cài `osmium` (và `duckdb` cho P2), và phải được phép.
+4. Chưa đo: số quán Overture/FSQ ở TP.HCM; số OSM có cùng lúc `cuisine` + địa chỉ + giờ; biên giới OSM là TP.HCM cũ hay mới.
+5. Múi giờ container Core (ảnh hưởng `checkIsOpen`): chưa kiểm tra.
+
+
 **Phiên 16 (Audit upload/import ảnh):**
 1. Người dùng review [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7).
 2. Chọn task code tiếp (đề xuất: Admin-FE bỏ hoặc gắn nhãn "Simulate AI Scan", sau khi Admin #6 merge vì cùng file `menu/page.tsx`).
 3. Các giai đoạn roadmap trong mục 11 của báo cáo #7: validate URL ảnh ở BE; gỡ `uploads/avatars/` khỏi repo BE; thiết kế metadata nguồn ảnh; CLI import ảnh; upload file sau khi người dùng chọn nơi lưu trữ; placeholder trung tính ở client.
 
 **Phiên 15 (Image Data Integrity):**
-1. Người dùng review/merge [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53), [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6), [Docs PR #6](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/6). Hai PR code độc lập.
+1. ~~Review/merge BE #53, Admin #6~~: **đã merge** 2026-12-08 09:35 UTC (phát hiện ở phiên 17). Còn: người dùng review [Docs PR #6](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/6).
 2. **Atlas chỉ đọc (BLOCKED):** cần URI của một DB user chỉ có quyền `read`, đặt trong biến môi trường (vd. `ATLAS_READONLY_URI`) ở terminal chạy Claude Code; không dán URI vào chat. Truy vấn cần chạy: mục 6 của báo cáo audit.
 3. Chờ quyết định sản phẩm, chưa sửa:
    - `reviews.service.ts` `generateFallbackReviews`: quán chưa có review thì trả 5 review giả;
@@ -459,7 +510,14 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–16)
+## 7. File và module đã thay đổi (phiên 5–17)
+**Docs phiên 17:**
+- mới (Docs #8, nhánh `feat/restaurant-dataset-expansion-plan`): `docs/data-ingestion/REAL_RESTAURANT_DATASET_EXPANSION_PLAN.md`;
+- mới (Docs #5, nhánh này): `docs/session-logs/2026-12-08-DATASET-EXPANSION.md`;
+- cập nhật (Docs #5): file này.
+
+Phiên 17 không sửa repo code nào. Ngoài repo, chỉ cập nhật memory cục bộ của Claude.
+
 **Docs phiên 16:**
 - mới (Docs #7, nhánh `audit/image-upload-import-architecture`): `docs/audit/IMAGE_UPLOAD_IMPORT_ARCHITECTURE_AUDIT.md`;
 - cập nhật (Docs #5, nhánh này): file này và `docs/session-logs/2026-12-08-IMAGE-DATA-INTEGRITY.md`.
@@ -524,6 +582,8 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 17:** không đổi API, schema hay dữ liệu. Chỉ đọc `gastro_core_test` local. Kế hoạch đề xuất (chưa duyệt) thêm các trường provenance tuỳ chọn: `sourceFetchedAt`, `sourceLicense`, `sourceAttribution`, `verificationLevel`, `verifiedAt`, `verifiedBy`, `verificationEvidenceUrl` (câu hỏi 46). BE #53 đã merge nên contract ảnh rỗng `''` giờ đã ở `main`.
+
 **Phiên 16:** không đổi API hay database. Hiện trạng đã ghi lại (trên `main`): ảnh quán `restaurants.avatarUrl` và ảnh món `menu_items.image` đều là một chuỗi URL, DTO chỉ có `@IsString()`; upload file chỉ có `POST /api/v1/auth/avatar` (5 MB, kiểm tra magic bytes, lưu đĩa local) và `POST /api/v1/restaurants/search-by-image` (8 MB, không lưu).
 
 
@@ -558,6 +618,9 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 17) Dataset mới: mặc định đóng (`closed`, `requiresManualReview: true`, `UNVERIFIED_OPERATING_STATUS`). Không bước tự động nào được đặt `open`; chỉ Admin duyệt mới public. Ngưỡng T2 hay T3 do người dùng chọn (câu hỏi 43).
+- (Phiên 17) Không dùng ShopeeFood (reCAPTCHA), không dùng Google Places để tạo dataset, không thu thập hàng loạt từ Foody khi chưa rà điều khoản, không dùng `crawl_shopeefood.py`.
+- (Phiên 17) Giữ địa chỉ đúng như nguồn ghi (địa giới cũ/mới sau sáp nhập 2025); lọc khu vực bằng toạ độ.
 - (Phiên 16) Task audit chỉ đọc: không suy đoán nhà cung cấp lưu trữ, không tự chọn dịch vụ trả phí; nơi lưu ảnh do người dùng quyết định.
 - (Phiên 16) Không tự tìm ảnh trên Internet để gắn cho quán hay món. Import ảnh chỉ từ manifest do nhóm cung cấp, có dry-run.
 - (Phiên 16) Roadmap ảnh: mỗi giai đoạn tối đa một repo code; giữ contract một chuỗi URL, rỗng `''` khi không có ảnh.
@@ -578,6 +641,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
+| (Phiên 17) Không chạy test code: chỉ thêm tài liệu. Kiểm tra tài liệu: `git diff --check` sạch; script kiểm số cột bảng Markdown khớp; không có secret. Kiểm tra dữ liệu (chỉ đọc): Python đếm 178 quán; `mongosh` đếm `gastro_core_test` (211 quán); Overpass 1 truy vấn đếm (thành công), 2 lần thử sau lỗi 502 / lỗi DB của mirror | – | Docs #8 |
+| (Phiên 17) CI `main` sau merge #53 / #6 | Backend CI `7895336` success; Web Admin CI `2ae18ed` success. Backup theo lịch và restore drill BE vẫn failure (`11ff293`, 2026-12-07/08) | BE, Admin `main` |
 | (Phiên 16) Không chạy test: chỉ thêm tài liệu. Đã chạy kiểm tra đọc: `git grep`/`git show` trên `main` 6 repo; `gh pr list`/`gh pr checks`; quét báo cáo tìm secret (không có) | – | Docs #7 |
 | (Phiên 15) Spec `restaurants.image-integrity.spec.ts` trên code `main` | **11 fail / 4 pass** (4 ca giữ ảnh thật vốn đã đúng) | BE `11ff293` |
 | (Phiên 15) Spec đó sau khi sửa | **15/15** | BE #53 `5240d02` |
@@ -671,9 +736,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
+| **Docs (phiên 17, kế hoạch dataset)** | `feat/restaurant-dataset-expansion-plan` (worktree `wt-docs-dataset-plan`) | `eb601fc` | [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8) **mở, chờ review**, `MERGEABLE`, không có CI |
 | **Docs (phiên 16, audit upload/import ảnh)** | `audit/image-upload-import-architecture` (worktree `wt-docs-upload-audit`) | `2bc13de` | [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7) **mở, chờ review**, `MERGEABLE`, không có CI |
-| **BE (phiên 15, ảnh)** | `fix/image-placeholder-integrity` (worktree `wt-be-image-integrity`) | `5240d02` | [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) **mở, chờ review**, `CLEAN`, CI xanh |
-| **Admin FE (phiên 15, ảnh)** | `fix/image-placeholder-integrity` (worktree `wt-admin-image-integrity`) | `796c3e1` | [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) **mở, chờ review**, `CLEAN`, CI xanh |
+| **BE (phiên 15, ảnh)** | `fix/image-placeholder-integrity` (worktree `wt-be-image-integrity`) | `5240d02` | [BE PR #53](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/53) **đã merge** 2026-12-08 09:35 UTC (`7895336`) |
+| **Admin FE (phiên 15, ảnh)** | `fix/image-placeholder-integrity` (worktree `wt-admin-image-integrity`) | `796c3e1` | [Admin PR #6](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/6) **đã merge** 2026-12-08 09:35 UTC (`2ae18ed`) |
 | **Docs (phiên 15, báo cáo audit)** | `fix/image-placeholder-integrity` (worktree `wt-docs-image-integrity`) | `b3e5ad2` | [Docs PR #6](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/6) **mở** |
 | BE | `fix/ai-integration-stability` (worktree `wt-be-ai-fix`) | `ffc9b55` | [#51](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/51) **đã merge** (`b116ca4`) |
 | AI (Phase B) | `fix/ai-ci-pin-dependencies` (worktree `wt-ai-ai-fix`) | `fe5817c` | [#7](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/7) **đã merge** (`9932854`) |
@@ -685,6 +751,12 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 | **BE (Task B, phiên 13)** | `fix/planning-render-port` (worktree `wt-be-planning-port`) | `6887463` | [#52](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/52) **đã merge** 2026-12-06 09:00 UTC (`11ff293`) |
 | Docs (handoff) | `docs/m13-3-session-handoff` | commit mới nhất trên nhánh | [#5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | Admin FE / BE (M13.3) | `feat/m13-3-admin-data-quality` | `4299161` / `db86458` | #5 / #50 **đã merge** |
+
+`main` trên GitHub lúc bàn giao phiên 17 (2026-12-08):
+- **BE `7895336`** (merge #53), FE `d61ae37`, **Admin `2ae18ed`** (merge #6), Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
+- 6 clone chính và **16 worktree** (thêm `wt-docs-dataset-plan`) sạch. Đã so từng nhánh có worktree với GitHub: HEAD trùng hết, không có gì chưa push.
+- Clone chính ở nhánh cũ (BE `feature/phase-2-3-1-auth-hardening`, Admin `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`, Mobile `main` cũ `91e55ee`), không đổi.
+- PR mở: Docs #4, #5, #6, #7, **#8**; AI #6 draft.
 
 `origin/main` lúc bàn giao phiên 16 (audit 09:35 UTC 2026-12-08): không đổi: BE `11ff293`, FE `d61ae37`, Admin `ae89789`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. 6 clone chính và **15 worktree** (thêm `wt-docs-upload-audit`) sạch; HEAD local trùng head PR; không có gì chưa commit hay chưa push. Clone Mobile chính vẫn ở `main` local cũ `91e55ee` (người dùng tự chuyển).
 
@@ -703,6 +775,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 17: **người dùng merge BE #53 (`7895336`) và Admin #6 (`2ae18ed`) lúc 2026-12-08 09:35 UTC**, 0 review chính thức (Admin #6 chỉ có comment của Vercel bot). Docs #4–#8 mở, 0 review. AI #6 draft.
+
 Phiên 16 (audit 09:35 UTC 2026-12-08): không có merge hay review mới. PR mở: BE #53, Admin #6, Docs #4, #5, #6, **#7 (mới)**; AI #6 draft. Tất cả `MERGEABLE`, 0 review chính thức.
 
 Phiên 15 (audit 09:18 UTC 2026-12-08): BE #53, Admin #6 mở, 0 review, `CLEAN`, CI success. Docs #6 mở, `CLEAN`. Docs #4, #5 mở. AI #6 draft `UNSTABLE`. Người dùng đã merge Mobile #6 và BE #52 lúc 2026-12-06 09:00 UTC (merge commit, 0 review chính thức).
@@ -718,6 +792,16 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+000000. **Phiên 17 (dataset expansion, chi tiết ở mục 10.2 và 12 của Docs #8):**
+   - **Bảo mật:** token GitHub trong `origin` của 5 clone bị in ra output local ở đầu phiên (`git remote -v`). **Thu hồi token ngay**, rồi `git remote set-url origin https://github.com/<owner>/<repo>.git`.
+   - AI `app/db/mongo.py` `find({})` nạp cả quán quarantine vào DataFrame gợi ý. Chưa kiểm tra Core có lọc lại hay không.
+   - `mapRestaurantToDTO` bịa giá/giờ/số điện thoại/địa chỉ. Nếu import dữ liệu OSM thiếu trường, đa số quán sẽ hiện giá trị giả.
+   - `checkIsOpen` dùng giờ server (có thể lệch 7 giờ nếu container chạy UTC, chưa xác minh). Planning ACL điền `open 08:00` / `close 22:00` khi thiếu.
+   - ODbL share-alike nếu trộn OSM vào DB public: cần người dùng hoặc giảng viên quyết định.
+   - `crawl_shopeefood.py` (thư mục gốc BE) dùng Selenium với UA giả trên trang có reCAPTCHA: rủi ro điều khoản.
+   - Overpass công khai từ chối truy cập tự động: pipeline phải dùng extract Geofabrik.
+   - 178 avatar Cluster01 hotlink CDN ShopeeFood: quyền sử dụng chưa xác minh.
+   - Admin "Simulate AI Scan" (Critical, phiên 16) vẫn còn trên Admin `main` `2ae18ed`.
 00000. **Phiên 16 (audit upload/import ảnh, chi tiết ở mục 7 của báo cáo Docs #7):**
    - **Critical:** Admin "Simulate AI Scan" ghi món giả vào thực đơn thật; chưa có PR sửa.
    - Avatar lưu trên đĩa container, không volume: có thể mất khi Render redeploy (chưa xác minh). `PUBLIC_GATEWAY_URL` thiếu thì URL avatar là `localhost`.
@@ -774,6 +858,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 17) Docs #8 độc lập. Thứ tự code đề xuất trước khi import: BE mapper (Q35) → AI/Core lọc visibility → BE normalizer OSM → pilot local → staging. AI và BE độc lập về build, nhưng nên merge cả hai trước khi đưa dữ liệu mới lên staging.
 - (Phiên 16) Docs #7 chỉ là tài liệu, độc lập. Task Admin "Simulate AI Scan" sửa cùng file `src/app/menu/page.tsx` với Admin #6: làm sau khi #6 merge (hoặc tạo nhánh từ #6 nếu người dùng cho phép). PR validate URL ở BE nên làm sau khi BE #53 merge (cùng `restaurants.service.ts`).
 - (Phiên 15) BE #53 và Admin #6 độc lập, merge theo thứ tự nào cũng được. Docs #6 chỉ là tài liệu. Contract `''` đã tương thích với client hiện tại, không cần sửa client trước.
 - BE PR (sửa tích hợp) độc lập về build. Nhưng Web FE cần sửa F3/F4 để tận dụng `confidence`/`nutrition` và xử lý 400/503. FE PR nên merge **sau hoặc cùng lúc** với BE PR.
@@ -786,6 +871,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0000000. (Phiên 17) Người dùng review Docs #8 + trả lời câu hỏi 42–51 → P0 (a) BE mapper, (b) lọc visibility AI/Core, (c) normalizer OSM → P1 pilot (dry-run `gastro_core_test`) → P2 kiểm chéo Overture/FSQ → P3 xác minh thủ công → P4 staging (backup, dry-run read-only, 5 cổng). Song song, việc cũ: Admin "Simulate AI Scan" (Q37, giờ đã không còn phụ thuộc vì Admin #6 đã merge).
 000000. (Phiên 16) Người dùng review/merge BE #53, Admin #6, Docs #5, #6, #7 → task Admin "Simulate AI Scan" → BE validate URL ảnh → (khi được duyệt) gỡ `uploads/avatars/`, metadata nguồn ảnh, CLI import ảnh → upload file sau khi chọn nơi lưu trữ.
 00000. (Phiên 15) Người dùng review/merge BE #53, Admin #6 (độc lập), Docs #6 và Docs #5 → (khi có thông tin kết nối) Atlas chỉ đọc → quyết định review giả / Simulate AI Scan / fallback client → (nếu cần) task dọn dữ liệu ảnh Unsplash cũ, có dry-run. Việc cũ: kiểm tra Planning trên Render, BE `jwt.strategy` 503 (câu hỏi 23).
 0000. (Phiên 13) Người dùng review/merge BE #52 và Mobile #6 (độc lập, thứ tự nào cũng được) → kiểm tra Planning trên Render sau deploy → BE PR `jwt.strategy` 503 (câu hỏi 23) → biến EAS → publish → test thiết bị → PR nhãn "AI tối ưu".
@@ -801,6 +887,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 17) **Không chạy `git remote -v`** hay bất kỳ lệnh nào in URL remote (đã làm lộ token một lần ở phiên 17).
+- (Phiên 17) Không bắt đầu ingestion/import, không ghi `gastro_core_test` khi chưa được phép. Không đổi `status` của 178 quán Cluster01. Không commit dữ liệu thô (để trong `.temp/` của BE, đã gitignore). Không gọi Overpass công khai lặp lại hoặc tự động. Không dùng ShopeeFood, Google Places hay `crawl_shopeefood.py` để thu thập. Không làm lại audit dataset (kết quả ở Docs #8).
 - (Phiên 16) Không làm lại audit upload/import ảnh (kết quả ở Docs #7). Không tự chọn nhà cung cấp lưu trữ, không thêm dịch vụ trả phí, không tự tìm ảnh trên Internet để gắn cho quán/món. Không rewrite lịch sử Git BE để gỡ avatar khi chưa được phép.
 - (Phiên 15) Không làm `images[]`, không backfill 178 quán khi chưa có yêu cầu gallery. Không làm lại audit ảnh (kết quả ở Docs #6). Không đưa lại ảnh picsum/Unsplash vào API hay DB.
 - (Phiên 15) Không kết nối Atlas bằng credential nào khác ngoài DB user chỉ đọc do người dùng cấp. Không đọc `.env` để tìm credential. Không ghi, không migration, không `updateMany`.
@@ -822,6 +910,24 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+
+**Bắt đầu nhanh (phiên 18):**
+1. Đọc:
+   - file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5);
+   - `docs/session-logs/2026-12-08-DATASET-EXPANSION.md` (nhánh này);
+   - `docs/data-ingestion/REAL_RESTAURANT_DATASET_EXPANSION_PLAN.md` (nhánh `feat/restaurant-dataset-expansion-plan`, [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8); mục 4, 10.2, 12.3).
+2. Kiểm tra bằng `gh` (GitHub thắng file này; người dùng hay merge giữa các phiên):
+   - Docs #4–#8 (review? merge?), AI #6;
+   - `main`: BE `7895336`, Admin `2ae18ed`, FE `d61ae37`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`, hoặc merge commit mới.
+   - Không dùng `git remote -v`. Fetch qua `https://github.com/<owner>/<repo>.git`.
+3. Chờ người dùng chọn. Các hướng:
+   a. **BE: bỏ giá trị bịa trong `mapRestaurantToDTO`** (Q35, P0a). Cần chốt contract cho trường thiếu (`''`/`null`) và rà client Web/Admin/Mobile như đã làm với ảnh. Worktree mới từ BE `main`, ví dụ `wt-be-no-fake-fields`, nhánh `fix/restaurant-dto-no-fabricated-fields`. Viết spec trước; chạy `npm run test:microservices` (mốc: 529/529 ở #53).
+   b. **AI hoặc Core: lọc visibility cho dữ liệu gợi ý** (P0b). Trước khi sửa, xác minh Core có lọc lại ID trả về từ AI không (grep hydrate trong `getPersonalizedRecommendations`). AI repo `thienthiencute/KLTN-123-GastroWise-AI`, CI có Mongo `gastro_core_test`.
+   c. **BE: normalizer OSM** (P0c). Chỉ làm khi người dùng đã chấp nhận ODbL (câu hỏi 42).
+   d. Pilot P1: cần cho phép cài `osmium`, tải Geofabrik `vietnam-latest.osm.pbf` vào `.temp/datasets/osm/` của BE, và chạy dry-run trên `gastro_core_test`.
+   e. Việc cũ: Admin "Simulate AI Scan" (Q37, có thể làm ngay vì Admin #6 đã merge), BE bỏ review giả (Q30), `jwt.strategy` 503 (Q23), Atlas chỉ đọc (Q29).
+4. Điều kiện phải xác minh trước khi code: `main` mới nhất; PR liên quan đã merge chưa; không có worktree trùng nhánh.
+
 
 **Bắt đầu nhanh (phiên 17):**
 1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5), `docs/session-logs/2026-12-08-IMAGE-DATA-INTEGRITY.md` (mục 6–7), và `docs/audit/IMAGE_UPLOAD_IMPORT_ARCHITECTURE_AUDIT.md` (nhánh `audit/image-upload-import-architecture`, Docs PR #7; xem mục 7, 10, 11).
@@ -1023,5 +1129,15 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 39. (Phiên 16) Ảnh sẽ lưu ở đâu khi có upload thật: object storage bên ngoài (nhà cung cấp nào) hay ổ đĩa bền vững gắn vào Core trên Render? Có ngân sách không?
 40. (Phiên 16) Có duyệt thêm các trường metadata nguồn ảnh tuỳ chọn (`imageSource`, `imageSourceUrl`, `imageUpdatedBy`, `imageUpdatedAt`, `imageVerifiedAt`) không? Nguồn ảnh thật để import (manifest) do ai cung cấp, bản quyền thế nào?
 41. (Phiên 16) Mobile "AI Nutri" (mô phỏng): gắn nhãn demo hay nối với `search-by-image` thật?
+42. (Phiên 17) Có chấp nhận ODbL (ghi "© OpenStreetMap contributors" và share-alike) cho dữ liệu OSM không? Có cần hỏi giảng viên không?
+43. (Phiên 17) Ngưỡng public cho quán mới: chỉ T3 (xác minh thủ công), hay cho cả T2 (≥ 2 nguồn) kèm Admin duyệt?
+44. (Phiên 17) Danh mục: chỉ `restaurant`, hay cả `fast_food`, `food_court`, `cafe`?
+45. (Phiên 17) Địa lý: nội thành TP.HCM cũ trước, hay TP.HCM mới sau sáp nhập?
+46. (Phiên 17) Duyệt các trường provenance/xác minh (mục 5.2 của Docs #8), hay chỉ lưu trong manifest batch?
+47. (Phiên 17) Thứ tự PR P0: mapper (Q35) → lọc visibility AI/Core → normalizer OSM. Có đồng ý không?
+48. (Phiên 17) Cho phép cài `osmium`/`duckdb`, tải Geofabrik và Overture/FSQ (FSQ cần tài khoản Hugging Face đồng ý điều khoản) về máy local không?
+49. (Phiên 17) Cho phép ghi `gastro_core_test` local ở P1 không? Ai sẽ xác minh T3?
+50. (Phiên 17) Quyền dùng 178 avatar CDN ShopeeFood của Cluster01? Xử lý `crawl_shopeefood.py` thế nào (gỡ, hay ghi cảnh báo)?
+51. (Phiên 17) Đã thu hồi token GitHub bị lộ trong `origin` chưa (nhắc lại câu hỏi 6, nay khẩn cấp hơn)?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
