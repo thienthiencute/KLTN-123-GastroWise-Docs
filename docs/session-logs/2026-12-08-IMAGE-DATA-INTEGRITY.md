@@ -1,6 +1,6 @@
 # Nhật ký phiên: Image Data Integrity (2026-12-06 → 2026-12-08)
 
-Tiếp nối `2026-12-06-MOBILE-CONNECTIVITY.md` (phiên 9–13). File này ghi phiên 14 và 15.
+Tiếp nối `2026-12-06-MOBILE-CONNECTIVITY.md` (phiên 9–13). File này ghi phiên 14, 15 và 16.
 
 ## 1. Phiên 14 (2026-12-06, ~09:02 UTC): khôi phục, chỉ lập kế hoạch
 - Người dùng yêu cầu chỉ khôi phục ngữ cảnh, không sửa code.
@@ -45,7 +45,7 @@ Planning chỉ chuyền `featured_image`, không bịa. AI `main` `9932854` khô
 
 ### 4.3 Rà client (fetch `main` qua URL sạch)
 FE `d61ae37`, Admin `ae89789`, Mobile `5019d76`.
-- Mọi chỗ hiển thị ảnh quán đều dùng `x || fallback`; ảnh món ở Web và Mobile được ẩn khi rỗng.
+- Mọi chỗ hiển thị ảnh quán đều dùng `x || fallback`; ảnh món ở Web và Mobile được ẩn khi rỗng. **(Phiên 16 sửa lại: sai với Web. `restaurant/[id]/page.tsx:77` điền ảnh Unsplash trước khi truyền xuống `RestaurantMenu`; chỉ Mobile ẩn thật. Xem mục 6.2.)**
 - Lần fetch đầu tiên sai vì zsh không tách `$p` (`set -- $p`), nên `FETCH_HEAD` có thể cũ; đã fetch lại đúng trước khi kết luận.
 - Phát hiện thêm: **Admin `src/app/menu/page.tsx:379` gửi URL Unsplash khi lưu món không có ảnh** (ghi vào DB); "Simulate AI Scan" lưu một món cố định; tag mặc định `['Hot']`.
 - `next/image` của Web chỉ nhận host trong `remotePatterns` (unsplash, cloudinary, `*.img.susercontent.com`, picsum).
@@ -88,3 +88,48 @@ FE `d61ae37`, Admin `ae89789`, Mobile `5019d76`.
   - Atlas chỉ đọc (chờ thông tin kết nối);
   - review giả, Simulate AI Scan, fallback hiển thị ở client, dữ liệu giả khác trong DTO (cần quyết định sản phẩm);
   - các việc cũ: câu hỏi 23, 24, 20, 14, 26–28; AI #6; Phase D; backup MongoDB fail.
+
+## 6. Phiên 16 (2026-12-08, ~09:20–09:35 UTC)
+
+### 6.1 Khôi phục (chỉ lập kế hoạch)
+- GitHub giống bàn giao phiên 15: không merge, không review mới. `main`: BE `11ff293`, FE `d61ae37`, Admin `ae89789`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
+- Các clone và worktree sạch. Ref tracking `origin/docs/m13-3-session-handoff` vẫn cũ (push qua URL sạch), nhưng HEAD local = head PR #5 (`833a328`).
+- Biến `ATLAS_READONLY_URI` chưa được đặt (chỉ kiểm tra có hay không, không in giá trị).
+- Phát hiện khi đọc code: `reviews.service.ts:291` trả 5 review giả cho cả slug quán **không tồn tại**.
+- Đề xuất BE PR bỏ review giả (câu hỏi 30). Người dùng chưa trả lời mà giao task khác.
+
+### 6.2 Audit kiến trúc upload và import ảnh (chỉ đọc)
+- Lần đầu gọi `gh pr list` cho BE/FE/Admin/Mobile bằng owner `thienthiencute` thì lỗi "Could not resolve". Owner đúng là `maanxx`, lấy bằng `gh repo view --json nameWithOwner` (không in remote URL).
+- Fetch `main` 6 repo qua `https://github.com/<owner>/<repo>.git` vào ref local tạm `refs/audit/main`, đọc bằng `git show`/`git grep`, không checkout; đã xoá ref tạm cuối phiên.
+- Gặp lỗi zsh: `$R:apps/...` bị hiểu là modifier `:a`; sửa bằng `"${R}:path"`.
+- Kết quả chính (chi tiết và số dòng trong báo cáo):
+  - chưa có upload ảnh quán hay món; upload file duy nhất là avatar, lưu đĩa local, không volume, URL dựa vào `PUBLIC_GATEWAY_URL` (mặc định `localhost`);
+  - không có SDK lưu trữ ngoài; Web `remotePatterns` có `res.cloudinary.com` nhưng không có code Cloudinary;
+  - 9 avatar người dùng được commit trong `uploads/avatars/` của BE;
+  - Admin "Simulate AI Scan" ghi món cố định vào thực đơn thật (Critical);
+  - Web điền Unsplash cho ảnh món rỗng ở `restaurant/[id]/page.tsx:77`, nên kết luận phiên 15 "Web ẩn ảnh món khi rỗng" là **sai**;
+  - Mobile: không có chọn ảnh hay upload; "AI Nutri" là mô phỏng;
+  - AI không đọc ảnh từ DB; search-by-image nối quán theo tên món;
+  - ingestion có dry-run và upsert idempotent nhưng không kiểm tra URL ảnh, loại trùng theo chuỗi URL, và ghi đè ảnh món khi chạy lại.
+- Tạo worktree `wt-docs-upload-audit` từ Docs `main`, nhánh `audit/image-upload-import-architecture`, file `docs/audit/IMAGE_UPLOAD_IMPORT_ARCHITECTURE_AUDIT.md`. Quét secret: không có.
+- Commit `2bc13de` `[docs]: thien audit image upload import architecture` (convention theo yêu cầu task); push qua URL sạch; [Docs PR #7](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/7), `MERGEABLE`, không có CI.
+- Không chạy test (chỉ tài liệu). Không sửa repo code, không ghi DB, không deploy.
+
+## 7. Phiên 16: bàn giao (audit 09:35 UTC 2026-12-08)
+- `main` không đổi (xem 6.1).
+- PR mở:
+  - BE #53 `5240d02`;
+  - Admin #6 `796c3e1`;
+  - Docs #4 `8258316`, #5 (nhánh này), #6 `b3e5ad2`, #7 `2bc13de`;
+  - AI #6 `bdc21f8` (draft).
+  Tất cả `MERGEABLE`, 0 review.
+- Local: 6 clone chính và 15 worktree sạch; HEAD trùng head PR; không có gì chưa push.
+- Credential plaintext vẫn nằm trong `origin` của BE, FE, Admin-FE, Mobile, AI (kiểm tra bằng regex, không in). Docs sạch. **Cần thu hồi token.**
+- Backup MongoDB theo lịch và restore drill vẫn fail (lần gần nhất 06:21 UTC).
+- Dang dở:
+  - review/merge các PR trên;
+  - chọn task code tiếp (câu hỏi 37);
+  - Atlas chỉ đọc (29);
+  - quyết định lưu trữ ảnh, metadata, avatar trong Git (38–40);
+  - AI Nutri (41);
+  - các việc cũ.
