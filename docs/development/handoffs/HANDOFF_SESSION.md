@@ -1,8 +1,17 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-09 (cuối phiên 18, bàn giao task chuẩn hoá ảnh đại diện nhà hàng).
+Cập nhật: 2026-12-09 (cuối phiên 19, bàn giao task redesign Restaurant Card ở Web người dùng).
 
-**Phiên 18 (mới nhất, 2026-12-09): Khôi phục + chuẩn hoá ảnh đại diện nhà hàng (BLOCKED, chờ biến môi trường).**
+**Phiên 19 (mới nhất, 2026-12-09): Khôi phục + redesign Restaurant Card (PASS WITH CONDITIONS, chờ review).**
+- **Khôi phục:** GitHub giống hệt cuối phiên 18 (handoff `472d509`). Biến môi trường cho task ảnh đại diện vẫn thiếu toàn bộ, nên task đó vẫn BLOCKED. BE `75760b9` vẫn chỉ ở local.
+- **Task mới do người dùng giao:** redesign `RestaurantCard` của Web người dùng (FE). Chỉ đổi UI, không đổi API, dữ liệu, favorite hay recommendation.
+- **Kết quả:** [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17), nhánh `feat/restaurant-card-redesign` (worktree `wt-fe-card-redesign`), commit `45e6b3e` + `d15de27`. **Mở, chưa review, không merge.** CI và Vercel Preview xanh.
+  - Ảnh 16:10; badge trạng thái nhỏ; tên 2 dòng; tối đa 3 tag + `+N`; địa chỉ 1 dòng; giá chuẩn hoá `30.000 – 150.000 ₫`.
+  - `npm test` 50/50 (main 29/29), type-check pass, lint 0 lỗi (warning 445 → 436), build pass.
+- **Sửa theo review của người dùng (`d15de27`):** `status` thiếu, rỗng hoặc không hợp lệ thì **không hiện badge** (trước đó suy ra `open`).
+- **Còn lại:** Core mapper vẫn đổi `status` thiếu thành `'open'`, đổi giá thiếu thành giá mặc định (Q35). Chưa test thiết bị thật. Chi tiết: mục 5.16 và `docs/session-logs/2026-12-09-RESTAURANT-CARD-REDESIGN.md`.
+
+**Phiên 18 (2026-12-09): Khôi phục + chuẩn hoá ảnh đại diện nhà hàng (BLOCKED, chờ biến môi trường).**
 - **Khôi phục:** GitHub giống hệt cuối phiên 17 (không merge, review hay comment mới). `main` không đổi.
 - **Task mới do người dùng giao:** thay ảnh đại diện không phù hợp của nhà hàng trên Atlas (`cluster01` / `gastrowise` / `restaurants`). Chỉ sửa `avatarUrl` và `rawPreserved.avatarUrl`; phải có backup, manifest, dry-run, rollback.
 - **Khảo sát offline 178 quán** (xem trực tiếp từng ảnh): 146 ảnh món thật khớp tên; **17 logo mặc định ShopeeFood/NowFood**; **2 ảnh lệch tên** (Súp Hàu Cô Chi hiện ảnh hủ tíu bò viên); 2 nghi lệch; 178/178 trả HTTP 200. Nhận định "chỉ 3 ảnh trùng" của phiên 15 là thiếu.
@@ -148,8 +157,11 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - AI deploy bằng Modal (`modal_app.py`, thêm ngày 2026-12-02): `scaledown_window=60`, image cài từ `requirements.txt` không ghim phiên bản.
 - Backend deploy trên Render, **2 service riêng**: Core `https://gastrowise-core.onrender.com`, Planning `https://gastrowise-planning.onrender.com` (người dùng cung cấp ở phiên 9). Free tier ngủ khi rảnh: cold start đo được 28–33 s. Cấu hình FE còn nhắc `api-gastrowise.onrender.com` (chưa kiểm tra).
 - Mobile Preview: EAS Update, project `d70c9ec7-d530-4621-9714-c610f600dcdc` (owner `minhman910`), branch `preview`, SDK 58, runtime `1.0.0` (policy `appVersion`). Bản publish 2026-12-05 18:38 UTC (group `620628fb-…`) được build từ `.env` local của clone Mobile.
+- Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 19 (hiện tại): Redesign Restaurant Card (Web người dùng)**, task UI do người dùng giao, gần nhất với M13.1 (hiển thị trung thực: không suy ra trạng thái khi thiếu dữ liệu). Trạng thái: FE PR #17 mở, chờ review. Chuẩn hoá ảnh đại diện (phiên 18) vẫn BLOCKED. Dataset Expansion vẫn chờ câu hỏi 42–51.
+
 **Phiên 18 (hiện tại): Chuẩn hoá ảnh đại diện nhà hàng** (thuộc phạm vi Image Data Integrity / M13.1). Trạng thái: BLOCKED, chờ biến môi trường. Dataset Expansion (phiên 17) vẫn chờ câu hỏi 42–51.
 
 **Phiên 17: Real Restaurant Dataset Expansion, giai đoạn Discovery & Feasibility.** Mới có kế hoạch (Docs #8). Giai đoạn tiếp theo (P0 → P4 trong mục 4.2 của kế hoạch) chỉ bắt đầu khi người dùng trả lời các câu hỏi 42–51. Image Data Integrity vẫn còn mở: hướng B đã merge, phần Atlas bị chặn.
@@ -165,6 +177,14 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 19 (redesign Restaurant Card):**
+- Ảnh tỷ lệ cố định; badge trạng thái nhỏ góc trên trái; nút yêu thích góc trên phải; rating góc dưới ảnh, nền bán trong suốt.
+- Tên tối đa 2 dòng; tối đa 3 tag + `+N`; không sửa dữ liệu tags; ưu tiên tag có ý nghĩa, không hardcode theo quán.
+- Địa chỉ 1 dòng; giá định dạng thống nhất; icon gọn; ưu tiên mobile; card cao đều trong danh sách.
+- Chỉ UI/UX; không đổi API, schema, business logic, recommendation, favorite hay dữ liệu; không hardcode dữ liệu demo; không cài thư viện.
+- Badge trạng thái chỉ hiện khi `status` thực sự hợp lệ (yêu cầu bổ sung của người dùng sau review).
+- Nhánh `feat/restaurant-card-redesign`; commit `[feat]: thien redesign restaurant card UI` và `[fix]: thien correct restaurant status display`; PR, không merge.
+
 **Phiên 18 (chuẩn hoá ảnh đại diện):**
 - Mỗi nhà hàng có ảnh đại diện phù hợp với món đặc trưng hoặc loại hình ẩm thực. Không suy đoán món khi tên không đủ căn cứ (giữ ảnh cũ, đánh dấu kiểm tra thủ công).
 - Không dùng một ảnh cho nhiều quán. Chỉ nguồn có giấy phép phù hợp. Không lưu base64 vào MongoDB.
@@ -200,6 +220,19 @@ Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Pred
 - Bảng kết quả theo nghiệp vụ; không ghi PASS khi chưa chạy.
 
 ## 5. Đã hoàn thành
+
+### 5.16 Phiên 19: khôi phục + redesign Restaurant Card
+- **Khôi phục (chỉ đọc):** GitHub không đổi so với phiên 18. Biến `ATLAS_*`, `CLOUDINARY_*`, `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY` đều thiếu. `npx jest scripts/avatar-normalization` 19/19.
+- **Khảo sát:**
+  - card dùng ở 7 nơi: `RestaurantList`, `AllRestaurantsSSR`, `FeaturedRestaurantsSSR`, `PersonalizedSwiperSlider`, `SearchFilterBar`, `/favorites`, `/ai-nutri`;
+  - contract Core: `tags` là chuỗi `", "`; `status` là `r.status || 'open'`; giá, giờ, rating có giá trị mặc định;
+  - `GET /favorites` trả document populate nguyên bản (không qua mapper); store local không có `status`;
+  - Cluster01 chỉ có 1 tag/quán, seed demo 3 tag.
+- **Thực hiện:** [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17).
+  - `45e6b3e`: card mới, `RestaurantCardTags`, hàm thuần `lib/utils/restaurantCard.ts`, constants, 21 test, 15 key i18n, bỏ emoji.
+  - `d15de27`: `resolveRestaurantStatus` trả `null` khi thiếu hoặc không hợp lệ (theo review của người dùng).
+- **Kiểm tra trực quan:** trang tạm (đã xoá) + Edge headless ở lưới 4 cột, card 358 px và 280–300 px, với các ca biên.
+- Chi tiết, kể cả các lần thử thất bại: `docs/session-logs/2026-12-09-RESTAURANT-CARD-REDESIGN.md`.
 
 ### 5.15 Phiên 18: khôi phục + chuẩn hoá ảnh đại diện
 - **Khôi phục (chỉ đọc):** GitHub không đổi so với phiên 17. Xác nhận trên `main` các lỗi còn tồn tại: Admin "Simulate AI Scan" (`menu/page.tsx:286-318`), mapper bịa trường (`restaurants.service.ts:1316-1339`), `generateFallbackReviews` (`reviews.service.ts:291, 315`), AI `mongo.py:311` `find({})`.
@@ -488,6 +521,12 @@ Còn mở:
 
 ## 6. Chưa hoàn thành
 
+**Phiên 19 (redesign Restaurant Card):**
+1. Người dùng review và merge FE PR #17 (Claude không merge).
+2. Chưa test trên thiết bị thật (iOS/Android), với dữ liệu Core thật, dark mode, giao diện tiếng Anh, trình đọc màn hình.
+3. Quán thiếu `status` trên Explore, SSR, gợi ý, tìm bằng ảnh vẫn hiện "Đang hoạt động", vì Core mapper đổi thành `'open'`. Muốn bỏ phải có PR BE (Q35, Q58).
+4. Fallback ảnh `picsum.photos` trong card và mặc định của `handleToggleFavorite` chưa đổi (ngoài phạm vi; Q32).
+
 **Phiên 18 (chuẩn hoá ảnh đại diện):**
 1. Người dùng đặt biến môi trường trong terminal chạy Claude Code (không dán vào chat): `ATLAS_READONLY_URI`, `ATLAS_WRITE_URI`, `ATLAS_EXPECTED_HOST_PREFIX=cluster01.`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, và `PEXELS_API_KEY` (hoặc `UNSPLASH_ACCESS_KEY`).
 2. `survey` chỉ đọc trên Atlas thật; đối chiếu với bản dump (số quán, `rawPreserved`, quán demo có ảnh Unsplash/picsum?). Nếu khác, báo người dùng trước khi làm tiếp.
@@ -555,7 +594,14 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–18)
+## 7. File và module đã thay đổi (phiên 5–19)
+**Phiên 19:**
+- FE (nhánh `feat/restaurant-card-redesign`, `45e6b3e` + `d15de27`, đã push, [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17)), 9 file, +592/−97:
+  - sửa: `src/components/features/restaurant/RestaurantCard.tsx`, `src/locales/vi.json`, `src/locales/en.json`, `package.json` (script `test`), `tsconfig.test.json`;
+  - mới: `src/components/features/restaurant/RestaurantCardTags.tsx`, `src/lib/utils/restaurantCard.ts`, `src/lib/constants/restaurant-card.ts`, `src/lib/utils/__tests__/restaurantCard.test.ts`.
+  - Không xoá file nào. Các trang dùng card không sửa.
+- Docs (Docs #5, nhánh này): mới `docs/session-logs/2026-12-09-RESTAURANT-CARD-REDESIGN.md`; cập nhật file này.
+
 **Phiên 18:**
 - BE (nhánh `feat/restaurant-avatar-normalization`, `75760b9`, **chưa push**), 4 file mới: `scripts/avatar-normalization/avatar-normalization.core.ts`, `avatar-normalization.core.spec.ts`, `cli.ts`, `README.md`. Không sửa file có sẵn.
 - Docs (Docs #5, nhánh này): mới `docs/session-logs/2026-12-09-AVATAR-NORMALIZATION.md`; cập nhật file này.
@@ -631,6 +677,8 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 19:** không đổi API, schema hay dữ liệu. Không chạy backend, không kết nối DB. Chỉ đọc code BE `main` `7895336` để đối chiếu contract (`mapRestaurantToDTO`, `publicVisibilityFilter`, `favorites.service.ts`).
+
 **Phiên 18:** không đổi API, schema hay dữ liệu. Chưa kết nối Atlas. Công cụ chỉ được phép ghi `restaurants.avatarUrl` và `restaurants.rawPreserved.avatarUrl` (giữ URL cũ). URL mới sẽ là `https://res.cloudinary.com/<cloud>/image/upload/.../gastrowise/restaurants/avatars/<_id>`; contract vẫn là một chuỗi URL.
 
 **Phiên 17:** không đổi API, schema hay dữ liệu. Chỉ đọc `gastro_core_test` local. Kế hoạch đề xuất (chưa duyệt) thêm các trường provenance tuỳ chọn: `sourceFetchedAt`, `sourceLicense`, `sourceAttribution`, `verificationLevel`, `verifiedAt`, `verifiedBy`, `verificationEvidenceUrl` (câu hỏi 46). BE #53 đã merge nên contract ảnh rỗng `''` giờ đã ở `main`.
@@ -669,6 +717,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 19, người dùng quyết định khi review PR #17) `status` null, thiếu hoặc không hợp lệ **không** được hiểu là quán đang hoạt động. Card chỉ hiện badge khi dữ liệu có `open`/`closed`/`pending`; không suy ra `open` ở client.
+- (Phiên 19) Badge trạng thái hiển thị trạng thái hoạt động (`status`), ghi "Đang hoạt động", không ghi "Đang mở cửa", vì giờ mở cửa do mapper tự điền khi thiếu.
+- (Phiên 19) Card chỉ chọn tag để hiển thị (tối đa 3 + `+N`): tag trùng bộ lọc đang chọn lên đầu, tag chung chung xếp cuối; dữ liệu tags gốc không đổi. Không tự thêm tag "Nhà hàng" khi quán không có tag.
+- (Phiên 19) Giá chỉ đổi cách hiển thị; chuỗi không đọc chắc (`Liên hệ`, `1,5 triệu`, khoảng ngược) giữ nguyên văn.
 - (Phiên 18, người dùng quyết định 2026-12-09) Chuẩn hoá ảnh đại diện: chỉ 21 quán (17 logo mặc định + 4 lệch/nghi lệch); giữ ảnh thật của mọi quán khác. Lưu trên Cloudinary gói Free (biến `CLOUDINARY_*`). Nguồn ảnh chỉ Pexels, Unsplash, CC0/PDM; không dùng Wikimedia CC BY/BY-SA (app không có chỗ ghi công). Atlas: `ATLAS_READONLY_URI` cho survey/dry-run/verify, `ATLAS_WRITE_URI` (chỉ `readWrite` trên `gastrowise.restaurants`) cho apply/rollback sau khi người dùng duyệt manifest. Không đọc `.env` để lấy credential.
 - (Phiên 18) Quyết định trên **thay thế, chỉ trong phạm vi ảnh đại diện của 21 quán này**, hai quy tắc cũ bên dưới: "không tự tìm ảnh trên Internet" (phiên 16) và "không dùng ảnh stock làm dữ liệu thật" (phiên 15). Ảnh thay thế là ảnh minh hoạ món, không phải ảnh của chính quán; nguồn và giấy phép chỉ ghi trong manifest (người dùng giới hạn không thêm trường mới).
 - (Phiên 18) Quán có tên không đủ căn cứ để xác định món (Thiên Trù, MEO Food & Drinks, Ăn Vặt Mai, Lilliput, KOKO): giữ ảnh cũ, đánh dấu kiểm tra thủ công.
@@ -695,6 +747,14 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
+| (Phiên 19) FE `npm test` | **50/50 pass** (chạy lại lúc bàn giao); `main` 29/29 | FE `d15de27` |
+| (Phiên 19) FE `npm run type-check` | pass (chạy lại lúc bàn giao) | FE `d15de27` |
+| (Phiên 19) FE `npm run lint` | exit 0, 0 lỗi, 436 warning (main 445); file đã sửa 0 warning | FE `d15de27` |
+| (Phiên 19) FE `npm run build`; `prettier --check` và `secretlint` file đã sửa | pass / pass / sạch | FE `d15de27` |
+| (Phiên 19) CI GitHub FE + Vercel Preview | success: run 48128866445, 48128960712 (`45e6b3e`), 48130061072, 48130078417 (`d15de27`) | FE PR #17 |
+| (Phiên 19) Kiểm tra trực quan (trang tạm, Edge headless) | lưới 4 cột cao đều; card 358 px và 280–300 px không tràn | FE `45e6b3e` (sửa `d15de27` chỉ đổi hàm thuần + test) |
+| (Phiên 19) Chưa kiểm thử: thiết bị thật, dữ liệu Core thật, dark mode, tiếng Anh, screen reader | – | – |
+| (Phiên 19) BE `npx jest scripts/avatar-normalization` (khôi phục và bàn giao) | 19/19 pass | BE `75760b9` |
 | (Phiên 18) `npx jest scripts/avatar-normalization` | **19/19 pass** (chạy lại lúc bàn giao) | BE `75760b9` |
 | (Phiên 18) `npx tsc --noEmit --types node,jest scripts/avatar-normalization/*.ts`; `npx eslint scripts/avatar-normalization/` | sạch / sạch (`scripts/` không nằm trong lint CI) | BE `75760b9` |
 | (Phiên 18) E2E cô lập `gw-avatar-e2e-mongo` (`mongo:7.0`, cổng 27118, 6 document từ dump, 4 dạng `rawPreserved`) | dry-run 3 update / 1 conflict / 1 skip; apply chỉ đổi `avatarUrl` + `rawPreserved.avatarUrl` trên 3/6; apply lại không ghi; sai `--confirm` bị từ chối; verify 3/3; rollback 3/3, **6/6 document giống hệt**; container đã xoá | BE `75760b9` |
@@ -794,6 +854,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
+| **FE (phiên 19, Restaurant Card)** | `feat/restaurant-card-redesign` (worktree `wt-fe-card-redesign`, base `d61ae37`) | `45e6b3e`, `d15de27` | [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17) **mở, chưa review**, CI + Vercel success |
+| **Docs (phiên 19, handoff)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem commit bàn giao phiên 19 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **BE (phiên 18, chuẩn hoá ảnh)** | `feat/restaurant-avatar-normalization` (worktree `wt-be-avatar-normalization`, base `7895336`) | `75760b9` | **Chưa push, chưa có PR** (chỉ ở local) |
 | **Docs (phiên 18, handoff)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem commit bàn giao phiên 18 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **Docs (phiên 17, kế hoạch dataset)** | `feat/restaurant-dataset-expansion-plan` (worktree `wt-docs-dataset-plan`) | `eb601fc` | [Docs PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/8) **mở, chờ review**, `MERGEABLE`, không có CI |
@@ -835,6 +897,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 19 (audit lúc bàn giao, 2026-12-09): không có merge mới; `main` 6 repo không đổi. FE #17 mở, 0 review chính thức; 2 comment: Vercel bot và comment của Claude giải thích `d15de27` (người dùng đã review trong chat và yêu cầu sửa status). Docs #4–#8 mở, 0 review. AI #6 draft, CI đỏ. BE `75760b9` vẫn chưa push.
+
 Phiên 18 (audit 2026-12-09): không có merge hay review mới. `main` không đổi. PR mở: Docs #4–#8 (0 review); AI #6 draft, CI đỏ. Nhánh BE phiên 18 chưa push.
 
 Phiên 17: **người dùng merge BE #53 (`7895336`) và Admin #6 (`2ae18ed`) lúc 2026-12-08 09:35 UTC**, 0 review chính thức (Admin #6 chỉ có comment của Vercel bot). Docs #4–#8 mở, 0 review. AI #6 draft.
@@ -854,6 +918,13 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+00000000. **Phiên 19 (Restaurant Card):**
+   - Core `mapRestaurantToDTO` vẫn bịa `status: 'open'`, `priceRange` `'30.000đ - 150.000đ'`, giờ `08:00 - 22:00`, rating 3.0. Card mới hiển thị lại các giá trị này (Q35, Q58).
+   - Card vẫn dùng ảnh `picsum.photos` khi quán không có ảnh (Q32). `handleToggleFavorite` vẫn ghi mặc định `4.8`, `'40.000đ - 100.000đ'`, `'Món Việt'` vào store local.
+   - `wt-fe-card-redesign/node_modules` là symlink chưa track (`.gitignore` không khớp symlink): không dùng `git add .` hay `git add -A` trong worktree này.
+   - FE `.agents/AGENTS.md` trỏ tới `docs/01…08` (không tồn tại) và đường dẫn BE sai.
+   - Lint FE còn 436 warning có sẵn.
+   - `origin` của 5 clone vẫn chứa credential nhúng (kiểm tra lúc bàn giao bằng regex đếm, không in): chưa có xác nhận thu hồi token (Q51).
 0000000. **Phiên 18 (chuẩn hoá ảnh đại diện):**
    - **Nhánh BE `feat/restaurant-avatar-normalization` (`75760b9`) chỉ ở local:** mất nếu xoá worktree. Cần người dùng cho phép push.
    - Hiện vật khảo sát (`classification.tsv`, `manifest.draft.json`, `e2e/`) chỉ ở `.temp/` của worktree (gitignored); bảng 21 quán có trong session log.
@@ -928,6 +999,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 19) FE #17 độc lập, không cần BE mới. Nếu sau này BE thôi mặc định `status: 'open'` (Q58), FE #17 tự ẩn badge cho quán thiếu `status`, không cần sửa FE. Admin và Mobile có card riêng, không bị ảnh hưởng.
 - (Phiên 18) Công cụ ảnh (BE) độc lập về build, không đổi code runtime. Web đã cho phép `res.cloudinary.com`; Admin/Mobile chưa rà host ảnh (cần kiểm tra trước `apply`). Thứ tự: biến môi trường → survey → tìm ảnh → upload → dry-run → duyệt → apply → verify → PR.
 - (Phiên 17) Docs #8 độc lập. Thứ tự code đề xuất trước khi import: BE mapper (Q35) → AI/Core lọc visibility → BE normalizer OSM → pilot local → staging. AI và BE độc lập về build, nhưng nên merge cả hai trước khi đưa dữ liệu mới lên staging.
 - (Phiên 16) Docs #7 chỉ là tài liệu, độc lập. Task Admin "Simulate AI Scan" sửa cùng file `src/app/menu/page.tsx` với Admin #6: làm sau khi #6 merge (hoặc tạo nhánh từ #6 nếu người dùng cho phép). PR validate URL ở BE nên làm sau khi BE #53 merge (cùng `restaurants.service.ts`).
@@ -942,6 +1014,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+000000000. (Phiên 19) Người dùng review/merge FE #17 (độc lập) → (nếu đồng ý Q58) BE PR bỏ mặc định `status`/giá/giờ trong mapper (Q35) → test thiết bị thật. Song song: task ảnh đại diện khi có biến môi trường; Docs #4–#8; Q37.
 00000000. (Phiên 18) Người dùng đặt biến môi trường + xác nhận Render/production → survey Atlas → tìm ảnh (16 quán) → upload Cloudinary → dry-run → người dùng duyệt → apply → verify → push nhánh BE + PR. Việc cũ vẫn chờ: Docs #4–#8 review, câu hỏi 42–51, Q37 (Simulate AI Scan).
 0000000. (Phiên 17) Người dùng review Docs #8 + trả lời câu hỏi 42–51 → P0 (a) BE mapper, (b) lọc visibility AI/Core, (c) normalizer OSM → P1 pilot (dry-run `gastro_core_test`) → P2 kiểm chéo Overture/FSQ → P3 xác minh thủ công → P4 staging (backup, dry-run read-only, 5 cổng). Song song, việc cũ: Admin "Simulate AI Scan" (Q37, giờ đã không còn phụ thuộc vì Admin #6 đã merge).
 000000. (Phiên 16) Người dùng review/merge BE #53, Admin #6, Docs #5, #6, #7 → task Admin "Simulate AI Scan" → BE validate URL ảnh → (khi được duyệt) gỡ `uploads/avatars/`, metadata nguồn ảnh, CLI import ảnh → upload file sau khi chọn nơi lưu trữ.
@@ -959,6 +1032,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 19) Không merge FE #17. Không làm lại redesign card (đã xong, chờ review). Không suy ra `status: 'open'` ở client khi dữ liệu thiếu. Không `git add .` trong `wt-fe-card-redesign` (symlink `node_modules`). Không commit trang preview tạm. Không chạy backend hay đụng `gastrowise-*` để test UI.
 - (Phiên 18) Không ghi Atlas khi chưa có dry-run được người dùng duyệt; không dùng URI trong `.env` hay credential nào ngoài `ATLAS_READONLY_URI`/`ATLAS_WRITE_URI` do người dùng đặt. Không thay ảnh của 157 quán ngoài phạm vi. Không dùng ảnh Wikimedia CC BY/BY-SA, ảnh không rõ giấy phép, hay ảnh từ ShopeeFood/Google. Không dùng một ảnh cho nhiều quán. Không thêm trường mới vào document. Không làm lại khảo sát 178 ảnh (kết quả ở session log phiên 18). Không chạy `docker compose` hay đụng `gastrowise-*`; E2E dùng container riêng `gw-avatar-e2e-mongo`.
 - (Phiên 17) **Không chạy `git remote -v`** hay bất kỳ lệnh nào in URL remote (đã làm lộ token một lần ở phiên 17).
 - (Phiên 17) Không bắt đầu ingestion/import, không ghi `gastro_core_test` khi chưa được phép. Không đổi `status` của 178 quán Cluster01. Không commit dữ liệu thô (để trong `.temp/` của BE, đã gitignore). Không gọi Overpass công khai lặp lại hoặc tự động. Không dùng ShopeeFood, Google Places hay `crawl_shopeefood.py` để thu thập. Không làm lại audit dataset (kết quả ở Docs #8).
@@ -984,7 +1058,24 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 17. Phiên tiếp theo
 
-**Bắt đầu nhanh (phiên 19):**
+**Bắt đầu nhanh (phiên 20):**
+1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-09-RESTAURANT-CARD-REDESIGN.md`. Nếu làm task ảnh đại diện: thêm `docs/session-logs/2026-12-09-AVATAR-NORMALIZATION.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này; người dùng hay merge giữa các phiên):
+   - FE #17 (head `d15de27`): review? merge? comment yêu cầu sửa?
+   - `main`: BE `7895336`, FE `d61ae37` (hoặc merge commit của #17), Admin `2ae18ed`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`;
+   - Docs #4–#8, AI #6; nhánh BE `feat/restaurant-avatar-normalization` đã push chưa.
+   - Không chạy `git remote -v`; fetch/push qua `https://github.com/<owner>/<repo>.git`.
+3. Nếu người dùng yêu cầu sửa #17: worktree `wt-fe-card-redesign` (nhánh `feat/restaurant-card-redesign`), chỉ `git add` từng file.
+   - Test: `npm test` (50/50), `npm run type-check`, `npm run lint` (mốc 436 warning, 0 lỗi), `npm run build`.
+   - Xem giao diện: tạo trang tạm `src/app/<tên>-tmp/page.tsx`, `npx next dev -p 3917`, chụp bằng `"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new --window-size=1100,900 --screenshot=<scratchpad>/x.png <url>`. Xoá trang và tắt server sau đó; xoá `.next/types/app/<tên>-tmp` nếu `tsc` báo lỗi.
+4. Nếu #17 đã merge: không commit thêm vào nhánh; việc FE mới tạo nhánh từ `main` mới. Hỏi xoá worktree (Q60).
+5. Việc khác, tuỳ người dùng:
+   a. BE bỏ giá trị bịa trong mapper (Q35/Q58): worktree mới từ BE `main`, spec trước, `npm run test:microservices`; rà Web/Admin/Mobile như với ảnh.
+   b. Task ảnh đại diện (phiên 18): chỉ khi có biến môi trường; xem bước 3–5 của "phiên 19" bên dưới.
+   c. Admin "Simulate AI Scan" (Q37); câu hỏi 42–51.
+
+
+**Bắt đầu nhanh (phiên 19, task ảnh đại diện, vẫn còn hiệu lực):**
 1. Đọc: file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-09-AVATAR-NORMALIZATION.md`; `scripts/avatar-normalization/README.md` trong worktree `wt-be-avatar-normalization`.
 2. Kiểm tra bằng `gh`:
    - `main`: BE `7895336`, Admin `2ae18ed`, FE `d61ae37`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5` (hoặc merge mới);
@@ -1165,6 +1256,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
 | `wt-be-avatar-normalization` | nhánh `feat/restaurant-avatar-normalization` `75760b9`, **chưa push**, sạch | `node_modules` symlink sang clone BE chính; `.temp/avatar-normalization-input/` chứa khảo sát, manifest nháp, E2E. Không xoá |
+| `wt-fe-card-redesign` | nhánh `feat/restaurant-card-redesign` `d15de27`, đã push, sạch, **FE PR #17 mở** | `node_modules` là symlink sang clone FE chính, hiện `?? node_modules`: chỉ `git add` từng file. Dùng để sửa theo review #17 |
 | `wt-mobile-cold-start` | nhánh `fix/mobile-render-cold-start` `2d9dbc8`, **PR #6 đã merge** (`5019d76`), sạch | có `node_modules`. Không commit thêm; việc Mobile mới tạo nhánh từ `main` `5019d76`. Xoá khi người dùng đồng ý |
 | `wt-be-planning-port` | nhánh `fix/planning-render-port` `6887463`, **PR #52 đã merge** (`11ff293`), sạch | `node_modules` symlink. Không commit thêm. Xoá khi người dùng đồng ý |
 | `wt-be-image-integrity` | nhánh `fix/image-placeholder-integrity` `5240d02`, đã push, sạch, **BE PR #53** | `node_modules` symlink sang clone BE chính (cùng lockfile). Dùng để sửa theo review #53 |
@@ -1235,5 +1327,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 55. (Phiên 18) 5 quán tên chung chung (Thiên Trù, MEO Food & Drinks, Ăn Vặt Mai, Lilliput, KOKO): ai xác định món đặc trưng, hay để nguyên?
 56. (Phiên 18) Có cần hiển thị nhãn "ảnh minh hoạ" cho quán dùng ảnh thay thế không? (Hiện không có trường ghi nguồn trong DB.)
 57. (Phiên 18) 7 quán chỉ có ảnh không gian quán và 4 quán chỉ có logo thương hiệu: giữ nguyên hay đưa vào đợt sau?
+58. (Phiên 19) Có tạo BE PR để `mapRestaurantToDTO` thôi trả `status: 'open'` (và giá/giờ/rating mặc định) khi dữ liệu thiếu không? Contract đề xuất: `null`. FE #17 đã xử lý `null`; cần rà Admin và Mobile trước.
+59. (Phiên 19) FE #17: giữ nhãn "Đang hoạt động" cho `status: open`, hay đổi chữ khác, hay chỉ hiện badge khi `closed`/`pending`?
+60. (Phiên 19) Sau khi #17 merge, có xoá worktree `wt-fe-card-redesign` không? Có sửa `.agents/AGENTS.md` của FE (trỏ tới `docs/01…08` không tồn tại, đường dẫn BE sai) trong một PR riêng không?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
