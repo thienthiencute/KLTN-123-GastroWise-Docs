@@ -1,8 +1,21 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-09 (cuối phiên 19, bàn giao task redesign Restaurant Card ở Web người dùng).
+Cập nhật: 2026-12-09 (cuối phiên 19, lần bàn giao thứ hai: Granular Admin RBAC, BE xong, Admin FE chưa làm).
 
-**Phiên 19 (mới nhất, 2026-12-09): Khôi phục + redesign Restaurant Card (PASS WITH CONDITIONS, chờ review).**
+**Phiên 19, phần 2 (mới nhất, 2026-12-09): Granular Admin RBAC. BE PASS WITH CONDITIONS (PR #54 mở); Admin FE PARTIAL (chưa code).**
+- **Người dùng giao:** phân quyền chi tiết theo module.action cho Core, Planning và Admin FE.
+  - Giữ 4 role. Chỉ super_admin cấp/thu hồi quyền. Admin mặc định không có quyền nào.
+  - Owner chỉ thấy và thao tác dữ liệu của mình.
+  - Có API quản trị riêng; API public giữ nguyên.
+- **BE:** [BE PR #54](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/54), nhánh `feat/granular-admin-permissions` (worktree `wt-be-rbac`), commit `1b3c9f4`.
+  - **Kết quả:** CI pass; test 602/602 (main 529/529); E2E thật 93/93 (Core + Planning + Mongo riêng).
+  - **Mới:** 22 permission; `PermissionsGuard`; `PATCH /users/:id/permissions` (chỉ super_admin); `GET /admin/restaurants|menu-items|reviews|permissions`.
+  - **Planning:** đồng bộ quyền qua Core auth-status.
+- **Admin FE:** chỉ tạo worktree `wt-admin-rbac` (nhánh `feat/granular-admin-permissions`, không commit, chưa push) và chạy baseline (42/42, tsc/lint/build pass). Người dùng dừng trước khi code.
+- **Lưu ý deploy:** sau khi merge BE, mọi admin hiện có có `permissions: []` (403 trên Admin API) cho tới khi Super Admin cấp quyền.
+- **GitHub:** người dùng đã merge FE #17 (`d9d6c90`, 2026-12-08 18:30 UTC). Chi tiết: mục 5.17 và `docs/session-logs/2026-12-09-GRANULAR-RBAC.md`.
+
+**Phiên 19, phần 1 (2026-12-09): Khôi phục + redesign Restaurant Card (FE #17 đã merge).**
 - **Khôi phục:** GitHub giống hệt cuối phiên 18 (handoff `472d509`). Biến môi trường cho task ảnh đại diện vẫn thiếu toàn bộ, nên task đó vẫn BLOCKED. BE `75760b9` vẫn chỉ ở local.
 - **Task mới do người dùng giao:** redesign `RestaurantCard` của Web người dùng (FE). Chỉ đổi UI, không đổi API, dữ liệu, favorite hay recommendation.
 - **Kết quả:** [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17), nhánh `feat/restaurant-card-redesign` (worktree `wt-fe-card-redesign`), commit `45e6b3e` + `d15de27`. **Mở, chưa review, không merge.** CI và Vercel Preview xanh.
@@ -160,6 +173,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 19, phần 2 (hiện tại): Granular Admin RBAC** (BE + Planning + Admin FE), thuộc phạm vi bảo mật/RBAC, nối tiếp Phase 2.2 (BE #45/#46, Admin #4). BE: PR #54 chờ review. Admin FE: chưa code. Restaurant Card (phần 1): đã merge. Ảnh đại diện: BLOCKED.
+
 **Phiên 19 (hiện tại): Redesign Restaurant Card (Web người dùng)**, task UI do người dùng giao, gần nhất với M13.1 (hiển thị trung thực: không suy ra trạng thái khi thiếu dữ liệu). Trạng thái: FE PR #17 mở, chờ review. Chuẩn hoá ảnh đại diện (phiên 18) vẫn BLOCKED. Dataset Expansion vẫn chờ câu hỏi 42–51.
 
 **Phiên 18 (hiện tại): Chuẩn hoá ảnh đại diện nhà hàng** (thuộc phạm vi Image Data Integrity / M13.1). Trạng thái: BLOCKED, chờ biến môi trường. Dataset Expansion (phiên 17) vẫn chờ câu hỏi 42–51.
@@ -177,6 +192,20 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 19, phần 2 (Granular Admin RBAC):**
+- Giữ `super_admin` (toàn quyền, quản lý permission của admin), `admin` (chỉ quyền được cấp), `owner` (chỉ dữ liệu nhà hàng mình), `user` (không vào Admin Portal). Không tạo role mới.
+- Permission theo module + action; BE bắt buộc kiểm tra trên từng endpoint; FE ẩn menu, nút, action không có quyền.
+- Thu hồi quyền có hiệu lực thực tế; admin không tự nâng quyền và không tác động được super_admin.
+- Bổ sung của người dùng:
+  - API quản trị riêng; giữ API public của Web/Mobile.
+  - Chỉ super_admin quản lý role admin và permission.
+  - Không cấp mặc định khi deploy; script hàng loạt (nếu có) chỉ dry-run, không tự chạy.
+  - Rà toàn bộ điều kiện admin viết tay.
+  - Owner chỉ thấy quán/menu của mình trong Portal.
+  - Planning làm cùng đợt.
+  - Test 6 nhóm.
+- Quy trình: BE trước (PR riêng) → kiểm tra contract → Admin FE (PR riêng); contract ảnh hưởng Web/Mobile/AI thì dừng báo. Commit `[feat]: thien ...`. Không merge, không đụng DB thật.
+
 **Phiên 19 (redesign Restaurant Card):**
 - Ảnh tỷ lệ cố định; badge trạng thái nhỏ góc trên trái; nút yêu thích góc trên phải; rating góc dưới ảnh, nền bán trong suốt.
 - Tên tối đa 2 dòng; tối đa 3 tag + `+N`; không sửa dữ liệu tags; ưu tiên tag có ý nghĩa, không hardcode theo quán.
@@ -220,6 +249,14 @@ Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Pred
 - Bảng kết quả theo nghiệp vụ; không ghi PASS khi chưa chạy.
 
 ## 5. Đã hoàn thành
+
+### 5.17 Phiên 19, phần 2: Granular Admin RBAC
+- **Audit (chỉ đọc):** gap G1–G7. Chi tiết ở mục 1 của `docs/session-logs/2026-12-09-GRANULAR-RBAC.md`.
+- **BE [BE PR #54](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/54) (`1b3c9f4`, CI pass):**
+  - **Code:** `libs/shared/src/rbac`; `User.permissions`; `JwtStrategy` + auth-status trả permission; users controller viết lại theo quy tắc chống leo quyền; `PATCH /users/:id/permissions`; 3 controller `/admin/*`; permission trên mọi endpoint admin/owner của Core và Planning; các kiểm tra viết tay trong restaurants/reviews/Planning chuyển sang permission.
+  - **Test:** 602/602; E2E thật 93/93.
+- **Kiểm tra contract với client:** Web/Mobile/AI không dùng endpoint đã đổi hành vi; `permissions` chỉ là trường mới thêm vào.
+- **Admin FE:** worktree `wt-admin-rbac` và baseline; chưa sửa code.
 
 ### 5.16 Phiên 19: khôi phục + redesign Restaurant Card
 - **Khôi phục (chỉ đọc):** GitHub không đổi so với phiên 18. Biến `ATLAS_*`, `CLOUDINARY_*`, `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY` đều thiếu. `npx jest scripts/avatar-normalization` 19/19.
@@ -521,8 +558,20 @@ Còn mở:
 
 ## 6. Chưa hoàn thành
 
+**Phiên 19, phần 2 (Granular RBAC):**
+1. Người dùng review/merge BE #54 (Claude không merge).
+2. **Admin FE** (chưa code, worktree `wt-admin-rbac` có sẵn):
+   - `auth.ts` thêm `hasPermission`; route và sidebar lọc theo permission.
+   - Ẩn nút theo quyền trong từng trang.
+   - Chuyển danh sách sang `/admin/restaurants`, `/admin/menu-items`, `/admin/reviews`.
+   - Trang Users: modal "Phân quyền" (chỉ super_admin) gọi `PATCH /users/:id/permissions`; `getAssignableRoles('admin')` chỉ còn `user`/`owner`.
+   - Owner chỉ thấy quán/món của mình; ẩn trang Reviews với owner.
+   - Test, tsc, lint, build. PR riêng.
+3. Sau khi BE deploy: Super Admin cấp quyền cho từng admin hiện có (chưa có script hàng loạt; nếu cần thì làm script dry-run riêng, không tự chạy).
+4. Chưa kiểm thử: Admin FE với BE mới, Render/production, dữ liệu thật.
+
 **Phiên 19 (redesign Restaurant Card):**
-1. Người dùng review và merge FE PR #17 (Claude không merge).
+1. ~~Người dùng review và merge FE PR #17~~: **đã merge** 2026-12-08 18:30 UTC (`d9d6c90`).
 2. Chưa test trên thiết bị thật (iOS/Android), với dữ liệu Core thật, dark mode, giao diện tiếng Anh, trình đọc màn hình.
 3. Quán thiếu `status` trên Explore, SSR, gợi ý, tìm bằng ảnh vẫn hiện "Đang hoạt động", vì Core mapper đổi thành `'open'`. Muốn bỏ phải có PR BE (Q35, Q58).
 4. Fallback ảnh `picsum.photos` trong card và mặc định của `handleToggleFavorite` chưa đổi (ngoài phạm vi; Q32).
@@ -595,6 +644,20 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–19)
+**Phiên 19, phần 2 (BE [BE PR #54](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/54), `1b3c9f4`, 43 file, +3058/−189):**
+- **Mới:**
+  - `libs/shared/src/rbac/{admin-permissions.ts, permissions.guard.ts, index.ts, admin-permissions.spec.ts, permissions.guard.spec.ts}`;
+  - `apps/core-service/src/users/{admin-permissions.controller.ts, dto/update-user-permissions.dto.ts}`;
+  - `apps/core-service/src/restaurants/{admin-restaurants.controller.ts, dto/query-admin-restaurants.dto.ts, restaurants.rbac.spec.ts}`;
+  - `apps/core-service/src/reviews/admin-reviews.controller.ts`;
+  - `apps/core-service/src/rbac/{rbac-http.integration.spec.ts, endpoint-permission-coverage.spec.ts}`.
+- **Sửa (Core):** `libs/shared/src/index.ts`; `auth/jwt.strategy.ts`; `internal/internal-users.controller.ts`; `users/{schemas/user.schema.ts, dto/safe-user-response.dto.ts, users.controller.ts, users.service.ts, users.module.ts}`; `restaurants/{restaurants.controller.ts, restaurants.service.ts, restaurants.module.ts, restaurant-visibility.ts}`; `reviews/{reviews.controller.ts, reviews.module.ts}`; `contacts/contacts.controller.ts`; `interactions/interactions.controller.ts`.
+- **Sửa (Planning):** `acl/core-api.client.ts`, `auth/jwt.strategy.ts`, `itineraries/{itineraries.controller.ts, itineraries.service.ts}`.
+- **Spec cập nhật:** `auth.profile-security`, `jwt.strategy` (Core, Planning), `contacts.controller`, `restaurants.m13-3-review`, `restaurants.security-audit`, `users.controller`, Planning `itineraries.controller`/`service`/`integration`.
+- **Xoá:** hàm `isPrivilegedRestaurantViewer` (trong `restaurant-visibility.ts`). Không xoá file nào.
+- **Admin FE:** chưa có thay đổi.
+- **Docs (Docs #5):** mới `docs/session-logs/2026-12-09-GRANULAR-RBAC.md`; cập nhật file này.
+
 **Phiên 19:**
 - FE (nhánh `feat/restaurant-card-redesign`, `45e6b3e` + `d15de27`, đã push, [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17)), 9 file, +592/−97:
   - sửa: `src/components/features/restaurant/RestaurantCard.tsx`, `src/locales/vi.json`, `src/locales/en.json`, `package.json` (script `test`), `tsconfig.test.json`;
@@ -677,6 +740,23 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 19, phần 2 (BE #54, chưa merge):**
+- **Database:** `users.permissions: string[]` (mặc định `[]`, chỉ có hiệu lực khi `role === 'admin'`). Không migration, không ghi dữ liệu thật; document cũ không có trường này được hiểu là `[]`.
+- **API mới:**
+  - `PATCH /api/v1/users/:id/permissions` (super_admin; body `{ permissions: string[] }`, thay toàn bộ danh sách; chỉ áp cho admin, nếu không thì 400);
+  - `GET /api/v1/admin/permissions` (danh mục);
+  - `GET /api/v1/admin/restaurants` (`page`, `limit`, `search`, `status=all|open|closed|pending`; trả `{ data, meta, total, page, limit, totalPages }` như danh sách public);
+  - `GET /api/v1/admin/menu-items` (query như `GET /dishes`);
+  - `GET /api/v1/admin/reviews` (query như `/reviews/all`).
+- **API đổi hành vi (chỉ với người gọi có đặc quyền):**
+  - admin cần permission cho mọi endpoint quản trị;
+  - `GET /restaurants?status=…` và `GET /restaurants/:id` (quán chưa duyệt) cần `restaurants.read`;
+  - `GET /users/:id` của người khác cần `users.read`;
+  - `PATCH`/`DELETE /users/:id` theo quy tắc mục 9;
+  - admin thiếu `restaurants.approve` tạo quán ở trạng thái `pending`.
+- **Trường mới thêm vào response:** `permissions` trong `/auth/profile`, `/users*`, login và internal auth-status.
+- **Danh mục 22 permission:** `restaurants.read|create|update|delete|approve`, `menu.read|create|update|delete`, `reviews.read|moderate`, `users.read|manage`, `data_quality.preview|approve|reject`, `contacts.read|manage`, `itineraries.read|manage`, `analytics.read`, `system.maintenance`.
+
 **Phiên 19:** không đổi API, schema hay dữ liệu. Không chạy backend, không kết nối DB. Chỉ đọc code BE `main` `7895336` để đối chiếu contract (`mapRestaurantToDTO`, `publicVisibilityFilter`, `favorites.service.ts`).
 
 **Phiên 18:** không đổi API, schema hay dữ liệu. Chưa kết nối Atlas. Công cụ chỉ được phép ghi `restaurants.avatarUrl` và `restaurants.rawPreserved.avatarUrl` (giữ URL cũ). URL mới sẽ là `https://res.cloudinary.com/<cloud>/image/upload/.../gastrowise/restaurants/avatars/<_id>`; contract vẫn là một chuỗi URL.
@@ -717,6 +797,11 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 19, phần 2, người dùng quyết định) RBAC: giữ 4 role; super_admin có mọi quyền và là role duy nhất quản lý role admin và permission; admin chỉ có quyền được cấp, **mặc định không có**; owner chỉ dữ liệu của mình; user không vào Admin API.
+- (Phiên 19, phần 2) Admin có `users.manage` chỉ tác động tài khoản user/owner và chỉ gán role user/owner. Không ai tự đổi role/status (403 khi giá trị đổi). Không ai tự xoá tài khoản. Đổi role thì xoá permission.
+- (Phiên 19, phần 2) Không cấp quyền mặc định khi deploy. Không có script cấp hàng loạt; nếu cần thì làm script dry-run riêng và **không tự chạy**.
+- (Phiên 19, phần 2) API public của Web/Mobile giữ nguyên; dữ liệu quản trị đi qua `/admin/*`. Nhánh đặc quyền trong API public đòi `restaurants.read`, không dựa vào role.
+- (Phiên 19, phần 2, đề xuất của Claude đã nằm trong PR, chờ người dùng xác nhận khi review) `restaurants.approve` quản lý `status`/`isVerified`/`isFeatured`, và admin thiếu quyền này tạo quán ở trạng thái `pending`. Approve/reject ở data-quality dùng `data_quality.approve`/`data_quality.reject` theo `decision`. Người tạo lộ trình luôn thao tác được lộ trình của mình. Owner không vào được `/admin/reviews`.
 - (Phiên 19, người dùng quyết định khi review PR #17) `status` null, thiếu hoặc không hợp lệ **không** được hiểu là quán đang hoạt động. Card chỉ hiện badge khi dữ liệu có `open`/`closed`/`pending`; không suy ra `open` ở client.
 - (Phiên 19) Badge trạng thái hiển thị trạng thái hoạt động (`status`), ghi "Đang hoạt động", không ghi "Đang mở cửa", vì giờ mở cửa do mapper tự điền khi thiếu.
 - (Phiên 19) Card chỉ chọn tag để hiển thị (tối đa 3 + `+N`): tag trùng bộ lọc đang chọn lên đầu, tag chung chung xếp cuối; dữ liệu tags gốc không đổi. Không tự thêm tag "Nhà hàng" khi quán không có tag.
@@ -747,6 +832,15 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
+| (Phiên 19, phần 2) BE `npx tsc -p tsconfig.build.json --noEmit` | pass (main cũng pass) | BE `1b3c9f4` |
+| (Phiên 19, phần 2) BE `npm run test:microservices` | **602/602**, 60 suite (main 529/529, 55 suite) | BE `1b3c9f4` |
+| (Phiên 19, phần 2) BE `npm run build:shared && npm run build:all`; `test:e2e:safety` + `test:e2e:smoke:safety` | pass / pass | BE `1b3c9f4` |
+| (Phiên 19, phần 2) BE ESLint (`npx eslint`, CI chỉ khuyến nghị) | main 3219 vấn đề; file sửa thêm chủ yếu `no-unsafe-*`; Prettier sạch trên dòng mới | BE `1b3c9f4` |
+| (Phiên 19, phần 2) Kiểm tra ngược | 3 lỗi cố ý (bỏ filter owner, kiểm tra theo role, bỏ guard) đều bị test bắt | BE |
+| (Phiên 19, phần 2) CI BE #54 | Build/Typecheck/Lint/Test + Python check: pass (2 lượt) | BE PR #54 |
+| (Phiên 19, phần 2) E2E thật (Core + Planning `dist`, `mongo:7.0` riêng :27119) | **93/93**: đăng nhập 6/6, super_admin 9/9, admin không quyền 8/8, cấp quyền + giới hạn 9/9, approve 3/3, leo quyền + bảo vệ super_admin 13/13, users.manage 2/2, thu hồi + Planning + hạ cấp 7/7, owner 15/15, user 8/8, API public 13/13 | BE `1b3c9f4` |
+| (Phiên 19, phần 2) Admin FE baseline `main` `2ae18ed` | `npm test` 42/42, `tsc` pass, `lint` exit 0 (11 warning), `build` pass | Admin `main` |
+| (Phiên 19, phần 2) Chưa kiểm thử: Admin FE với BE mới, Render, dữ liệu thật | – | – |
 | (Phiên 19) FE `npm test` | **50/50 pass** (chạy lại lúc bàn giao); `main` 29/29 | FE `d15de27` |
 | (Phiên 19) FE `npm run type-check` | pass (chạy lại lúc bàn giao) | FE `d15de27` |
 | (Phiên 19) FE `npm run lint` | exit 0, 0 lỗi, 436 warning (main 445); file đã sửa 0 warning | FE `d15de27` |
@@ -854,7 +948,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
-| **FE (phiên 19, Restaurant Card)** | `feat/restaurant-card-redesign` (worktree `wt-fe-card-redesign`, base `d61ae37`) | `45e6b3e`, `d15de27` | [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17) **mở, chưa review**, CI + Vercel success |
+| **BE (phiên 19, RBAC)** | `feat/granular-admin-permissions` (worktree `wt-be-rbac`, base `7895336`) | `1b3c9f4` | [BE PR #54](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/54) **mở, 0 review**, CI pass |
+| **Admin FE (phiên 19, RBAC)** | `feat/granular-admin-permissions` (worktree `wt-admin-rbac`, base `2ae18ed`) | (chưa commit) | **chưa push, chưa PR** |
+| **Docs (phiên 19, bàn giao lần 2)** | `docs/m13-3-session-handoff` | xem commit bàn giao RBAC | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
+| **FE (phiên 19, Restaurant Card)** | `feat/restaurant-card-redesign` (worktree `wt-fe-card-redesign`, base `d61ae37`) | `45e6b3e`, `d15de27` | [FE PR #17](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/17) **đã merge** 2026-12-08 18:30 UTC (`d9d6c90`), CI `main` success |
 | **Docs (phiên 19, handoff)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem commit bàn giao phiên 19 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **BE (phiên 18, chuẩn hoá ảnh)** | `feat/restaurant-avatar-normalization` (worktree `wt-be-avatar-normalization`, base `7895336`) | `75760b9` | **Chưa push, chưa có PR** (chỉ ở local) |
 | **Docs (phiên 18, handoff)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem commit bàn giao phiên 18 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
@@ -897,6 +994,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 19, phần 2 (audit lúc bàn giao lần 2): **người dùng đã merge FE #17** (`d9d6c90`, 2026-12-08 18:30 UTC, 0 review chính thức, CI `main` success). BE #54 mở, 0 review, 0 comment, CI pass. Main khác không đổi: BE `7895336`, Admin `2ae18ed`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. Docs #4–#8 mở; AI #6 draft, CI đỏ.
+
 Phiên 19 (audit lúc bàn giao, 2026-12-09): không có merge mới; `main` 6 repo không đổi. FE #17 mở, 0 review chính thức; 2 comment: Vercel bot và comment của Claude giải thích `d15de27` (người dùng đã review trong chat và yêu cầu sửa status). Docs #4–#8 mở, 0 review. AI #6 draft, CI đỏ. BE `75760b9` vẫn chưa push.
 
 Phiên 18 (audit 2026-12-09): không có merge hay review mới. `main` không đổi. PR mở: Docs #4–#8 (0 review); AI #6 draft, CI đỏ. Nhánh BE phiên 18 chưa push.
@@ -918,6 +1017,14 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+000000000. **Phiên 19, phần 2 (RBAC):**
+   - **Rủi ro chính khi deploy BE #54:** mọi tài khoản admin hiện có nhận 403 trên Admin API cho tới khi Super Admin cấp quyền. Admin FE `main` chưa có giao diện phân quyền: tới lúc đó chỉ cấp được qua API.
+   - Admin FE `main` liệt kê nhà hàng bằng `GET /restaurants?status=all`: admin thiếu `restaurants.read` chỉ thấy quán công khai. Dashboard gọi `/users`, `/itineraries/all`: admin thiếu quyền sẽ thấy lỗi 403 cho tới khi Admin FE xử lý.
+   - Admin FE vẫn cho admin gán role `admin` trên UI (`getAssignableRoles`); BE sẽ trả 403. Cần sửa ở PR Admin FE.
+   - Nhánh Admin FE `feat/granular-admin-permissions` chỉ có ở local và chưa có commit; không có gì để mất.
+   - E2E dùng model giả lập ở test HTTP; E2E thật đã chạy local (93/93), chưa chạy trên Render.
+   - ESLint `no-unsafe-*` tăng ở file sửa (nợ lint có sẵn; CI chỉ khuyến nghị).
+   - Enum `restaurant_owner` vẫn còn trong `roles.enum.ts` (không có trong schema).
 00000000. **Phiên 19 (Restaurant Card):**
    - Core `mapRestaurantToDTO` vẫn bịa `status: 'open'`, `priceRange` `'30.000đ - 150.000đ'`, giờ `08:00 - 22:00`, rating 3.0. Card mới hiển thị lại các giá trị này (Q35, Q58).
    - Card vẫn dùng ảnh `picsum.photos` khi quán không có ảnh (Q32). `handleToggleFavorite` vẫn ghi mặc định `4.8`, `'40.000đ - 100.000đ'`, `'Món Việt'` vào store local.
@@ -999,6 +1106,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 19, phần 2) Admin FE RBAC phụ thuộc contract của BE #54 (`permissions` trong profile, `/admin/*`, `PATCH /users/:id/permissions`). Planning nằm trong cùng PR BE. Web/Mobile/AI không phụ thuộc (đã grep `main`). Nếu Admin FE merge trước BE: profile không có `permissions` và `/admin/*` trả 404, nên Admin FE phải merge sau BE (hoặc fallback có kiểm soát).
 - (Phiên 19) FE #17 độc lập, không cần BE mới. Nếu sau này BE thôi mặc định `status: 'open'` (Q58), FE #17 tự ẩn badge cho quán thiếu `status`, không cần sửa FE. Admin và Mobile có card riêng, không bị ảnh hưởng.
 - (Phiên 18) Công cụ ảnh (BE) độc lập về build, không đổi code runtime. Web đã cho phép `res.cloudinary.com`; Admin/Mobile chưa rà host ảnh (cần kiểm tra trước `apply`). Thứ tự: biến môi trường → survey → tìm ảnh → upload → dry-run → duyệt → apply → verify → PR.
 - (Phiên 17) Docs #8 độc lập. Thứ tự code đề xuất trước khi import: BE mapper (Q35) → AI/Core lọc visibility → BE normalizer OSM → pilot local → staging. AI và BE độc lập về build, nhưng nên merge cả hai trước khi đưa dữ liệu mới lên staging.
@@ -1014,6 +1122,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0000000000. (Phiên 19, phần 2) Người dùng review/merge BE #54 → deploy Core + Planning cùng lúc → Super Admin cấp quyền cho admin (API hoặc UI) → Admin FE PR (làm sau khi người dùng cho phép) → merge Admin FE → test Portal theo 4 role. Việc cũ: ảnh đại diện (biến môi trường), Docs #4–#8.
 000000000. (Phiên 19) Người dùng review/merge FE #17 (độc lập) → (nếu đồng ý Q58) BE PR bỏ mặc định `status`/giá/giờ trong mapper (Q35) → test thiết bị thật. Song song: task ảnh đại diện khi có biến môi trường; Docs #4–#8; Q37.
 00000000. (Phiên 18) Người dùng đặt biến môi trường + xác nhận Render/production → survey Atlas → tìm ảnh (16 quán) → upload Cloudinary → dry-run → người dùng duyệt → apply → verify → push nhánh BE + PR. Việc cũ vẫn chờ: Docs #4–#8 review, câu hỏi 42–51, Q37 (Simulate AI Scan).
 0000000. (Phiên 17) Người dùng review Docs #8 + trả lời câu hỏi 42–51 → P0 (a) BE mapper, (b) lọc visibility AI/Core, (c) normalizer OSM → P1 pilot (dry-run `gastro_core_test`) → P2 kiểm chéo Overture/FSQ → P3 xác minh thủ công → P4 staging (backup, dry-run read-only, 5 cổng). Song song, việc cũ: Admin "Simulate AI Scan" (Q37, giờ đã không còn phụ thuộc vì Admin #6 đã merge).
@@ -1032,6 +1141,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 19, phần 2) Không merge BE #54. Không làm lại audit hay phần BE RBAC (đã xong, chờ review). Không cấp permission mặc định cho admin, không viết hay chạy script cấp quyền trên DB thật khi chưa được phép. Không dùng API public thay cho kiểm tra quyền quản trị. Không cho admin gán role admin/super_admin. Không `npm run lint` ở BE (có `--fix`); dùng `npx eslint`. Không `git add .` trong `wt-be-rbac`/`wt-admin-rbac` (symlink `node_modules`; `.temp/` có script E2E).
 - (Phiên 19) Không merge FE #17. Không làm lại redesign card (đã xong, chờ review). Không suy ra `status: 'open'` ở client khi dữ liệu thiếu. Không `git add .` trong `wt-fe-card-redesign` (symlink `node_modules`). Không commit trang preview tạm. Không chạy backend hay đụng `gastrowise-*` để test UI.
 - (Phiên 18) Không ghi Atlas khi chưa có dry-run được người dùng duyệt; không dùng URI trong `.env` hay credential nào ngoài `ATLAS_READONLY_URI`/`ATLAS_WRITE_URI` do người dùng đặt. Không thay ảnh của 157 quán ngoài phạm vi. Không dùng ảnh Wikimedia CC BY/BY-SA, ảnh không rõ giấy phép, hay ảnh từ ShopeeFood/Google. Không dùng một ảnh cho nhiều quán. Không thêm trường mới vào document. Không làm lại khảo sát 178 ảnh (kết quả ở session log phiên 18). Không chạy `docker compose` hay đụng `gastrowise-*`; E2E dùng container riêng `gw-avatar-e2e-mongo`.
 - (Phiên 17) **Không chạy `git remote -v`** hay bất kỳ lệnh nào in URL remote (đã làm lộ token một lần ở phiên 17).
@@ -1058,7 +1168,36 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 17. Phiên tiếp theo
 
-**Bắt đầu nhanh (phiên 20):**
+**Bắt đầu nhanh (phiên 20, mới nhất):**
+1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-09-GRANULAR-RBAC.md`. Đọc mô tả BE PR #54 (bảng permission → endpoint).
+2. Kiểm tra bằng `gh` (GitHub thắng file này):
+   - BE #54 (head `1b3c9f4`): review? comment yêu cầu sửa? merge?
+   - `main`: BE `7895336` (hoặc merge commit của #54), Admin `2ae18ed`, FE `d9d6c90`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
+   - Không chạy `git remote -v`; fetch/push qua `https://github.com/<owner>/<repo>.git`.
+3. **Nếu người dùng yêu cầu sửa #54:** worktree `wt-be-rbac` (nhánh `feat/granular-admin-permissions`).
+   - Test: `npx tsc -p tsconfig.build.json --noEmit`, `npm run test:microservices` (mốc 602/602), `npm run build:shared && npm run build:all`, `npm run test:e2e:safety && npm run test:e2e:smoke:safety`.
+   - ESLint: `npx eslint <file>` (không `npm run lint`).
+   - E2E: `.temp/rbac-e2e/README.md` (`zsh make-env.sh && zsh up.sh && python3 -I run_e2e.py results.json`, rồi `zsh down.sh && rm -f env.sh`). Cần build `dist` trước.
+4. **Admin FE** (chỉ khi người dùng cho phép; nên sau khi #54 merge hoặc được duyệt contract): worktree `wt-admin-rbac` (nhánh `feat/granular-admin-permissions`, từ `2ae18ed`; nếu Admin `main` đã đổi thì merge `main` vào trước).
+   - **`src/shared/lib/auth.ts`:**
+     - thêm `permissions?: string[]` vào `AdminPortalUser`;
+     - thêm `hasPermission(user, p)` (super_admin luôn true; admin xét danh sách; owner/user false);
+     - đổi `ADMIN_ONLY_ROUTE_PREFIXES` thành bản đồ route → permission: `/users` → `users.read`, `/contacts` → `contacts.read`, `/itineraries` → `itineraries.read`, `/data-quality` → `data_quality.preview`, `/reviews` → `reviews.read`, `/restaurants` → `restaurants.read` (owner được vào), `/menu` → `menu.read` (owner được vào);
+     - `getAssignableRoles('admin')` chỉ còn `['user','owner']`; `canManageTargetUser` (admin chỉ tác động user/owner, không tác động chính mình).
+   - **`AdminLayout.tsx`:** sidebar lọc theo permission thay cho `adminOnly`; context có `can(permission)`; `/auth/profile` đã trả `permissions`.
+   - **Trang:**
+     - `restaurants` → `GET /admin/restaurants`; nút tạo/sửa/xoá/duyệt theo `restaurants.create|update|delete|approve`.
+     - `menu` → `GET /admin/menu-items` và chọn quán từ `/admin/restaurants`; nút theo `menu.*`.
+     - `reviews` → `GET /admin/reviews`; sửa/xoá theo `reviews.moderate`; "migrate sentiment" theo `system.maintenance`.
+     - `users` → nút theo `users.manage`; modal "Phân quyền" (super_admin; danh mục từ `GET /admin/permissions`; `PATCH /users/:id/permissions`).
+     - `contacts` → `contacts.manage`; `itineraries` → `itineraries.manage`; data-quality → `data_quality.*`.
+     - dashboard (`page.tsx`) và `ai-insights` chỉ gọi API khi có quyền.
+   - **Test:** mở rộng `src/shared/lib/__tests__/auth.test.ts`; `npm test` (mốc 42/42), `npx tsc --noEmit`, `npm run lint`, `npm run build`. Đọc `node_modules/next/dist/docs/` trước khi dùng API Next mới.
+   - Commit `[feat]: thien ...`, push qua URL sạch, PR riêng, không merge.
+5. Việc khác: ảnh đại diện (biến môi trường, Q52–57); Q35/Q58 (mapper); Q37 (Simulate AI Scan).
+
+
+**Bắt đầu nhanh (phiên 20, viết lúc bàn giao lần 1 của phiên 19, phần Restaurant Card; FE #17 nay đã merge):**
 1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-09-RESTAURANT-CARD-REDESIGN.md`. Nếu làm task ảnh đại diện: thêm `docs/session-logs/2026-12-09-AVATAR-NORMALIZATION.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này; người dùng hay merge giữa các phiên):
    - FE #17 (head `d15de27`): review? merge? comment yêu cầu sửa?
@@ -1256,7 +1395,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 | `wt-admin-ai-fix` | detached `ae89789`, sạch | |
 | `wt-docs-m13-3` | nhánh handoff | còn dùng |
 | `wt-be-avatar-normalization` | nhánh `feat/restaurant-avatar-normalization` `75760b9`, **chưa push**, sạch | `node_modules` symlink sang clone BE chính; `.temp/avatar-normalization-input/` chứa khảo sát, manifest nháp, E2E. Không xoá |
-| `wt-fe-card-redesign` | nhánh `feat/restaurant-card-redesign` `d15de27`, đã push, sạch, **FE PR #17 mở** | `node_modules` là symlink sang clone FE chính, hiện `?? node_modules`: chỉ `git add` từng file. Dùng để sửa theo review #17 |
+| `wt-fe-card-redesign` | nhánh `feat/restaurant-card-redesign` `d15de27`, sạch, **FE PR #17 đã merge** (`d9d6c90`): không commit thêm; xoá khi người dùng đồng ý (Q60) | `node_modules` là symlink sang clone FE chính, hiện `?? node_modules`: chỉ `git add` từng file. Dùng để sửa theo review #17 |
+| `wt-be-rbac` | nhánh `feat/granular-admin-permissions` `1b3c9f4`, đã push, sạch, **BE PR #54 mở** | `node_modules` symlink (đã ignore); `.temp/rbac-e2e/` (gitignored) chứa script E2E + `results.json` 93/93; `dist/` từ lần build |
+| `wt-admin-rbac` | nhánh `feat/granular-admin-permissions` = `2ae18ed`, **chưa commit, chưa push** | `node_modules` symlink (đã ignore). Dùng cho Admin FE RBAC |
 | `wt-mobile-cold-start` | nhánh `fix/mobile-render-cold-start` `2d9dbc8`, **PR #6 đã merge** (`5019d76`), sạch | có `node_modules`. Không commit thêm; việc Mobile mới tạo nhánh từ `main` `5019d76`. Xoá khi người dùng đồng ý |
 | `wt-be-planning-port` | nhánh `fix/planning-render-port` `6887463`, **PR #52 đã merge** (`11ff293`), sạch | `node_modules` symlink. Không commit thêm. Xoá khi người dùng đồng ý |
 | `wt-be-image-integrity` | nhánh `fix/image-placeholder-integrity` `5240d02`, đã push, sạch, **BE PR #53** | `node_modules` symlink sang clone BE chính (cùng lockfile). Dùng để sửa theo review #53 |
@@ -1330,5 +1471,10 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 58. (Phiên 19) Có tạo BE PR để `mapRestaurantToDTO` thôi trả `status: 'open'` (và giá/giờ/rating mặc định) khi dữ liệu thiếu không? Contract đề xuất: `null`. FE #17 đã xử lý `null`; cần rà Admin và Mobile trước.
 59. (Phiên 19) FE #17: giữ nhãn "Đang hoạt động" cho `status: open`, hay đổi chữ khác, hay chỉ hiện badge khi `closed`/`pending`?
 60. (Phiên 19) Sau khi #17 merge, có xoá worktree `wt-fe-card-redesign` không? Có sửa `.agents/AGENTS.md` của FE (trỏ tới `docs/01…08` không tồn tại, đường dẫn BE sai) trong một PR riêng không?
+61. (Phiên 19, phần 2) Review BE #54: đồng ý danh mục 22 permission và các quy tắc mục 9 không? Đặc biệt: admin thiếu `restaurants.approve` tạo quán ở trạng thái `pending`; owner không vào `/admin/reviews`; người tạo lộ trình luôn thao tác được lộ trình của mình.
+62. (Phiên 19, phần 2) Sau khi deploy BE, ai cấp quyền cho các admin hiện có, và cấp bộ quyền nào? Có cần script cấp hàng loạt (dry-run riêng, người dùng tự chạy) không?
+63. (Phiên 19, phần 2) Có cho phép bắt đầu Admin FE RBAC ngay (dựa trên contract #54), hay chờ #54 merge?
+64. (Phiên 19, phần 2) Owner trong Portal có cần xem review của nhà hàng mình không (cần thêm endpoint owner-scoped), hay ẩn trang Reviews như hiện tại?
+65. (Phiên 19, phần 2) Có xoá alias `restaurant_owner` khỏi `roles.enum.ts` không (PR riêng)?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
