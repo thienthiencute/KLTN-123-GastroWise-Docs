@@ -10,6 +10,7 @@ Tóm tắt:
   - E2E giao diện Microsoft Edge headless: pha rỗng 51/51, pha đầy đủ 63/63;
   - tsc 0, unit 169/169, lint 0 lỗi/10 cảnh báo, build OK.
 - Code Admin FE **vẫn chưa commit, chưa push, chưa có PR**. Đang chờ người dùng xác nhận Q82.
+- **Phần 2 (mục 10):** sau khi người dùng merge BE #54 + #55, đã xác nhận tương thích (tree BE `main` trùng bản gộp E2E), gộp thành `510ac8e`, push và mở Admin FE PR #7 (CI xanh, chưa merge). BE `main` CI đỏ vì spec cũ của #55.
 
 ## 1. Khôi phục (chỉ đọc)
 
@@ -133,3 +134,50 @@ CSV pha đầy đủ khớp fixture: 6 review (3 tích cực / 1 trung tính / 2
 ## 9. Việc tiếp theo
 
 Xem mục 17 của `HANDOFF_SESSION.md` (bắt đầu nhanh phiên 25).
+
+## 10. Phần 2: sau khi BE #54, #55 merge, Admin FE push và mở PR #7
+
+Người dùng merge BE #54 (merge commit `4f0dd6a`, 08:08:30 UTC) và #55 (`d14aa27`, 08:08:47 UTC), rồi giao: xác nhận merge, đối chiếu contract với BE `main`, kiểm tra lại, gộp commit, push, mở PR (không merge, không force push, không đổi repo khác, không đưa `.temp`, secret hay fixture vào commit; nếu contract không tương thích thì dừng).
+
+### 10.1 Tương thích với BE `main`
+
+- Head được merge đúng là head đã chạy E2E: #54 `1b3c9f4`, #55 `9679133`.
+- Tree của BE `main` `d14aa27` là `10474a6…`, **trùng** tree của bản gộp local `f8400e2` (so qua `gh api …/git/commits`, không fetch). Vậy E2E của phần 1 (API 46/46, Edge 63/63) đã chạy đúng trên code backend hiện ở `main`.
+- Đối chiếu tĩnh từng endpoint Admin FE gọi với decorator route trên tree đó, tất cả đều có:
+  - `/admin/{restaurants,menu-items,reviews,permissions}`, `GET/PATCH /admin/owner/reviews[/:id]`;
+  - `PATCH /users/:id/permissions`, `GET/PATCH/DELETE /users/:id`;
+  - `POST /restaurants/data-quality/validate`, `GET /restaurants/admin/review-queue`, `PATCH /restaurants/:id/review`, `GET /restaurants/:id/review-history`;
+  - `/reviews/stats`, `/favorites/top`, `/itineraries/all`, `/auth/profile`, cùng các CRUD cũ.
+
+  Kết luận: không có chỗ không tương thích, không sửa code.
+- **CI của BE `main` `d14aa27`: failure** (run 48742238596): 637/638. Test fail là `owner-reviews.spec.ts` "admin keeps using the existing review moderation API", đúng như phiên 23 dự đoán. Đây là lỗi của test: sau #54, admin cần `reviews.moderate`, nên 403 là đúng. Không sửa (người dùng cấm đổi repo khác). Merge commit trước đó, `4f0dd6a` (#54), CI success.
+
+### 10.2 Gộp commit và PR
+
+- Kiểm tra trước: `git diff` trùng `.temp/rbac-wip/s24/tracked.patch`; tsc 0; test 169/169; lint 0E/10W; `npm run build` OK; `.next/static` không có `127.0.0.1:3930`.
+- `git reset --soft 2ae18ed`, rồi `git add` đúng 17 mục (không `git add .`). Index gồm 30 file (2 commit WIP cộng 17 mục); không có `.temp`, `node_modules`, env hay fixture; quét diff không thấy secret.
+  - Trước khi reset, tạm tạo nhánh local `backup-wip-s24-d2241ba` để giữ `d2241ba`. Đã xoá sau khi xác minh (`d2241ba` vẫn còn trong reflog và `.temp/rbac-wip/patches/`).
+- Commit **`510ac8e`** `[feat]: thien implement granular admin permissions`, cha là `2ae18ed`.
+  - Xác minh: 7 file sửa trùng patch s24, 10 file mới trùng từng byte bản sao lưu.
+  - Chạy lại trên commit: tsc 0, test 169/169.
+- Push nhánh lần đầu qua `https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE.git` (không force). Remote head `510ac8e`.
+- **Admin FE PR #7:** https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/7
+  - Mở dạng Ready, vì BE đã merge (Q86 coi như đã giải quyết).
+  - Nội dung PR: tóm tắt, bảng kiểm thử, các điểm BE còn thiếu, thứ tự deploy.
+  - CI: "Lint, Typecheck, Test & Build" success (push và pull_request), Vercel success, Vercel Preview Comments success. `mergeStateStatus` CLEAN, 0 review. Comment duy nhất là của bot Vercel.
+  - **Chưa merge.**
+
+### 10.3 Phân loại sau phần 2
+
+- Admin FE Granular RBAC + Owner Reviews + Real Analytics: **PASS WITH CONDITIONS** (PR #7 mở, CI xanh). Điều kiện:
+  - chờ người dùng review và merge;
+  - chưa kiểm thử trên bản deploy (Vercel Preview build đạt nhưng chưa chạy luồng thật với BE deploy);
+  - Super Admin phải tự cấp quyền sau khi deploy (không có quyền mặc định);
+  - Q74–Q78 dùng phương án tạm.
+- BE `main`: **CI đỏ** vì spec của #55 (cần PR BE riêng, Q80/Q87).
+
+### 10.4 Trạng thái để lại
+
+- `wt-admin-rbac`: nhánh `feat/granular-admin-permissions` = `510ac8e`, sạch, đã push.
+- `.temp/rbac-wip/{s22,s23,s24,patches}` và bộ E2E vẫn còn (gitignored).
+- `wt-be-e2e-rbac-owner` (detached `f8400e2`, tree trùng BE `main`) vẫn giữ lại, chờ Q83.
