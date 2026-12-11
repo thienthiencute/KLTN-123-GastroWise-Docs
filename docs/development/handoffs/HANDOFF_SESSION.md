@@ -1,6 +1,27 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-11 (cuối phiên 25: **mọi PR code đã merge** (BE #54/#55, Admin FE #7 lúc 08:18 UTC, Admin `main` `003aee2` đã lên Vercel Production); task "Local Demo Accounts & Full Role Validation" **PARTIAL**: seed tài khoản demo xong ở local (chưa commit, nhánh BE `feat/local-demo-accounts`), kiểm thử API/UI chưa có kết quả).
+Cập nhật: 2026-12-11 (cuối phiên 26: kiểm thử vai/nghiệp vụ trên DB local **xong**, PASS WITH CONDITIONS; mở **BE #56, BE #57, FE #18** (chưa merge); còn blocker bảo mật đăng nhập lộ email (Q96) và CI BE đỏ (Q87)).
+
+**Phiên 26 (mới nhất, 2026-12-11): Local Demo Accounts & Full Role Validation, phần kiểm thử (PASS WITH CONDITIONS).**
+- **GitHub không đổi** từ phiên 25. Bàn giao `2f75249` của phiên 25 được push cùng phiên này.
+- **Mật khẩu demo:** mật khẩu do Claude tự sinh ở phiên 25 đã bị xoá khỏi `.local-demo/env.sh`. Người dùng tự đặt; giá trị nằm ở `~/.config/gastrowise/demo-password.env` (0600). Không ghi ở đâu khác.
+- **Kết quả (DB local, không Atlas):**
+  - Seed chạy lặp lại được: PASS.
+  - API: `main` 226/233, PR #56 230/233; **RBAC 103/103**.
+  - Ẩn danh: `main` 13/20, PR #56 20/20.
+  - Admin FE (Edge, 7 vai): **79/79**.
+  - User FE: `main` 17/21, FE #18 + BE #56: **24/24**.
+  - AI/Planning: 31/35.
+  - Mobile: test 56/56, tương thích.
+- **PR (không merge):**
+  - [BE #56](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/56): ẩn review hidden/pending trên endpoint công khai, bỏ review bịa.
+  - [BE #57](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/57): seed tài khoản demo + tài liệu.
+  - [FE #18](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/18): trang và thẻ quán chỉ hiện dữ liệu thật.
+  - CI: hai PR BE đỏ chỉ vì spec Q87; FE xanh.
+- **Blocker còn lại:**
+  - đăng nhập trả 404 cho email không tồn tại (lộ email): đổi auth, cần Q96;
+  - CI BE (Q87).
+- Chi tiết: mục 5.25 và `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md`.
 
 **Phiên 25 (mới nhất, 2026-12-11): Local Demo Accounts & Full Role Validation (PARTIAL, người dùng dừng để bàn giao).**
 - **Khôi phục:** người dùng đã merge [Admin FE PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/7) lúc 08:18:36 UTC, sau bàn giao `2a501d0`.
@@ -295,6 +316,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 26 (hiện tại): Local Demo Accounts & Full Role Validation, đã kiểm thử xong.** Phân quyền đạt; lỗi dữ liệu trung thực đã có PR (BE #56, FE #18); seed có PR (BE #57). Chưa đủ điều kiện deploy online: còn Q96 (đăng nhập lộ email), Q87 (CI BE), và chờ merge.
+
 **Phiên 25 (hiện tại): Local Demo Accounts & Full Role Validation** (chuẩn bị demo và kiểm thử trước giai đoạn deploy online).
 - Granular Admin RBAC: **đã merge hết** (BE #54/#55, Admin #7).
 - Seed tài khoản demo: PASS WITH CONDITIONS (local, chưa commit).
@@ -846,7 +869,16 @@ Còn mở:
 - A10: endpoint món công khai không lọc theo trạng thái nhà hàng.
 - A11, A13: giá trị tự điền, form gửi điểm 5.0. Thuộc M13.1.
 
+## 5.25 Phiên 26: kiểm thử vai và nghiệp vụ (2026-12-11)
+Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng bộ test, PR, lỗi B1–B4/N1–N11, kết luận deploy). Tài khoản đã kiểm thử: `super_admin`, `admin_none`, `admin_analytics`, `admin_reviews`, `admin_full`, `owner_a`, `owner_b` (lưu là `owner`), `user_demo`.
+
 ## 6. Chưa hoàn thành
+**Phiên 26 (mới nhất):**
+1. Người dùng review/merge theo thứ tự: PR spec Q87 (chưa có) → BE #56 → FE #18 → BE #57.
+2. B1 (Q96): sửa đăng nhập để email không tồn tại cũng trả 401 như sai mật khẩu (đổi auth, chờ đồng ý).
+3. Q91 (nhãn sentiment giả khi AI tắt), Q72 (owner ghim review ẩn), Q97–Q99 (Copilot, model ảnh, Mobile fallback/số điện thoại giả).
+4. Trước deploy: xác minh Render, quyết định bootstrap super_admin production (Q100), kiểm tra env production, chạy `anon_test.py` trên staging.
+
 **Phiên 25 (task Local Demo Accounts, tiếp tục trong `wt-be-demo-accounts` + `.local-demo`):** Mục 1 của "Phiên 24, phần 2" bên dưới **đã xong**: người dùng đã merge Admin FE #7.
 1. Dựng lại stack: `cd /Users/thin/Developer/Gastrowise/.local-demo && ./up.sh && ./seed.sh`.
    - `env.sh` đã có. Muốn dùng mật khẩu riêng thì xoá `env.sh` và chạy `GASTROWISE_DEMO_PASSWORD=… ./make-env.sh`.
@@ -1902,6 +1934,16 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 27, mới nhất, theo phiên 26):**
+1. Đọc file này và `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md`.
+2. `gh`: trạng thái BE #56/#57, FE #18 (đã merge chưa, review), CI BE `main` (Q87).
+3. Stack demo: đọc `/Users/thin/Developer/Gastrowise/.local-demo/README.md`.
+   - Mật khẩu từ `~/.config/gastrowise/demo-password.env` (không in).
+   - `./up.sh && ./seed.sh`.
+   - Chạy test xong thì `./seed.sh --reset` và `./down.sh`.
+4. Không làm lại: seed, kiểm thử vai/RBAC, UI Admin/User, AI (đã có kết quả ở log phiên 26). Chỉ chạy lại để xác minh sau khi merge.
+5. Worktree: `wt-be-review-visibility` (#56), `wt-be-demo-accounts` (#57), `wt-fe-honest-detail` (#18, `node_modules` là symlink untracked, không add).
+
 **Bắt đầu nhanh (phiên 26, mới nhất, theo phiên 25):**
 1. Đọc file này và `docs/session-logs/2026-12-11-LOCAL-DEMO-ACCOUNTS.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` của 6 repo, PR mới, CI BE `main` (Q87), nhánh BE `feat/local-demo-accounts` (phiên 25: 404).
@@ -2365,5 +2407,12 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 93. (Phiên 25) `seed-demo.ts` hardcode mật khẩu cho 12 user demo và có chế độ Atlas staging: có chuyển sang `GASTROWISE_DEMO_PASSWORD` không (PR riêng)?
 94. (Phiên 25) Có xoá các worktree `wt-demo-*` và volume `gw-demo-mongo-data` khi xong task không?
 95. (Phiên 25) "AI Nutrition" trong đề bài ứng với endpoint nào? (BE không có endpoint nutrition riêng; Mobile "AI Nutri" là mô phỏng, Q41.)
+    - Phiên 26: Web `/ai-nutri` dùng trường `nutrition` của `POST /restaurants/search-by-image`. Đã kiểm thử ở mục đó. Còn hỏi: Mobile có cần dùng chung endpoint này không?
+    - (Q88 đã xong: PR #57. Q89 đã xong: người dùng tự đặt mật khẩu.)
+96. (Phiên 26) **Bảo mật, trước deploy:** `POST /auth/login` với email không tồn tại trả `404 "User with email … not found"`, còn sai mật khẩu trả `401`, nên dò được email đã đăng ký. Có cho mở PR BE đổi về `401 Invalid credentials` cho cả hai trường hợp (đổi hành vi auth) không?
+97. (Phiên 26) Copilot: hỏi "phở" trả quán không liên quan kèm câu "rất phù hợp"; khi AI tắt trả "chưa có dữ liệu". Sửa ở AI (xếp hạng theo món) và Core (thông báo AI không khả dụng) không?
+98. (Phiên 26) Model ảnh nhận ảnh phở (có nhãn) thành "Bun" 0.56 nhưng `isConfident: true`. Có đánh giá lại ngưỡng hoặc độ chính xác trên tập valid (task AI riêng) không?
+99. (Phiên 26) Mobile: số điện thoại giả `0912345678`, điểm mặc định 4.8, ảnh Unsplash fallback. Có mở PR Mobile bỏ các giá trị này (giống FE #18) không?
+100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
