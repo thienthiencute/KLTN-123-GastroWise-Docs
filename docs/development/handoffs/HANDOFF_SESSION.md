@@ -1,6 +1,22 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-11 (cuối phiên 22: Admin FE RBAC có thêm test và phần đầu Owner Reviews, **chưa commit**, chưa push/PR; BE #54, #55 vẫn mở).
+Cập nhật: 2026-12-11 (cuối phiên 23: Admin FE Owner Reviews + Real Analytics đã code xong, unit/tsc/lint/build PASS, **E2E dở dang**, vẫn **chưa commit**, chưa push/PR; BE #54, #55 vẫn mở).
+
+**Phiên 23 (mới nhất, 2026-12-11): Owner Reviews + Real Analytics + E2E cho Admin FE (PARTIAL: code xong, E2E dở, người dùng dừng để bàn giao).**
+- **Khôi phục:** GitHub giống hệt bàn giao `59179be`. `wt-admin-rbac` đúng `d2241ba` + 9 mục chưa commit, test 124/127.
+- **Đã code (chưa commit):**
+  - trang `/owner-reviews`;
+  - helper `src/shared/lib/insights.ts` + component `MetricState.tsx`;
+  - Dashboard và AI Insights viết lại chỉ với số liệu thật (Q71, Q73);
+  - 2 file test mới; sửa 3 test luật route đỏ.
+- **Kiểm chứng (Admin FE):** `tsc` 0; test **169/169**; lint 0 lỗi/**10** cảnh báo; build OK (17 trang).
+- **E2E:**
+  - BE #54 + #55 gộp local (worktree tạm `wt-be-e2e-rbac-owner`, detached `f8400e2`, không push): build OK, unit **637/638**. Test đỏ là test của #55 giả định admin không cần `reviews.moderate`, cần sửa khi merge.
+  - Pha API "rỗng" **5/5** (xác nhận BE bịa 85%/4.8 và lượt lưu 24/21/18).
+  - Pha API "đầy đủ" và E2E giao diện Edge **chưa chạy**.
+- **Q74–Q78 chưa trả lời.** Claude dùng phương án đề xuất (log phiên 23, mục 4).
+- Sao lưu: `wt-admin-rbac/.temp/rbac-wip/s23/`. Bộ E2E: `wt-admin-rbac/.temp/owner-reviews-e2e/`.
+- Chi tiết: mục 5.21 và `docs/session-logs/2026-12-11-OWNER-REVIEWS-REAL-ANALYTICS.md`.
 
 **Phiên 22 (mới nhất, 2026-12-10 → 2026-12-11): test Admin FE RBAC (PASS) + Owner Reviews / Real Analytics (PARTIAL, người dùng dừng để bàn giao).**
 - **Khôi phục:** GitHub giống hệt bàn giao `0a46001`. Không có merge, review hay comment mới.
@@ -176,6 +192,9 @@ Test 56/56. CI trên `2d9dbc8`: Quality success, **E2E 11/11 PASS**. Itinerary t
 
 | Hạng mục | Phân loại | Căn cứ |
 |---|---|---|
+| (Phiên 23) Admin FE Owner Reviews + Real Analytics: code + unit | **PASS** (chưa commit) | tsc 0, test 169/169, lint 0E/10W, build OK (17 trang) |
+| (Phiên 23) E2E 4 vai với BE #54 + #55 + Edge headless | **PARTIAL** | Pha API rỗng 5/5; pha API đầy đủ và Edge/CSV chưa chạy (người dùng dừng để bàn giao) |
+| (Phiên 23) Task tổng "Owner Reviews + Real Analytics + E2E" | **PARTIAL** | Chưa đủ bằng chứng E2E; chưa push/PR |
 | Task tổng "AI Integration Stability" | **PARTIAL** | A, B, C đã merge; D (AI thật, Mobile/Admin) chưa làm |
 | Phase A (BE #51) | **PASS** (đã merge) | jest 507/507, spec 38/38, E2E 25 case với AI giả lập, CI xanh trên `main` |
 | Phase B (AI #7) | **PASS WITH CONDITIONS** (đã merge) | CI xanh trên `main`. Điều kiện còn lại: chưa build Docker thật, chưa redeploy Modal |
@@ -198,6 +217,7 @@ Test 56/56. CI trên `2d9dbc8`: Quality success, **E2E 11/11 PASS**. Itinerary t
 | (Phiên 12) Planning AI hay fallback | **Đã xác định** cho CI | E2E log `optimizedBy="Gastronomic Greedy Fallback" stops=2`; stack có AI thật thì chưa kiểm |
 
 GitHub là nguồn đúng nhất: kiểm tra PR và `main` trước khi tin file này. Nhật ký:
+- `docs/session-logs/2026-12-11-OWNER-REVIEWS-REAL-ANALYTICS.md` (phiên 23)
 - `docs/session-logs/2026-12-09-AVATAR-NORMALIZATION.md` (phiên 18)
 - `docs/session-logs/2026-12-08-DATASET-EXPANSION.md` (phiên 17)
 - `docs/session-logs/2026-12-08-IMAGE-DATA-INTEGRITY.md` (phiên 14 và 15)
@@ -233,6 +253,11 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 23 (hiện tại): Granular Admin RBAC, hoàn thiện Admin FE (Owner Reviews + Real Analytics + E2E).**
+- BE #54 và #55 vẫn chờ review.
+- Admin FE: code xong, unit/tsc/lint/build PASS; E2E PARTIAL (pha API rỗng 5/5, chưa chạy pha đầy đủ và Edge). Chưa commit.
+- Ảnh đại diện: vẫn BLOCKED.
+
 **Phiên 22 (hiện tại): Granular Admin RBAC, giai đoạn hoàn thiện Admin FE.**
 - BE #54 và #55 vẫn chờ review.
 - Admin FE: test helper xong (PASS); Owner Reviews và Real Analytics mới làm một phần (PARTIAL), chưa commit.
@@ -265,6 +290,10 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 23 (người dùng giao lại 2026-12-11, cùng task phiên 22):** tiếp tục "Owner Reviews, Real Analytics và E2E (Admin FE)" từ trạng thái thực tế.
+- Phạm vi và giới hạn giữ nguyên như phiên 22: chỉ Admin FE trong `wt-admin-rbac`; không reset/rebase/branch mới; không đọc `.env`; không đụng DB thật; không tạo dữ liệu giả để test đạt; không push/PR trước khi kiểm thử xong và người dùng xác nhận.
+- Kiểm thử bắt buộc: tsc, unit, ESLint, build, E2E 4 vai với #54 + #55, Edge headless. Đặc biệt phải xác nhận: owner scope, review ẩn chỉ đọc, owner không vào `/reviews`, `analytics.read` không cấp `reviews.read`, gating nhất quán, không còn số giả (kể cả CSV).
+
 **Phiên 22 (người dùng giao 2026-12-11): Owner Reviews, Real Analytics và E2E (Admin FE):**
 - Tích hợp `GET/PATCH /admin/owner/reviews` của #55 vào một trang riêng, tách khỏi `/reviews` của admin.
   - Owner không vào được `/reviews`.
@@ -337,6 +366,28 @@ Khôi phục hoạt động ổn định của Weather, Copilot, Recommend, Pred
 - Bảng kết quả theo nghiệp vụ; không ghi PASS khi chưa chạy.
 
 ## 5. Đã hoàn thành
+
+### 5.21 Phiên 23: Owner Reviews + Real Analytics (code xong, E2E dở)
+
+**Khôi phục:** GitHub = bàn giao `59179be`; `wt-admin-rbac` = `d2241ba` + 9 mục chưa commit, test 124/127.
+
+**Đã xong (chưa commit, trên `d2241ba`):**
+- Trang `src/app/owner-reviews/page.tsx` theo contract #55:
+  - lọc trạng thái, quán và tìm kiếm, có phân trang;
+  - badge trạng thái, nổi bật, đã ghim;
+  - review `hidden` chỉ đọc (không có nút);
+  - ghim và nổi bật bằng `PATCH` một key; thông báo lỗi 403/404/400.
+- `src/shared/lib/insights.ts` (trạng thái `ok/empty/error/forbidden/loading`, parser stats/favorites/tổng số, biểu đồ lộ trình 7 ngày, CSV an toàn) + `src/shared/components/ui/MetricState.tsx`.
+- `dashboard-access.ts`: thêm `reviewStats` (`analytics.read`) và `activity` (`analytics.read` + `itineraries.read`); bỏ `readListTotal` (trả 0 khi lỗi).
+- Dashboard và AI Insights viết lại: bỏ toàn bộ số giả đã ghi nhận ở phiên 21–22, kể cả CSV; sửa `tenNguoiDung` thành `userName`.
+- Test: `owner-reviews.test.ts`, `insights.test.ts`; sửa `permissions.test.ts` (3 test đỏ + 4 test owner-only) và `dashboard-access.test.ts`.
+- Kiểm chứng: tsc 0, test 169/169, lint 0E/10W, build OK.
+- Đọc lại contract #55: GET trả cả review `hidden`, nên Q72 phần đọc được BE đáp ứng.
+- E2E pha API "rỗng": 5/5.
+
+**Dở dang:** E2E API pha "đầy đủ" (script có sẵn) và E2E giao diện Edge (chưa viết script).
+
+Chi tiết: `docs/session-logs/2026-12-11-OWNER-REVIEWS-REAL-ANALYTICS.md`.
 
 ### 5.20 Phiên 22: test Admin FE RBAC + bắt đầu Owner Reviews
 
@@ -696,6 +747,16 @@ Còn mở:
 
 ## 6. Chưa hoàn thành
 
+**Phiên 23 (Admin FE, nối tiếp trong `wt-admin-rbac`; mục 1–7 của "Phiên 22" bên dưới đã xong, không làm lại):**
+1. Dựng lại stack E2E: `wt-admin-rbac/.temp/owner-reviews-e2e/`, trình tự ở log phiên 23, mục 6.1.
+   - Cần build Admin FE với `NEXT_PUBLIC_API_URL=http://127.0.0.1:3930/api/v1`.
+   - BE dùng `wt-be-e2e-rbac-owner/dist` (đã build).
+2. Chạy `run_api.py seed`, `empty`, `fill`, `restart-core.sh`, `full`. Mục tiêu: pass hết, chỉ được có các dòng "BE gap" đã biết.
+3. Viết và chạy E2E giao diện bằng Microsoft Edge headless qua CDP (danh sách kiểm tra ở log phiên 23, mục 6.3), kèm ảnh chụp và CSV ở cả 2 pha.
+4. Tắt stack (`down.sh`, xoá `env.sh`, `seed.json`) rồi build lại Admin FE không đặt `NEXT_PUBLIC_API_URL`.
+5. Nếu tất cả đạt: báo cáo và **chờ người dùng xác nhận** trước khi squash (`[feat]: thien implement granular admin permissions`), push qua `https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE.git` và mở PR (không merge).
+6. Theo câu trả lời Q74–Q78 (nếu khác phương án tạm chọn), sửa `insights.ts`, Dashboard hoặc trang owner.
+
 **Phiên 22 (Admin FE, nối tiếp trong `wt-admin-rbac`, thay đổi chưa commit trên `d2241ba`).** Mục 1 của "Phiên 21" (test helper) đã xong.
 1. Trang `src/app/owner-reviews/page.tsx` dùng `owner-reviews.ts`:
    - bộ lọc status (`all|active|hidden|pending`), quán (từ `GET /admin/restaurants`, đã owner-scoped), tìm kiếm, phân trang;
@@ -825,7 +886,22 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 6. Kiểm thử Mobile và Admin với BE mới (weather 503 → app ẩn card; chat fallback): thuộc Phase D.
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
-## 7. File và module đã thay đổi (phiên 5–22)
+## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 23 (Admin FE, chưa commit, trên `d2241ba`; sao lưu `.temp/rbac-wip/s23/`):**
+- Mới:
+  - `src/app/owner-reviews/page.tsx`;
+  - `src/shared/lib/insights.ts`;
+  - `src/shared/components/ui/MetricState.tsx`;
+  - `src/shared/lib/__tests__/owner-reviews.test.ts`, `insights.test.ts`.
+- Sửa:
+  - `src/app/page.tsx` (Dashboard, viết lại);
+  - `src/app/ai-insights/page.tsx` (viết lại);
+  - `src/shared/lib/dashboard-access.ts`;
+  - `tsconfig.test.json`;
+  - `src/shared/lib/__tests__/permissions.test.ts`, `dashboard-access.test.ts`.
+- `git status` lúc bàn giao: 7 file sửa (`ai-insights/page.tsx`, `page.tsx`, `AdminLayout.tsx`, `auth.ts`, `dashboard-access.ts`, `permissions.ts`, `tsconfig.test.json`) và 11 mục mới. Tính từ `d2241ba`: +670/−589 dòng ở file tracked.
+- Ngoài repo (không commit): worktree BE tạm `wt-be-e2e-rbac-owner` (detached; merge local `f8400e2` = `1b3c9f4` + `9679133`; `node_modules` là symlink).
+
 **Phiên 22 (Admin FE, chưa commit, trên `d2241ba`):**
 - Mới:
   - `src/shared/lib/__tests__/permissions.test.ts`, `dashboard-access.test.ts`, `permission-editor.test.ts`, `permission-dialog.test.tsx`;
@@ -951,6 +1027,15 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 23:** không đổi API hay database (chỉ Admin FE). Admin FE gọi:
+- `GET /admin/owner/reviews` (query từ `buildOwnerReviewsQuery`, không có `ownerId`);
+- `PATCH /admin/owner/reviews/:id` (một key);
+- `GET /admin/restaurants` (bộ lọc quán của owner);
+- `GET /reviews/stats` và `/favorites/top?limit=5` (chỉ khi có `analytics.read`);
+- `GET /itineraries/all` (biểu đồ, cần thêm `itineraries.read`).
+
+E2E chỉ ghi vào Mongo Docker tạm (`gw-owner-e2e-mongo`), đã xoá.
+
 **Phiên 22:** không đổi API hay database. Admin FE sẽ gọi `GET/PATCH /admin/owner/reviews` đúng contract #55 (mục 4 của log phiên 22): không gửi `ownerId`; PATCH gửi đúng một key (`{ pinnedAt: ISO|null }` hoặc `{ isFeatured: boolean }`). Endpoint là `@Roles('owner')`: super_admin/admin nhận 403, nên route FE là owner-only.
 
 **Phiên 21 (BE #55, chưa merge):** thêm 2 endpoint, không đổi schema, không có migration.
@@ -1024,6 +1109,13 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 23, người dùng) Giao lại task Owner Reviews + Real Analytics + E2E, giữ nguyên Q70–Q73. Không push/PR trước khi kiểm thử xong và người dùng xác nhận.
+- (Phiên 23, Claude tạm chọn, chờ người dùng xem; Q74–Q78 chưa trả lời):
+  - Q74: dò chữ ký `24, 21, 18…`, hiện "Chưa có lượt lưu quán nào";
+  - Q75: biểu đồ chỉ đếm lộ trình theo `created_at`, cần thêm `itineraries.read`, không có series đặt bàn;
+  - Q77: FE không sắp xếp lại, chỉ hiện badge "Đã ghim";
+  - Q78: review ẩn chỉ đọc hoàn toàn.
+  - Ngoài ra: số liệu thiếu, lỗi hay thiếu quyền hiện "—" kèm lý do. Review không có nhãn sentiment hiện "Chưa phân tích". Quán không có ảnh hiện biểu tượng "chưa có ảnh", không dùng ảnh placeholder.
 - (Phiên 22, người dùng, 2026-12-11) **Q70:** chấp nhận contract #55: owner xem review quán mình, pin/unpin, feature/unfeature; không ẩn/xoá; BE tự xác định phạm vi; không `ownerId` từ client; không review giả.
 - (Phiên 22, người dùng) **Q71:** `analytics.read` mở thống kê và biểu đồ phân tích, kể cả thống kê review tổng hợp, không cần `reviews.read`. Danh sách review chi tiết vẫn cần `reviews.read`. Không mở rộng thêm.
 - (Phiên 22, người dùng) **Q72:** owner xem review bị ẩn của quán mình, chỉ đọc; không bỏ ẩn, xoá hay đổi trạng thái kiểm duyệt; phân biệt rõ trên giao diện; BE bảo đảm phạm vi, FE không tự lọc thay BE.
@@ -1082,6 +1174,15 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Hạng mục | Kết quả | Áp dụng cho |
 |---|---|---|
+| (Phiên 23) Admin `npx tsc --noEmit` | 0 lỗi | Admin, chưa commit trên `d2241ba` |
+| (Phiên 23) Admin `npm test` | **169/169** (đầu phiên 124/127) | như trên |
+| (Phiên 23) Admin `npm run lint` | 0 lỗi, 10 cảnh báo (trước 12) | như trên |
+| (Phiên 23) Admin `npm run build` | OK, 17 trang (có `/owner-reviews`) | như trên |
+| (Phiên 23) BE gộp local #54 + #55: build | OK | `wt-be-e2e-rbac-owner` `f8400e2`, không push |
+| (Phiên 23) BE gộp local `npm run test:microservices` | **637/638**: `owner-reviews.spec.ts:671` mong admin (không có quyền) kiểm duyệt được; sau #54 trả 403 là đúng; cần sửa spec khi merge | như trên |
+| (Phiên 23) E2E API pha rỗng (`run_api.py empty`) | **5/5**: `/reviews/stats` trả 85%/4.8 khi 0 review; `/favorites/top` trả 24/21/18 khi chưa ai lưu; owner reviews rỗng 200 | stack tạm `.temp/owner-reviews-e2e` |
+| (Phiên 23) E2E API pha đầy đủ, 4 vai | **chưa chạy** | |
+| (Phiên 23) E2E giao diện Edge headless, CSV | **chưa chạy** (script chưa viết) | |
 | (Phiên 22, task 1) Admin `npx tsc --noEmit` | 0 lỗi | Admin, chưa commit trên `d2241ba` |
 | (Phiên 22, task 1) Admin `npm test` | **127/127** (trước 43; thêm 84 test ở 4 file) | như trên |
 | (Phiên 22, task 1) Admin `npm run lint` | 0 lỗi, 12 cảnh báo (bằng mốc) | như trên |
@@ -1223,6 +1324,9 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
+| **Admin FE (phiên 23, RBAC)** | `feat/granular-admin-permissions` (worktree `wt-admin-rbac`, base `2ae18ed`) | `e94d98a` → `d2241ba` (WIP, chỉ local) **+ thay đổi chưa commit** (11 mục mới, 7 file sửa; sao lưu `.temp/rbac-wip/s23/`) | chưa push (GitHub 404), chưa PR |
+| **BE (phiên 23, chỉ để E2E)** | worktree `wt-be-e2e-rbac-owner`, detached | merge local `f8400e2` (`1b3c9f4` + `9679133`) | không push, không PR |
+| **Docs (phiên 23, bàn giao)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem mục 12 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **Admin FE (phiên 22, RBAC)** | `feat/granular-admin-permissions` (worktree `wt-admin-rbac`, base `2ae18ed`) | `e94d98a` → `d2241ba` (WIP, chỉ local) **+ thay đổi chưa commit** (5 file mới, 4 file sửa; sao lưu `.temp/rbac-wip/s22/`) | chưa push (GitHub 404), chưa PR |
 | **Docs (phiên 22, bàn giao)** | `docs/m13-3-session-handoff` (worktree `wt-docs-m13-3`) | xem mục 12 | [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **BE (phiên 21, Owner Reviews)** | `feat/owner-reviews-api` (worktree `wt-be-owner-reviews`, base `7895336`) | `9679133` | [BE PR #55](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/55) **mở, 0 review**, CI pass, `mergeable=CLEAN` |
@@ -1274,6 +1378,13 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 23 (audit lúc bàn giao, 2026-12-11):
+- Không có merge, review hay comment mới so với `59179be`.
+- `main` không đổi: BE `7895336`, FE `d9d6c90`, Admin `2ae18ed`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
+- PR mở: BE #54 (`1b3c9f4`), BE #55 (`9679133`), AI #6, Docs #4–#8; tất cả chưa có review.
+- 5 clone chính sạch. `wt-admin-rbac` có thay đổi chưa commit (của phiên 22–23). `wt-be-e2e-rbac-owner` mới tạo (detached, chỉ để E2E). `wt-be-avatar-normalization` vẫn có `75760b9` chưa push.
+- Backup MongoDB theo lịch của BE: lần gần nhất 2026-12-10 08:04 UTC vẫn thất bại.
+
 Phiên 22 (audit lúc bàn giao, 2026-12-11):
 - Không có merge, review hay comment mới.
 - `main` không đổi: BE `7895336`, FE `d9d6c90`, Admin `2ae18ed`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
@@ -1312,6 +1423,14 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+0000000000000. **Phiên 23:**
+   - **Code Admin FE vẫn chưa commit** (11 mục mới, 7 file sửa trên `d2241ba`). Không `checkout`/`reset`/`stash` trong `wt-admin-rbac`. Sao lưu `.temp/rbac-wip/s23/`.
+   - E2E chưa xong: chưa chứng minh bằng chạy thật owner scope, review ẩn chỉ đọc trên giao diện, gating 4 vai trên giao diện và CSV. Không được coi task là PASS.
+   - Gộp #54 + #55 làm 1 unit test BE đỏ (`owner-reviews.spec.ts:671`). PR merge sau cần sửa spec (cấp `reviews.moderate` cho admin trong test).
+   - BE vẫn bịa số (đã xác nhận bằng E2E): `/reviews/stats` (85/5/10%, 4.8, điểm thiếu tính là 5) và `/favorites/top` (24/21/18). FE đã coi các trường hợp này là "chưa có dữ liệu", nhưng nếu dữ liệu thật trùng dãy 24/21/18 thì FE cũng sẽ ẩn (rủi ro rất thấp).
+   - #55 vẫn cho pin/feature review `hidden` nếu gọi thẳng API. FE chỉ ẩn nút.
+   - `GET /admin/reviews` đưa `search` thẳng vào `$regex` (có từ trước).
+   - Admin FE hiện có `.next` build bình thường. Nếu build lại cho E2E (`NEXT_PUBLIC_API_URL` trỏ gateway tạm) thì phải build lại trước khi deploy.
 000000000000. **Phiên 22:**
    - **Code Admin FE chưa commit** (5 file mới, 4 file sửa trên `d2241ba`). Không `checkout`/`reset`/`stash` trong `wt-admin-rbac`. Sao lưu `.temp/rbac-wip/s22/`.
    - **Sidebar của owner trỏ tới `/owner-reviews` chưa có trang** (404) cho tới khi viết trang. Không push trạng thái này.
@@ -1428,6 +1547,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 23) Không đổi so với phiên 22. Thêm: biểu đồ lộ trình trên Dashboard dùng `GET /itineraries/all` của Planning (BE #54, `itineraries.read`). Khi #54 và #55 cùng merge thì phải sửa spec của #55 (mục 13).
 - (Phiên 22) Trang Owner Reviews của Admin FE phụ thuộc cứng BE #55 (chưa merge). Gating còn lại phụ thuộc #54. E2E cần gộp cả hai ở local. Nếu sửa 2 chỗ BE trả dữ liệu giả (mục 13), Admin FE không cần đổi contract: FE đã coi `totalReviews === 0` là rỗng.
 - (Phiên 21) BE #55 độc lập với #54: tạo từ `main`, merge chung không xung đột. Phần owner reviews của Admin FE phụ thuộc #55; phần còn lại phụ thuộc #54.
 - (Phiên 20) Admin FE RBAC (chưa commit) **phụ thuộc cứng** BE #54: dùng `/admin/restaurants`, `/admin/menu-items`, `/admin/reviews`, `/admin/permissions`, `PATCH /users/:id/permissions` và trường `permissions` trong profile.
@@ -1447,6 +1567,12 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+00000000000000. (Phiên 23) Thứ tự đề xuất:
+   1. Chạy nốt E2E (API pha đầy đủ + Edge) cho Admin FE; người dùng xác nhận rồi mới mở PR Admin.
+   2. Người dùng review BE #54, #55. PR merge sau sửa `owner-reviews.spec.ts` (mục 13). (Tuỳ chọn) PR BE riêng cho `/reviews/stats`, `/favorites/top`, chặn pin/feature review ẩn, escape `search`.
+   3. Merge + deploy BE (#54, #55) **trước** Admin FE.
+   4. Super Admin cấp quyền cho các admin.
+   5. Merge + deploy Admin FE.
 0000000000000. (Phiên 22) Thứ tự đề xuất:
    1. Hoàn tất Admin FE (mục 6, phiên 22) đến E2E + Edge.
    2. Người dùng review BE #54, #55. (Tuỳ chọn) PR BE riêng sửa `/reviews/stats`, `/favorites/top` và chặn pin/feature review ẩn ở #55 hoặc PR sau.
@@ -1481,6 +1607,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 23) Không làm lại trang `/owner-reviews`, `insights.ts`, `MetricState.tsx`, việc viết lại Dashboard/AI Insights và các test của phiên 23 (đã xong, 169/169). Không push hay mở PR Admin FE khi E2E pha đầy đủ và Edge chưa đạt, hoặc chưa có xác nhận của người dùng. Không sửa BE (kể cả spec đỏ của #55) trong task Admin. Không push hay xoá `wt-be-e2e-rbac-owner` khi chưa xong E2E. Không ghi token hay secret E2E ra file ngoài `env.sh` (quyền 600, xoá sau khi chạy).
 - (Phiên 22) Không làm lại 4 file test helper và phần rà soát gating (đã xong). Không push Admin FE khi trang `/owner-reviews` chưa có, test chưa xanh hoặc E2E/Edge chưa đạt. Không sửa repo BE trong task Admin (ghi nhận thành task BE riêng). Không thay số giả bằng 0. Không tự tạo review hay dữ liệu mẫu để test đạt. Không đọc `.env`, không đụng DB.
 - (Phiên 21) Không merge BE #54, #55. Không sửa #54 từ task owner reviews. Không push code Admin FE khi test, E2E hay giao diện chưa đạt. Không xoá `wt-admin-rbac`, `wt-be-owner-reviews`. Không tích hợp Owner Reviews vào Admin FE trước khi người dùng chấp nhận contract #55. Không dùng endpoint công khai (`/reviews/all`, `/reviews/stats`, `/favorites/top`) trong Portal để vượt quyền.
 - (Phiên 20) Không xoá worktree `wt-admin-rbac`, không `git checkout .`/`reset`/`stash` trong đó (code chưa commit). Không push hay mở PR Admin FE khi test/build chưa pass. Không giả lập response permission/API để test pass. Không sửa BE #54 từ task Admin FE.
@@ -1510,6 +1637,23 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+
+**Bắt đầu nhanh (phiên 24, mới nhất):**
+1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-11-OWNER-REVIEWS-REAL-ANALYTICS.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này):
+   - BE #54 (`1b3c9f4`) và #55 (`9679133`): đã review/merge chưa;
+   - `main` của 6 repo (mục 12);
+   - nhánh Admin `feat/granular-admin-permissions` vẫn 404.
+
+   Không chạy `git remote -v`; push qua `https://github.com/<owner>/<repo>.git`.
+3. Mở worktree `/Users/thin/Developer/Gastrowise/wt-admin-rbac`:
+   - nhánh `feat/granular-admin-permissions`, HEAD `d2241ba`;
+   - `git status`: 7 file `M` (`src/app/ai-insights/page.tsx`, `src/app/page.tsx`, `src/shared/components/layout/AdminLayout.tsx`, `src/shared/lib/auth.ts`, `src/shared/lib/dashboard-access.ts`, `src/shared/lib/permissions.ts`, `tsconfig.test.json`) và 11 mục `??` (`src/app/owner-reviews/`, `src/modules/owner-reviews/`, `src/shared/components/ui/MetricState.tsx`, `src/shared/lib/insights.ts`, 6 file test trong `src/shared/lib/__tests__/`; danh sách đầy đủ ở log phiên 23, mục 3).
+   - Nếu mất: `git am .temp/rbac-wip/patches/*.patch` trên `2ae18ed`, rồi `git apply .temp/rbac-wip/s23/tracked.patch` và `tar xzf .temp/rbac-wip/s23/untracked.tgz`.
+4. Chạy mốc: `npx tsc --noEmit` (0), `npm test` (169/169), `npm run lint` (0E/10W).
+5. Nếu BE #54/#55 đã đổi head: tạo lại worktree tạm (detached) từ head mới, `git merge` head kia, symlink `node_modules`, `npm run build:shared && npm run build:all`. Nếu không đổi: dùng lại `wt-be-e2e-rbac-owner` (`f8400e2`, đã build).
+6. E2E: làm theo mục 6 "Phiên 23" (1 → 6) và log phiên 23, mục 6. Nhớ `restart-core.sh` giữa các pha (giới hạn 10 lần đăng nhập/15 phút).
+7. Hỏi người dùng Q74–Q83 nếu cần. Chỉ push/PR khi người dùng xác nhận.
 
 **Bắt đầu nhanh (phiên 23, mới nhất):**
 1. Đọc file này (nhánh `docs/m13-3-session-handoff`, Docs PR #5) và `docs/session-logs/2026-12-11-ADMIN-RBAC-TESTS-OWNER-REVIEWS.md`.
@@ -1886,5 +2030,10 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 76. (Phiên 22) Có tạo PR BE riêng để: (a) `/reviews/stats` không trả 85/5/10% và 4.8 khi rỗng; (b) `/favorites/top` không bịa `count`; (c) #55 từ chối pin/feature review `hidden` (Q72)? (c) sửa thẳng trên #55 hay PR sau?
 77. (Phiên 22) "Ghim" review có cần đẩy review lên đầu danh sách không? Hiện #55 chỉ sắp theo `isFeatured`, `createdAt`.
 78. (Phiên 22) Review bị ẩn mà trước đó đã được ghim/nổi bật: owner có được bỏ ghim/bỏ nổi bật không (đề xuất hiện tại: không, chỉ đọc hoàn toàn)?
+79. (Phiên 23) Xác nhận các phương án Claude tạm chọn cho Q74, Q75, Q77, Q78 (log phiên 23, mục 4)?
+80. (Phiên 23) Gộp #54 + #55 làm đỏ `owner-reviews.spec.ts:671` (test giả định admin không cần `reviews.moderate`). Sửa trên #55 trước khi merge, hay để PR merge sau sửa?
+81. (Phiên 23) Có tạo PR BE riêng cho các điểm ở log phiên 23, mục 7 (stats/favorites bịa số, chặn pin/feature review ẩn, sắp theo `pinnedAt`, escape `search` của `/admin/reviews`) không?
+82. (Phiên 23) Sau khi E2E đạt: squash 2 commit WIP + phần chưa commit thành 1 commit `[feat]: thien implement granular admin permissions`, push và mở PR Admin FE (không merge)?
+83. (Phiên 23) Có xoá worktree tạm `wt-be-e2e-rbac-owner` sau khi xong E2E không?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
