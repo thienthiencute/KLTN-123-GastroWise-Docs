@@ -1,6 +1,15 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 05:40 UTC (cuối phiên 30, bàn giao): phiên 30 chỉ audit, **không đổi code**. GitHub giống hệt cuối phiên 29 (BE `main` `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`; không có PR code mở). Kết luận: **NOT READY FOR PRODUCTION DEPLOYMENT**. Render Core vẫn chạy bản cũ (khoảng `d14aa27`). Web production hiện 30 quán seed demo. Sao lưu không có secret nào. 178 quán Cluster01 thật vẫn quarantine.
+Cập nhật: 2026-12-12 09:55 UTC (cuối phiên 31, bàn giao): phiên 31 làm **Admin FE duyệt nhiều quán cùng lúc**. [Admin FE PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) (`7806baf`) **đã được người dùng merge** lúc 06:17 UTC: Admin `main` **`edd6714`**, CI xanh, Vercel Production đã deploy. Các repo khác giống hệt phiên 30 (BE `d8d3811`, FE `6459537`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`). Không có PR code nào mở. Kết luận deploy vẫn **NOT READY** (sao lưu, Render Core cũ, demo công khai, issue #60).
+
+**Phiên 31 (mới nhất, 2026-12-12): Bulk approval ở Admin FE (PASS WITH CONDITIONS).**
+- Khôi phục: GitHub khớp bàn giao `69e5f6b`; Render vẫn trước #56 (fingerprint 200), 30/31 quán demo, gợi ý `degraded`; sao lưu vẫn fail.
+- Trang `/data-quality?tab=review`: checkbox từng quán, checkbox header **chỉ chọn trang hiện tại**, thanh thao tác, dialog xác nhận, kết quả thành công/thất bại, refresh, reset selection khi đổi trang/tải lại.
+- **Không thêm API, không sửa BE**: gọi tuần tự `PATCH /restaurants/:id/review` (BE kiểm `data_quality.approve`, trả 409 nếu quán không còn chờ duyệt, ghi audit từng quán).
+- Test: `npm test` 201/201 (`main` cũ 169), `tsc` 0 lỗi, lint 0 lỗi, build đạt, CI xanh. **Chưa E2E UI với backend thật.**
+- Chi tiết: mục 5.28 và `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md`.
+
+Trước phiên 31: 2026-12-12 05:40 UTC (cuối phiên 30, bàn giao): phiên 30 chỉ audit, **không đổi code**. GitHub giống hệt cuối phiên 29 (BE `main` `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`; không có PR code mở). Kết luận: **NOT READY FOR PRODUCTION DEPLOYMENT**. Render Core vẫn chạy bản cũ (khoảng `d14aa27`). Web production hiện 30 quán seed demo. Sao lưu không có secret nào. 178 quán Cluster01 thật vẫn quarantine.
 
 Trước phiên 30: 2026-12-12 04:50 UTC (cuối phiên 29, bàn giao): người dùng đã merge **BE #58 (Q87), #59 (Q96), #56, #57** và **FE #18**. BE `main` `d8d3811` CI xanh 681/681. **Không còn PR code nào mở** ở BE/FE/Admin/Mobile. Còn mở: issue BE #60 (register/forgot/reset lộ email), sao lưu MongoDB theo lịch fail, Mobile dữ liệu giả (Q99), Q91, Q72, Q97, Q98, Q100.
 
@@ -365,6 +374,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 31 (hiện tại): chuẩn bị deploy production, kèm task Admin FE do người dùng giao.** Bulk approval (Admin #8) đã merge và deploy Vercel. Kết luận deploy vẫn NOT READY; thứ tự ở mục 15 (phiên 30) không đổi.
+
 **Phiên 30 (hiện tại): chuẩn bị deploy production (audit).** Kết luận NOT READY. Thứ tự gợi ý: sao lưu → issue #60 → ẩn demo + N11 (BE) → dọn nội dung giả (FE) → đưa dữ liệu thật lên (Atlas chỉ đọc, import quarantine, duyệt thủ công) → redeploy. Chưa có task code nào bắt đầu.
 
 **Phiên 29 (hiện tại): Local Demo Accounts & Full Role Validation → BE hardening trước deploy, phần PR đã xong.** Mọi PR code của milestone đã merge (BE #56–#59, FE #18). Chưa đủ điều kiện deploy online: còn issue #60 (lộ email ở register/forgot/reset), sao lưu MongoDB fail, chưa xác minh Render chạy BE `main` mới, chưa có cách bootstrap super_admin production (Q100), Mobile còn dữ liệu giả (Q99).
@@ -424,6 +435,8 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 31 (người dùng giao 2026-12-12):** (1) khôi phục ngữ cảnh, chỉ lập kế hoạch; (2) "Admin FE – Bulk Approval for Restaurant Data Quality" tại `/data-quality?tab=review`: checkbox từng quán và theo trang, thanh thao tác, dialog xác nhận, duyệt độc lập từng quán, báo thành công/thất bại, refresh, reset selection; ưu tiên API có sẵn; kiểm RBAC; không chọn sẵn cả 155 bản ghi; giữ design system; branch riêng, commit `[feat]: thien add bulk restaurant approval`, PR, không merge (đề bài đầy đủ: log phiên 31 mục 2.1); (3) bàn giao.
+
 **Phiên 30 (người dùng giao 2026-12-12, theo thứ tự, mỗi task chỉ audit và lập kế hoạch):** (1) khôi phục ngữ cảnh; (2) audit toàn bộ deployment trước khi redeploy; (3) "Remove Demo Content from User Web", giai đoạn audit + kế hoạch; (4) "Real Data Readiness Audit" cho 178 quán Cluster01; (5) bàn giao. Mọi task đều cấm sửa code, tạo branch hay worktree, commit code, deploy, ghi DB.
 
 **Phiên 29 (người dùng giao 2026-12-12, theo thứ tự):** khôi phục ngữ cảnh → Q87 (sửa spec, PR) → dọn PR trùng #61 → sau khi người dùng merge #58: cập nhật #56, #57, #59 theo `main` (merge, không rebase/force push, không mở rộng phạm vi; #59 không đụng register/forgot/reset) → audit sau khi người dùng merge → bàn giao. Không merge PR, không Atlas/production, không chạy seed.
@@ -943,7 +956,14 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - Dữ liệu thật (PASS WITH CONDITIONS, không có Atlas): phân nhóm 178 quán, archive, ước tính. Log mục 4. CSV `docs/audit/2026-12-12-cluster01-readiness.csv` (cột `group`, `legacy_id`, `externalSourceId`, `tenQuan`, `avatar_class`, `gaps`, `soft_missing`, `status`, `quarantineReason`).
 - Không làm lại 3 audit này. Chỉ chạy lại các phép đo (mục 17) để xác nhận sau khi có thay đổi.
 
+## 5.28 Phiên 31: Admin FE bulk approval (2026-12-12)
+- [Admin FE PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8), nhánh `feat/bulk-restaurant-approval`, commit `7806baf`, **MERGED** `edd6714` (06:17 UTC, người dùng). Tree `main` trùng tree PR.
+- Không cần bulk API: mỗi quán đi qua `PATCH /restaurants/:id/review` có sẵn, tuần tự, lỗi từng quán được ghi lại và chạy tiếp; refresh luôn chạy (`finally`).
+- RBAC: thiếu `data_quality.approve` thì không hiện checkbox/thanh/dialog và không gửi request. Chỉ chọn được quán `requiresManualReview` hoặc `status: 'pending'`.
+- Không làm lại task này. Chỉ còn E2E UI (Q117) nếu người dùng muốn.
+
 ## 6. Chưa hoàn thành
+**Phiên 31 (mới nhất):** bulk approval đã merge; chưa E2E UI với backend thật (Q117). Các mục 1–7 của phiên 30 bên dưới **không đổi** (sao lưu, issue #60, Render chưa chạy `d8d3811`, ẩn demo + N11, dọn FE giả, dữ liệu thật, Q100/Q14/Q15/Q99).
 **Phiên 30 (mới nhất):**
 1. **Sao lưu (chặn):** cấu hình secret `BACKUP_MONGO_URI`, `BACKUP_ENCRYPTION_PASSPHRASE`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` trong environment `production-backup` (người dùng làm). Sau đó chạy tay một lần và chạy restore drill.
 2. **Issue #60 (chặn):** chờ Q103.
@@ -1136,6 +1156,8 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 31 (Admin FE, đã merge vào `main` `edd6714`):** mới `src/modules/data-quality/bulk-approval.ts`, `src/modules/data-quality/BulkApprovalControls.tsx`, `src/shared/lib/__tests__/bulk-approval.test.ts`, `src/shared/lib/__tests__/bulk-approval-controls.test.tsx`; sửa `src/modules/data-quality/ReviewQueuePanel.tsx`, `tsconfig.test.json`. Repo khác: không đổi. Docs: `HANDOFF_SESSION.md` + log `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md`.
+
 **Phiên 30:** không đổi code ở repo nào. Docs (nhánh `docs/m13-3-session-handoff`): sửa `docs/development/handoffs/HANDOFF_SESSION.md`, thêm `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md` và `docs/audit/2026-12-12-cluster01-readiness.csv`.
 
 **Phiên 29 (đã merge vào BE `main` `d8d3811`, so với `b0307fa`):**
@@ -1303,6 +1325,8 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 31:** không thêm API, không đổi schema hay DB. Admin dùng lại `PATCH /restaurants/:id/review` `{ decision: 'approve' }` (một request mỗi quán, tuần tự) và `GET /restaurants/admin/review-queue`. Contract BE: approve cần `data_quality.approve`; quán không còn chờ duyệt → 409; mỗi quyết định có một audit `RESTAURANT_REVIEW_APPROVE`.
+
 **Phiên 30 (không thay đổi, chỉ đo):**
 - Endpoint công khai đang trả demo: `GET /restaurants`, `/restaurants/:id`, `/restaurants/:id/dishes`, `/reviews/restaurant/:id`, `/recommendations/food`, `/restaurants/recommended`, `/restaurants/weather-recommend`, `POST /restaurants/chat`, `POST /restaurants/search-by-image`. Collection: `restaurants`, `menu_items`, `reviews`, `users` (core), `itineraries` (planning).
 - Dấu hiệu demo: `isDemo: true`, `externalSource: 'gastrowise_demo'`, `ingestionBatchId: 'm10-3-demo-seed-20261203'`, tên có "(Demo)". Dữ liệu thật: `externalSource: 'foody_shopeefood'`, quarantine `status: closed` + `requiresManualReview: true` + `quarantineReason: MISSING_UPSTREAM_STATUS`.
@@ -1415,6 +1439,9 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 31, người dùng) Bulk approval: checkbox header chỉ chọn trang hiện tại, không chọn cả hàng chờ; lỗi từng quán không dừng cả đợt; chỉ thêm bulk API khi thật cần; không đổi luồng duyệt một quán.
+- (Phiên 31, Claude) Không thêm bulk API vì endpoint hiện có đã kiểm quyền, trạng thái và ghi audit theo từng quán; gọi **tuần tự** (không song song) để giữ thứ tự audit và dưới giới hạn nginx. Không có bulk reject (ngoài phạm vi). Ghi chú duyệt hàng loạt không có (gửi `{ decision: 'approve' }`).
+
 - (Phiên 30, người dùng, điều kiện công khai) Một quán chỉ được công khai khi: có nguồn xác định, được duyệt theo chính sách, có định danh hợp lệ, không phải demo, không quarantine hoặc hidden, không tự điền giá, giờ, số điện thoại hay điểm. Không tự động duyệt chỉ vì bản ghi tồn tại.
 - (Phiên 30, người dùng) Ẩn demo khỏi luồng công khai **không được** thực hiện bằng cách đổi tên hay bỏ nhãn; không tạo dữ liệu thay thế; không xoá dữ liệu MongoDB/Atlas.
 - (Phiên 30, Claude đề xuất, chưa chốt) Review Foody (760) không import thành review native, chỉ giữ điểm tổng hợp có ghi nguồn; dữ liệu demo giữ trong DB, chỉ Admin thấy.
@@ -1490,6 +1517,16 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+| (Phiên 31, Admin FE) Lệnh | Commit | Kết quả |
+|---|---|---|
+| `npm test` | `003aee2` (`main` trước) | 169/169 |
+| `npm test` | `7806baf` | **201/201** (+32) |
+| `npx tsc --noEmit -p tsconfig.json` | `7806baf` | 0 lỗi |
+| `npx eslint` trên file mới / `npm run lint` | `7806baf` | 0 lỗi; chỉ cảnh báo cũ ở trang khác |
+| `npm run build` | `7806baf` | Đạt |
+| CI + Vercel | PR #8, `main` `edd6714` | success; Production `edd6714` |
+| E2E UI với backend | — | **Chưa chạy** |
+
 Phiên 30: không chạy test suite (không đổi code). Các phép đo chỉ đọc, kèm kết quả, ở log phiên 30 mục 2–5. Trên `main`: mọi check-run của 6 repo đều success lúc 05:00 UTC.
 
 
@@ -1691,6 +1728,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 31: Admin FE nhánh `feat/bulk-restaurant-approval` (worktree `/Users/thin/Developer/Gastrowise/wt-admin-bulk-approval`), commit `7806baf`, [PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) **MERGED** `edd6714`. Docs: nhánh `docs/m13-3-session-handoff`, commit bàn giao phiên 31 nối sau `69e5f6b` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)). Commit chưa push: chỉ `75760b9` (BE, avatar, BLOCKED).
+
 Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), commit bàn giao phiên 30 nối sau `91cd821`. Không có nhánh code mới. Commit chưa push duy nhất ở repo code: `75760b9` (`wt-be-avatar-normalization`, chưa có cho phép push, Q52).
 
 
@@ -1764,6 +1803,8 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 31 (09:50 UTC): người dùng `thienthiencute` merge Admin #8 lúc 06:17:26 UTC (0 review formal, 1 comment bot Vercel). `main`: BE `d8d3811`, FE `6459537`, **Admin `edd6714`** (CI success, Vercel Production 06:18), Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. PR mở: AI #6 (draft), Docs #4–#8 (0 review). Issue BE #60, #9. Nhánh remote đã merge còn giữ: thêm `feat/bulk-restaurant-approval` (Admin). Local: 6 clone + 33 worktree sạch.
+
 Phiên 30 (05:34 UTC): không có merge, review hay comment mới kể từ phiên 29. Docs #5: 0 review, MERGEABLE. Không có PR code mở.
 
 Phiên 29 (audit lúc bàn giao, 2026-12-12 04:48 UTC):
@@ -1845,6 +1886,11 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 31:** mọi rủi ro phiên 30 còn nguyên (sao lưu, Render Core cũ, demo công khai, FE giả lập giao dịch, N11, AI degraded, EAS, DB staging?). Thêm:
+- 🟠 Bulk approval làm quán công khai ngay sau khi xác nhận. Không dùng để duyệt hàng loạt 178 quán Cluster01 khi chưa duyệt thủ công từng quán (Q111–Q112).
+- 🟡 Bulk approval chưa có E2E UI với backend thật (Q117).
+- 🔴 Token GitHub vẫn nằm trong URL `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI), kiểm lại phiên 31 bằng regex, không in. Đề xuất thu hồi token và đặt lại remote không kèm token (Q6).
+
 **Phiên 30:**
 - 🔴 **Sao lưu:** không có secret nào; chưa có bản sao lưu tự động; restore drill fail.
 - 🔴 **Render Core chạy bản cũ:** còn review bịa (`generateFallbackReviews`) và nhiều khả năng login vẫn trả 404 (Q96 chưa có hiệu lực trên production).
@@ -2014,6 +2060,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 31) Admin #8 chỉ dùng API có sẵn từ BE #50/#54 (đã có trên Render Core đang chạy). Không phụ thuộc repo khác.
+
 - (Phiên 30) Ẩn demo phải làm ở **BE** trước (FE không nhận biết được demo vì mapper bỏ `isDemo`). FE #18 chỉ hiện "Chưa có …" khi BE trả trống, nên cần sửa N11 ở BE. Dọn nội dung giả ở FE (favorites, giỏ hàng, đặt bàn, Hero) độc lập với BE. Mobile có thể có các vấn đề tương tự (Q99). Đưa dữ liệu thật phụ thuộc: sao lưu → Atlas chỉ đọc → bộ lọc demo + N11 đã deploy → luồng duyệt trên Admin (M13.3).
 
 - (Phiên 29) Issue #60 cần đổi BE trước, rồi Web (`src/app/(auth)/forgot-password/page.tsx`) và Mobile (`src/app/(auth)/forgot-password.tsx`) vì thông báo lỗi hiện ra cho người dùng. FE #18 phụ thuộc #56 (đã merge cả hai). Mobile Q99 độc lập với BE.
@@ -2040,6 +2088,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 31) Không đổi so với phiên 30 bên dưới. Admin #8 đã merge và deploy; không còn PR code nào chờ.
+
 0. (Phiên 30) Thứ tự đề xuất:
    1. Người dùng cấu hình secret sao lưu, chạy backup tay một lần và restore drill.
    2. PR BE issue #60 (Q103).
@@ -2113,6 +2163,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 31) Không làm lại bulk approval (Admin #8 đã merge). Không thêm bulk API khi chưa có lý do mới (endpoint đơn đã đủ). Không xoá nhánh `feat/bulk-restaurant-approval` hay worktree `wt-admin-bulk-approval` khi người dùng chưa cho phép (Q116). Không dùng bulk approval trên production để duyệt quán Cluster01 thay cho duyệt thủ công.
+
 - (Phiên 30) Không chạy `seed:demo`, `import-cluster01-*`, `prepare-atlas-transfer --apply` hay bất kỳ lệnh ghi nào vào Atlas/production khi chưa được cho phép rõ ràng. Không duyệt quán hàng loạt tự động. Không xoá dữ liệu demo trong DB (chỉ lọc ở API). Không "biến" demo thành thật bằng cách đổi tên hay bỏ nhãn. Không import review Foody thành review native. Không chạy hay trigger workflow sao lưu, không trigger deploy (Render, Vercel, Modal, EAS). Không thử đăng nhập trên production. Không in URL `origin` (có token) hay giá trị secret; lọc giá trị khi chạy `eas env:list`. Không đọc `.env` để lấy thông tin kết nối Atlas.
 
 - (Phiên 29) Không làm lại Q87/Q96/#56/#57/FE #18 (đã merge). Không mở lại #61. Không xoá nhánh remote đã merge hay worktree khi người dùng chưa cho phép. Không xoá `wt-be-avatar-normalization` (`75760b9` chỉ ở local). Không bắt đầu task khi chưa `gh pr list` lại (có thể có phiên Claude khác chạy song song). Không chạy `git remote -v`; push qua `https://github.com/<owner>/<repo>.git`. Không in `~/.config/gastrowise/demo-password.env`.
@@ -2149,7 +2201,15 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 31, mới nhất, theo phiên 30):**
+**Bắt đầu nhanh (phiên 32, mới nhất, theo phiên 31):**
+1. Đọc file này (đầu file, mục 6, 13, 15, 17, 18), `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md` và `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 31: BE `d8d3811`, FE `6459537`, **Admin `edd6714`**, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mới, issue #60, run sao lưu gần nhất. **Chạy `gh pr list` lại ngay trước khi code.**
+3. Đo lại Render như mục "phiên 31" bên dưới (bước 3).
+4. Chọn task theo câu trả lời của người dùng: giống phiên 31 bước 4 bên dưới: (a) BE ẩn demo + N11, (b) FE dọn nội dung giả, (c) issue #60 (Q103), (d) dữ liệu thật (Q110). Tuỳ chọn: E2E UI bulk approval (Q117) trên `.local-demo` (Admin build từ `main` `edd6714`, tài khoản `admin_full` và `admin_none`; quán chờ duyệt phải tạo trong DB local, không đụng Atlas).
+5. Không làm lại: 3 audit phiên 30, bulk approval phiên 31. Worktree mới tạo từ `main` mới nhất tại `/Users/thin/Developer/Gastrowise/wt-<repo>-<task>`; Admin `node_modules` symlink sang `KLTN-123-GastroWise-Admin-FE/node_modules` (kiểm lockfile trùng `main`). Admin test: `npm test` (mốc `main` 201/201), `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+
+
+**Bắt đầu nhanh (phiên 31, theo phiên 30):**
 1. Đọc file này (mục đầu, 6, 13, 15, 17, 18) và `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này):
    - `main` 6 repo (phiên 30: BE `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `thienthiencute/…` `9932854`, Docs `thienthiencute/…` `74d7ea5`);
@@ -2166,7 +2226,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - **(d) Dữ liệu thật:** chỉ khi có `ATLAS_READONLY_URI` trong env (người dùng đặt trong terminal). Kiểm tra host bằng `ATLAS_EXPECTED_HOST_PREFIX`, chỉ đọc; dùng CSV `docs/audit/2026-12-12-cluster01-readiness.csv`.
 5. Không làm lại 3 audit của phiên 30, trừ phần đo xác nhận. `node_modules`: symlink sang `KLTN-123-GastroWise-BE/node_modules` (BE) và `KLTN-123-GastroWise-FE/node_modules` (FE), kiểm tra `package-lock.json` trùng `main` trước.
 
-**Bắt đầu nhanh (phiên 30, mới nhất, theo phiên 29):**
+**Bắt đầu nhanh (phiên 30, theo phiên 29):**
 1. Đọc file này (mục đầu, 6, 13, 17, 18) và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 29: BE `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mở mới, issue #60, workflow sao lưu. **Chạy `gh pr list` lại ngay trước khi code** (có thể có phiên khác).
 3. Không có code nào đang dở. Mọi worktree sạch. Task mới tạo worktree mới từ `main` mới nhất, đường dẫn tuyệt đối `/Users/thin/Developer/Gastrowise/wt-<repo>-<task>`, `node_modules` symlink sang `KLTN-123-GastroWise-BE/node_modules` (lockfile trùng `main`, kiểm `git diff --quiet <main> -- package-lock.json` trước).
@@ -2683,3 +2743,5 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
+116. (Phiên 31) Xoá nhánh remote Admin `feat/bulk-restaurant-approval` (đã merge) và worktree `wt-admin-bulk-approval` không? (cùng loại với Q105.)
+117. (Phiên 31) Có muốn chạy E2E UI cho bulk approval trên stack `.local-demo` (DB local, tài khoản `admin_full`/`admin_none`, có tạo quán chờ duyệt mẫu trong DB local) không?
