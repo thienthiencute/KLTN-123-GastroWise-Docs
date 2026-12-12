@@ -1,6 +1,15 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 khoảng 14:30 UTC (cuối phiên 34): **F1 đã có PR, chờ review**.
+Cập nhật: 2026-12-12 14:25 UTC (cuối phiên 34, đã audit lại GitHub + local): **F1 = PASS WITH CONDITIONS** (đủ bằng chứng E2E/test/CI; điều kiện: người dùng review/merge, deploy Render với `PUBLIC_GATEWAY_URL` đúng, kiểm upload thật một lần sau deploy).
+- Audit cuối phiên 34:
+  - `main` 6 repo không đổi: BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
+  - PR mở: BE #62 (OPEN, CLEAN, CI xanh, 0 review), AI #6 (draft), Docs #4–#8.
+  - Issue #60 OPEN, 0 comment. Sao lưu: lần chạy cuối fail 12-12 10:00 UTC.
+  - Clone chính: 6 clone sạch, đều ở nhánh/commit cũ, không dùng để code.
+  - Worktree: chỉ `wt-fe-card-redesign` và `wt-fe-honest-detail` có mục chưa track, đều là symlink `node_modules`.
+  - `wt-be-avatar-storage`: sạch, HEAD `b53f057` == remote.
+  - Docs local `ahead 1` chỉ vì push qua URL sạch; remote đã có commit.
+  - Không còn container E2E.
 - E2E với MongoDB thật **68/68 PASS**.
 - `test:microservices` 701/701, `tsc` (`tsconfig.build.json`) 0 lỗi, `build:all` OK.
 - [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) commit `b53f057`, nhánh `feat/avatar-gridfs-storage`. CI: **xanh** (Build, Typecheck, Lint & Test + Python Syntax Check, cả run push và pull_request), MERGEABLE/CLEAN.
@@ -1969,7 +1978,7 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
-Phiên 34: [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) mở, 0 review, chưa merge. Không có merge nào khác kể từ phiên 33.
+Phiên 34: [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) mở, 0 review, chưa merge. Kiểm lại 14:25 UTC: OPEN, `mergeStateStatus` CLEAN, 2 check pass, 0 comment. Docs #5 head `8dddf67` trở lên, 0 review. Không có merge nào khác kể từ phiên 33.
 
 Phiên 32 (13:38 UTC): không có merge, review hay PR mới kể từ phiên 31. Docs #5: 0 review, OPEN. AI #6 draft. Docs #4/#6/#7/#8 mở.
 

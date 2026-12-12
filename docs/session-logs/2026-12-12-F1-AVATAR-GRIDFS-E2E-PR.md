@@ -101,3 +101,10 @@ Kết quả cuối theo nhóm:
 - Sau khi merge và deploy, Render cần `PUBLIC_GATEWAY_URL` đúng origin công khai.
 - Q134 (nén/giảm giới hạn), Q135 (9 avatar track trong git public): chưa trả lời.
 - Dung lượng Atlas production chưa xác minh.
+
+## 7. Bàn giao cuối phiên (14:25 UTC)
+
+- **Phân loại:** F1 **PASS WITH CONDITIONS**. Còn chờ: review/merge PR #62, deploy Render, `PUBLIC_GATEWAY_URL`, thử upload thật một lần.
+- **Audit lại:** `main` 6 repo không đổi. PR #62 OPEN/CLEAN/CI xanh/0 review. Issue #60 OPEN. Sao lưu vẫn fail (10:00 UTC).
+- **Worktree:** chỉ có symlink `node_modules` chưa track ở `wt-fe-card-redesign` và `wt-fe-honest-detail`, đều có từ trước. `wt-be-avatar-storage` sạch, `b53f057` == remote.
+- **Phiên này không làm:** E2E trên stack đầy đủ (nginx + gateway), upload trên Render/production, đo dung lượng Atlas.
