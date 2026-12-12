@@ -71,3 +71,20 @@ Thứ tự review/merge đề xuất:
 Câu hỏi còn mở:
 - Issue #60;
 - Q91 (nhãn sentiment giả khi AI tắt), Q72 (owner ghim review ẩn), Q97–Q100.
+
+## 6. Phiên 29 (song song): Q87 làm lại, PR #61 trùng #58
+- Khởi đầu từ khôi phục lúc GitHub còn như phiên 26 (chưa có #58/#59). Người dùng giao Q87 cho phiên này.
+- Nguyên nhân (giống mục 2): `JwtStrategy` lấy quyền bằng `effectivePermissions(role, user.permissions)`; fixture `admin` không có `permissions` nên sau #54 không có `reviews.moderate`, `PATCH/DELETE /reviews/:id` trả 403 là đúng.
+- Sửa: chỉ `apps/core-service/src/owner-reviews/owner-reviews.spec.ts` (+4 dòng), map `grants = { admin: ['reviews.moderate'] }`, các user khác `permissions: []`. Không đổi code chạy thật, không bỏ/skip/nới assertion.
+- Worktree `/Users/thin/Developer/Gastrowise/wt-be-fix-owner-reviews-spec`, nhánh `fix/owner-reviews-spec-permissions`, commit `3dc533c`, push qua URL sạch, [PR #61](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/61).
+- Test thật:
+
+| Lệnh | Kết quả |
+|---|---|
+| `npx jest apps/core-service/src/owner-reviews` trên `d14aa27` | 35/36 (403 thay vì 200) |
+| như trên, sau khi sửa | 36/36 |
+| `npm run test:microservices` | 638/638, 61 suite |
+| `npx eslint` trên file sửa | 169 lỗi / 8 cảnh báo, trùng `main`; 0 trên dòng sửa |
+| CI #61 (push + pull_request) | success, CLEAN |
+
+- So với #58: #58 có cùng cách cấp quyền và thêm user `adminNoModerate` + case 403 (639/639). #58 tốt hơn → đề xuất merge #58, đóng #61 (Q102). Chưa đóng PR, chưa xoá nhánh/worktree.

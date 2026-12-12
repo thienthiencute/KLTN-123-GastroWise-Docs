@@ -1,6 +1,6 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 (cuối phiên 28: **Q87 → BE PR #58 (CI xanh)**, **Q96 → BE PR #59** (CI đỏ chỉ vì Q87 cho tới khi #58 merge), issue #60 cho các luồng reset/register còn lộ email; chưa merge gì).
+Cập nhật: 2026-12-12 (cuối phiên 29: phiên chạy song song với phiên 28 đã mở **BE PR #61 trùng với #58** (Q87), CI xanh; đề xuất đóng #61 (Q102). Phần còn lại giữ nguyên như phiên 28 bên dưới.)
 
 **Phiên 28 (mới nhất, 2026-12-12): BE hardening Q87 + Q96 (PASS, chờ review).**
 - **Q87:** fixture `admin` trong `owner-reviews.spec.ts` thiếu `reviews.moderate` sau #54; production đúng.
@@ -13,6 +13,13 @@ Cập nhật: 2026-12-12 (cuối phiên 28: **Q87 → BE PR #58 (CI xanh)**, **Q
 - **Ngoài phạm vi:** [issue #60](https://github.com/maanxx/KLTN-123-GastroWise-BE/issues/60) (register, forgot/reset password lộ email).
 - Worktree: `wt-be-q87`, `wt-be-q96` (`node_modules` là symlink sang `wt-be-demo-accounts`).
 - Chi tiết: `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
+
+**Phiên 29 (2026-12-12, chạy song song với phiên 28): Q87 làm lại, trùng #58.**
+- Lúc khôi phục (GitHub còn như phiên 26), người dùng giao Q87. Phiên 28 đã mở #58 trước đó ít phút, nhưng phiên 29 chỉ thấy khi `gh pr create` trả số #61.
+- Worktree `wt-be-fix-owner-reviews-spec` từ `main` `d14aa27`, nhánh `fix/owner-reviews-spec-permissions`, commit `3dc533c`, [PR #61](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/61). Chỉ sửa fixture: `admin` có `permissions: ['reviews.moderate']`, user khác `[]`. `node_modules` là symlink sang clone BE (untracked).
+- Test: spec owner-reviews trước 35/36, sau 36/36; `test:microservices` 638/638 (61 suite); `npx eslint` trên file: 169 lỗi/8 cảnh báo, **giống hệt `main`** (lỗi `no-unsafe-*` có sẵn), 0 lỗi trên dòng sửa. CI #61 xanh, CLEAN.
+- **#58 bao trùm #61** (cùng quyền + thêm case 403 cho admin không có `reviews.moderate`). Đề xuất: merge #58, đóng #61 không merge, xoá nhánh + worktree (Q102). Chưa đóng gì.
+- Chi tiết: `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`, mục 6.
 
 **Phiên 26 (mới nhất, 2026-12-11): Local Demo Accounts & Full Role Validation, phần kiểm thử (PASS WITH CONDITIONS).**
 - **GitHub không đổi** từ phiên 25. Bàn giao `2f75249` của phiên 25 được push cùng phiên này.
@@ -2434,6 +2441,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 99. (Phiên 26) Mobile: số điện thoại giả `0912345678`, điểm mặc định 4.8, ảnh Unsplash fallback. Có mở PR Mobile bỏ các giá trị này (giống FE #18) không?
 (Phiên 28: Q87 → PR #58, Q96 → PR #59, đã xong phần code; chờ review/merge.)
 101. (Phiên 28) Issue #60: forgot/reset password và register vẫn lộ email. Có muốn đổi sang trả lời chung ("nếu email tồn tại, mã đã được gửi"), chấp nhận thay đổi UX trên Web/Mobile không?
+102. (Phiên 29) BE PR #61 trùng PR #58 (cùng sửa Q87; #58 có thêm test phủ định). Cho đóng #61 không merge, xoá nhánh `fix/owner-reviews-spec-permissions` và worktree `wt-be-fix-owner-reviews-spec` không?
 100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
