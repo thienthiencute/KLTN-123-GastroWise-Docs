@@ -1,6 +1,14 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 09:55 UTC (cuối phiên 31, bàn giao): phiên 31 làm **Admin FE duyệt nhiều quán cùng lúc**. [Admin FE PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) (`7806baf`) **đã được người dùng merge** lúc 06:17 UTC: Admin `main` **`edd6714`**, CI xanh, Vercel Production đã deploy. Các repo khác giống hệt phiên 30 (BE `d8d3811`, FE `6459537`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`). Không có PR code nào mở. Kết luận deploy vẫn **NOT READY** (sao lưu, Render Core cũ, demo công khai, issue #60).
+Cập nhật: 2026-12-12 13:45 UTC (cuối phiên 32, bàn giao): phiên 32 **chỉ đọc, không đổi code**. Gồm 3 phần: khôi phục (PASS), **audit AI Nutrition Engine** (PASS WITH CONDITIONS, báo cáo `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`), **audit Free-First Technology** (PARTIAL, người dùng dừng để bàn giao). `main` 6 repo không đổi so với phiên 31 (BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`); không có PR code mở. Kết luận deploy vẫn **NOT READY**.
+
+**Phiên 32 (mới nhất, 2026-12-12): khôi phục + 2 audit chỉ đọc.**
+- **Production thay đổi sau phiên 31:** Render Core trả **134 quán công khai** (phiên 31: 31): 30 demo + **103 quán Cluster01** (A 73, **B 22 thiếu giá**, **C 8 ảnh sai**) + "Mì Vịt Tiềm Minh Mẫn". Chưa rõ ai duyệt (Q125). Render vẫn trước #56; gợi ý `degraded`. Sao lưu: thêm run **2026-12-12 10:00 UTC fail**.
+- **AI Nutrition:** YOLO11m **detect** (không seg), 5 lớp; test mAP50 **0.764**, mAP50-95 **0.437** (Claude đo, CPU Mac khoảng 107 ms/ảnh); dataset 1000 ảnh, 2/1000 ảnh nhiều lớp, không rõ nguồn/license; dinh dưỡng là dict viết tay theo khẩu phần, không nguồn, **mặc định 450 kcal cho món lạ**; BE bỏ `detections`; **Mobile AI Nutri là mô phỏng**; `ultralytics` AGPL-3.0 trong khi repo AI public không có LICENSE. Đề xuất P1 "recipe-first" + milestone N0–N5, chờ Q118–Q124.
+- **Free-First (dở):** đã quét lockfile/license 4 repo JS + Python AI và dịch vụ ngoài trong code. Phát hiện: `react-leaflet` dùng **Hippocratic-2.1** (không phải OSI); `puppeteer` trong dependency BE nhưng không dùng trong `apps/`/`libs/`; Gemini `gemini-1.5-flash` (có fallback); tile OSM trực tiếp; QR Mobile qua `api.qrserver.com`; sao lưu cần S3 có Object Lock; BE/FE/Admin không có LICENSE. Chưa tra điều khoản dịch vụ, chưa viết báo cáo/roadmap.
+- Chi tiết: mục 5.29 và `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md`.
+
+Trước phiên 32: 2026-12-12 09:55 UTC (cuối phiên 31, bàn giao): phiên 31 làm **Admin FE duyệt nhiều quán cùng lúc**. [Admin FE PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) (`7806baf`) **đã được người dùng merge** lúc 06:17 UTC: Admin `main` **`edd6714`**, CI xanh, Vercel Production đã deploy. Các repo khác giống hệt phiên 30 (BE `d8d3811`, FE `6459537`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`). Không có PR code nào mở. Kết luận deploy vẫn **NOT READY** (sao lưu, Render Core cũ, demo công khai, issue #60).
 
 **Phiên 31 (mới nhất, 2026-12-12): Bulk approval ở Admin FE (PASS WITH CONDITIONS).**
 - Khôi phục: GitHub khớp bàn giao `69e5f6b`; Render vẫn trước #56 (fingerprint 200), 30/31 quán demo, gợi ý `degraded`; sao lưu vẫn fail.
@@ -374,6 +382,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 32 (hiện tại): chuẩn bị deploy production (không đổi) + 2 hướng nghiên cứu do người dùng giao:** AI Nutrition Engine (đã có báo cáo, chờ quyết định Q118–Q124) và Free-First Technology Phase 1 (audit dở, chưa có báo cáo). Không có task code nào đang chạy.
+
 **Phiên 31 (hiện tại): chuẩn bị deploy production, kèm task Admin FE do người dùng giao.** Bulk approval (Admin #8) đã merge và deploy Vercel. Kết luận deploy vẫn NOT READY; thứ tự ở mục 15 (phiên 30) không đổi.
 
 **Phiên 30 (hiện tại): chuẩn bị deploy production (audit).** Kết luận NOT READY. Thứ tự gợi ý: sao lưu → issue #60 → ẩn demo + N11 (BE) → dọn nội dung giả (FE) → đưa dữ liệu thật lên (Atlas chỉ đọc, import quarantine, duyệt thủ công) → redeploy. Chưa có task code nào bắt đầu.
@@ -435,6 +445,10 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 32:**
+- *AI Nutrition Engine:* phân tích dinh dưỡng từ ảnh cho 1 ảnh 1 món, 1 ảnh nhiều món, nhiều ảnh; nhận diện món/nguyên liệu, ước lượng gram, kcal/protein/carbs/fat/vi chất, kết quả từng món + tổng bữa, ghi nguồn và độ tin cậy. Ưu tiên miễn phí, mã nguồn mở, tự triển khai, tận dụng YOLO11m. Phiên này chỉ audit + kế hoạch.
+- *Free-First Technology Phase 1:* audit 6 repo: framework, dịch vụ ngoài, hosting, DB; phân loại miễn phí / free tier / nguy cơ chi phí / trả phí-license thương mại; license dependency; phương án thay thế miễn phí; tác động; roadmap; danh sách test. Chỉ audit, chờ người dùng duyệt báo cáo trước khi code. Commit convention khi triển khai: `[feat]: thien ...`.
+
 **Phiên 31 (người dùng giao 2026-12-12):** (1) khôi phục ngữ cảnh, chỉ lập kế hoạch; (2) "Admin FE – Bulk Approval for Restaurant Data Quality" tại `/data-quality?tab=review`: checkbox từng quán và theo trang, thanh thao tác, dialog xác nhận, duyệt độc lập từng quán, báo thành công/thất bại, refresh, reset selection; ưu tiên API có sẵn; kiểm RBAC; không chọn sẵn cả 155 bản ghi; giữ design system; branch riêng, commit `[feat]: thien add bulk restaurant approval`, PR, không merge (đề bài đầy đủ: log phiên 31 mục 2.1); (3) bàn giao.
 
 **Phiên 30 (người dùng giao 2026-12-12, theo thứ tự, mỗi task chỉ audit và lập kế hoạch):** (1) khôi phục ngữ cảnh; (2) audit toàn bộ deployment trước khi redeploy; (3) "Remove Demo Content from User Web", giai đoạn audit + kế hoạch; (4) "Real Data Readiness Audit" cho 178 quán Cluster01; (5) bàn giao. Mọi task đều cấm sửa code, tạo branch hay worktree, commit code, deploy, ghi DB.
@@ -962,7 +976,19 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - RBAC: thiếu `data_quality.approve` thì không hiện checkbox/thanh/dialog và không gửi request. Chỉ chọn được quán `requiresManualReview` hoặc `status: 'pending'`.
 - Không làm lại task này. Chỉ còn E2E UI (Q117) nếu người dùng muốn.
 
+## 5.29 Phiên 32: khôi phục, audit AI Nutrition, audit Free-First (2026-12-12)
+- Khôi phục: PASS (mục đầu file). Production có 134 quán công khai (103 Cluster01 mới được duyệt).
+- AI Nutrition: PASS WITH CONDITIONS. Báo cáo 14 mục `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`: hiện trạng, những gì chạy được, điểm yếu W1–W11, công nghệ miễn phí (license/phần cứng/hạn chế món Việt), so sánh P1–P4, kiến trúc pipeline, schema (`ingredients`, `dishes`, `dish_recipes`, `nutrition_sources`, provenance enum), API `/nutrition/analyze` 1..5 ảnh, tác động BE/FE/Mobile, chi phí, milestone N0–N5, test strategy.
+- Free-First: PARTIAL. Phát hiện đã xác minh ở `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md` mục 3; phần còn thiếu ghi trong cùng mục.
+- Không làm lại: 2 audit trên (chỉ bổ sung phần còn thiếu của Free-First), các phép đo model trên tập test.
+
 ## 6. Chưa hoàn thành
+**Phiên 32 (mới nhất):** mọi mục của phiên 30/31 bên dưới **còn nguyên** (sao lưu fail thêm 1 lần lúc 12-12 10:00 UTC, issue #60, Render chưa chạy `d8d3811`, ẩn demo + N11, dọn FE giả, Q100/Q14/Q15/Q99). Thêm:
+1. **Free-First audit chưa xong:** tra điều khoản dịch vụ (Render, Vercel Hobby, Atlas, EAS, Open-Meteo, OSM tiles, Gemini, model HF sentiment, R2/B2 cho sao lưu), xem repo Docs, viết báo cáo 7 mục + roadmap + đề xuất task.
+2. **AI Nutrition:** chưa có task code; chờ Q118–Q124. Bước đầu đề xuất: N0 (bỏ mặc định 450 kcal, ảnh hỏng → 400, `run_in_threadpool`, sửa `FOOD_RECOGNITION.md`, script benchmark).
+3. **Dữ liệu production:** 103 quán Cluster01 đã công khai (gồm 22 thiếu giá, 8 ảnh sai) trong khi N11 (mapper tự điền giá/giờ/điện thoại) chưa sửa và Render chưa chạy `main` mới: cần người dùng xác nhận (Q125, Q112).
+4. Chưa đo `/predict-food` trên Modal (latency, cold start); chưa có tập OOD.
+
 **Phiên 31 (mới nhất):** bulk approval đã merge; chưa E2E UI với backend thật (Q117). Các mục 1–7 của phiên 30 bên dưới **không đổi** (sao lưu, issue #60, Render chưa chạy `d8d3811`, ẩn demo + N11, dọn FE giả, dữ liệu thật, Q100/Q14/Q15/Q99).
 **Phiên 30 (mới nhất):**
 1. **Sao lưu (chặn):** cấu hình secret `BACKUP_MONGO_URI`, `BACKUP_ENCRYPTION_PASSPHRASE`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` trong environment `production-backup` (người dùng làm). Sau đó chạy tay một lần và chạy restore drill.
@@ -1156,6 +1182,8 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 32:** không đổi file code nào. Docs (nhánh `docs/m13-3-session-handoff`): thêm `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`, thêm `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md`, cập nhật file này.
+
 **Phiên 31 (Admin FE, đã merge vào `main` `edd6714`):** mới `src/modules/data-quality/bulk-approval.ts`, `src/modules/data-quality/BulkApprovalControls.tsx`, `src/shared/lib/__tests__/bulk-approval.test.ts`, `src/shared/lib/__tests__/bulk-approval-controls.test.tsx`; sửa `src/modules/data-quality/ReviewQueuePanel.tsx`, `tsconfig.test.json`. Repo khác: không đổi. Docs: `HANDOFF_SESSION.md` + log `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md`.
 
 **Phiên 30:** không đổi code ở repo nào. Docs (nhánh `docs/m13-3-session-handoff`): sửa `docs/development/handoffs/HANDOFF_SESSION.md`, thêm `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md` và `docs/audit/2026-12-12-cluster01-readiness.csv`.
@@ -1325,6 +1353,8 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 32:** không đổi API/DB. Đề xuất (chưa duyệt) cho AI Nutrition: AI `POST /nutrition/analyze` (`files[]` 1..5), `POST /nutrition/recalculate`, `GET /nutrition/dishes`; BE `POST /nutrition/analyze` (`FilesInterceptor('files', 5)`, 8 MB/ảnh, rate limit), giữ `/predict-food` và `search-by-image`. Dữ liệu dinh dưỡng giai đoạn đầu lưu dạng file có version trong repo AI, không phải MongoDB. Chi tiết mục 7–8 của báo cáo.
+
 **Phiên 31:** không thêm API, không đổi schema hay DB. Admin dùng lại `PATCH /restaurants/:id/review` `{ decision: 'approve' }` (một request mỗi quán, tuần tự) và `GET /restaurants/admin/review-queue`. Contract BE: approve cần `data_quality.approve`; quán không còn chờ duyệt → 409; mỗi quyết định có một audit `RESTAURANT_REVIEW_APPROVE`.
 
 **Phiên 30 (không thay đổi, chỉ đo):**
@@ -1439,6 +1469,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+**Phiên 32:** chưa có quyết định mới từ người dùng. Ràng buộc người dùng nêu: ưu tiên miễn phí/mã nguồn mở/tự triển khai; không phụ thuộc API AI trả phí; giữ kiến trúc microservices; không thay công nghệ theo xu hướng; kiểm license kỹ ("miễn phí tải" không có nghĩa là "được dùng thương mại"); không bao giờ hiển thị dinh dưỡng bịa (trả `null`/"chưa xác định").
+
 - (Phiên 31, người dùng) Bulk approval: checkbox header chỉ chọn trang hiện tại, không chọn cả hàng chờ; lỗi từng quán không dừng cả đợt; chỉ thêm bulk API khi thật cần; không đổi luồng duyệt một quán.
 - (Phiên 31, Claude) Không thêm bulk API vì endpoint hiện có đã kiểm quyền, trạng thái và ghi audit theo từng quán; gọi **tuần tự** (không song song) để giữ thứ tự audit và dưới giới hạn nginx. Không có bulk reject (ngoài phạm vi). Ghi chú duyệt hàng loạt không có (gửi `{ decision: 'approve' }`).
 
@@ -1517,6 +1549,16 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+**Phiên 32 (không đổi code, nên không chạy npm test/tsc/lint/build/pytest):**
+
+| Lệnh | Đối tượng | Kết quả |
+|---|---|---|
+| ultralytics `val` split test (CPU, `.venv` 8.4.216) | AI `best.pt` @ `9932854` | P 0.739, R 0.683, mAP50 0.764, mAP50-95 0.437 |
+| `predict` 30 ảnh test | như trên | khoảng 107 ms/ảnh (Mac, không phải Modal) |
+| ảnh ghép 4 món (1 mẫu) | như trên | 3/4 món đúng, bỏ sót Bột chiên |
+| `curl` GET Render Core | production | review probe 200 (trước #56), 134 quán, `degraded` |
+| quét license lockfile `main` | BE/FE/Admin/Mobile | xem log mục 3 |
+
 | (Phiên 31, Admin FE) Lệnh | Commit | Kết quả |
 |---|---|---|
 | `npm test` | `003aee2` (`main` trước) | 169/169 |
@@ -1728,6 +1770,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 32: chỉ có commit tài liệu trên nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `d5d4d0d`. Không có nhánh code mới. Commit chỉ ở local: `75760b9` (`wt-be-avatar-normalization`, từ phiên 18).
+
 Phiên 31: Admin FE nhánh `feat/bulk-restaurant-approval` (worktree `/Users/thin/Developer/Gastrowise/wt-admin-bulk-approval`), commit `7806baf`, [PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) **MERGED** `edd6714`. Docs: nhánh `docs/m13-3-session-handoff`, commit bàn giao phiên 31 nối sau `69e5f6b` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)). Commit chưa push: chỉ `75760b9` (BE, avatar, BLOCKED).
 
 Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), commit bàn giao phiên 30 nối sau `91cd821`. Không có nhánh code mới. Commit chưa push duy nhất ở repo code: `75760b9` (`wt-be-avatar-normalization`, chưa có cho phép push, Q52).
@@ -1803,6 +1847,8 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 32 (13:38 UTC): không có merge, review hay PR mới kể từ phiên 31. Docs #5: 0 review, OPEN. AI #6 draft. Docs #4/#6/#7/#8 mở.
+
 Phiên 31 (09:50 UTC): người dùng `thienthiencute` merge Admin #8 lúc 06:17:26 UTC (0 review formal, 1 comment bot Vercel). `main`: BE `d8d3811`, FE `6459537`, **Admin `edd6714`** (CI success, Vercel Production 06:18), Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. PR mở: AI #6 (draft), Docs #4–#8 (0 review). Issue BE #60, #9. Nhánh remote đã merge còn giữ: thêm `feat/bulk-restaurant-approval` (Admin). Local: 6 clone + 33 worktree sạch.
 
 Phiên 30 (05:34 UTC): không có merge, review hay comment mới kể từ phiên 29. Docs #5: 0 review, MERGEABLE. Không có PR code mở.
@@ -1886,6 +1932,12 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 32:** mọi rủi ro phiên 30/31 còn nguyên. Thêm:
+- 🔴 103 quán Cluster01 đã công khai trên production (gồm 22 thiếu giá, 8 ảnh sai) khi N11 chưa sửa và Render chạy bản cũ: có thể đang hiện giá/giờ/điện thoại do mapper tự điền. Sao lưu vẫn fail, trong khi production đang có dữ liệu thật thay đổi.
+- 🟠 License: `ultralytics` AGPL-3.0 (cả model đã fine-tune), AI repo public không có LICENSE; `react-leaflet` Hippocratic-2.1 (không phải OSI); BE/FE/Admin không có LICENSE (`UNLICENSED`/không khai báo). Không phải tư vấn pháp lý.
+- 🟠 AI Nutrition: mặc định 450 kcal cho món lạ (dinh dưỡng bịa khi thêm lớp); Mobile AI Nutri mô phỏng; ảnh hỏng → 500 lộ `str(e)`; suy luận chặn event loop; nguồn dataset/license chưa rõ.
+- 🟡 Gemini `gemini-1.5-flash` có thể đã bị ngừng (chưa xác minh), phân loại liên hệ sẽ luôn rơi về rule-based. `puppeteer` thừa trong BE. QR Mobile phụ thuộc `api.qrserver.com`. Tile OSM gọi trực tiếp.
+
 **Phiên 31:** mọi rủi ro phiên 30 còn nguyên (sao lưu, Render Core cũ, demo công khai, FE giả lập giao dịch, N11, AI degraded, EAS, DB staging?). Thêm:
 - 🟠 Bulk approval làm quán công khai ngay sau khi xác nhận. Không dùng để duyệt hàng loạt 178 quán Cluster01 khi chưa duyệt thủ công từng quán (Q111–Q112).
 - 🟡 Bulk approval chưa có E2E UI với backend thật (Q117).
@@ -2060,6 +2112,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 32) AI Nutrition N2 cần đổi cùng lúc AI (endpoint mới) → BE (proxy nhiều file, giữ `items`) → FE/Mobile (UI). N0/N1 chỉ ở AI. Gỡ `puppeteer` chỉ ở BE. Thay `react-leaflet` chỉ ở FE.
+
 - (Phiên 31) Admin #8 chỉ dùng API có sẵn từ BE #50/#54 (đã có trên Render Core đang chạy). Không phụ thuộc repo khác.
 
 - (Phiên 30) Ẩn demo phải làm ở **BE** trước (FE không nhận biết được demo vì mapper bỏ `isDemo`). FE #18 chỉ hiện "Chưa có …" khi BE trả trống, nên cần sửa N11 ở BE. Dọn nội dung giả ở FE (favorites, giỏ hàng, đặt bàn, Hero) độc lập với BE. Mobile có thể có các vấn đề tương tự (Q99). Đưa dữ liệu thật phụ thuộc: sao lưu → Atlas chỉ đọc → bộ lọc demo + N11 đã deploy → luồng duyệt trên Admin (M13.3).
@@ -2088,6 +2142,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 32) Ưu tiên an toàn dữ liệu trước: sao lưu (người dùng cấu hình secret) → xác nhận 103 quán + N11 (BE) → issue #60. Song song, khi người dùng duyệt: hoàn tất báo cáo Free-First (chỉ đọc) → AI Nutrition N0 (PR AI riêng) → N1 → N2 (AI → BE → FE/Mobile, theo thứ tự merge đó).
+
 0. (Phiên 31) Không đổi so với phiên 30 bên dưới. Admin #8 đã merge và deploy; không còn PR code nào chờ.
 
 0. (Phiên 30) Thứ tự đề xuất:
@@ -2163,6 +2219,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 32) Không làm lại audit AI Nutrition hay phần quét lockfile/license của Free-First. Không unpickle file `.pt` lạ ngoài ultralytics; không commit `datasets/*/labels.cache`. Không thay YOLO/Leaflet/hosting trước khi người dùng duyệt báo cáo. Không thêm dịch vụ trả phí làm dependency bắt buộc. Không đưa số liệu dinh dưỡng không có nguồn vào sản phẩm. Không nhập dữ liệu Bảng thành phần thực phẩm VN khi chưa có quyền dùng (Q119).
+
 - (Phiên 31) Không làm lại bulk approval (Admin #8 đã merge). Không thêm bulk API khi chưa có lý do mới (endpoint đơn đã đủ). Không xoá nhánh `feat/bulk-restaurant-approval` hay worktree `wt-admin-bulk-approval` khi người dùng chưa cho phép (Q116). Không dùng bulk approval trên production để duyệt quán Cluster01 thay cho duyệt thủ công.
 
 - (Phiên 30) Không chạy `seed:demo`, `import-cluster01-*`, `prepare-atlas-transfer --apply` hay bất kỳ lệnh ghi nào vào Atlas/production khi chưa được cho phép rõ ràng. Không duyệt quán hàng loạt tự động. Không xoá dữ liệu demo trong DB (chỉ lọc ở API). Không "biến" demo thành thật bằng cách đổi tên hay bỏ nhãn. Không import review Foody thành review native. Không chạy hay trigger workflow sao lưu, không trigger deploy (Render, Vercel, Modal, EAS). Không thử đăng nhập trên production. Không in URL `origin` (có token) hay giá trị secret; lọc giá trị khi chạy `eas env:list`. Không đọc `.env` để lấy thông tin kết nối Atlas.
@@ -2201,6 +2259,16 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 33, mới nhất, theo phiên 32):**
+1. Đọc file này (đầu file, mục 5.29, 6, 13, 17, 18), `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md` và `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 32: BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mới, issue #60, run sao lưu gần nhất. **Chạy lại `gh pr list` ngay trước khi code.** Không in URL remote.
+3. Đo lại Render: review probe (200 = bản cũ, 404 = có #56), `total` quán, số "(Demo)", `degraded`.
+4. Hỏi người dùng muốn làm gì tiếp:
+   - **(a) Hoàn tất Free-First audit (chỉ đọc):** chỉ làm phần "Chưa làm" ở log mục 3 (tra điều khoản dịch vụ, xem repo Docs), rồi viết báo cáo 7 mục vào `docs/audit/2026-12-12-free-first-technology-audit.md` (hoặc theo ngày mới) trên nhánh Docs; chờ duyệt.
+   - **(b) AI Nutrition N0** (khi có Q121): worktree mới `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n0` từ AI `main`, nhánh `fix/ai-nutrition-honest-fallback`; bỏ mặc định 450 kcal (trả `null`), ảnh hỏng → 400 không lộ `str(e)`, `run_in_threadpool`, sửa `docs/ai/FOOD_RECOGNITION.md`, script benchmark (mốc test mAP50 0.764 / mAP50-95 0.437). Test: `pytest tests/`, `ruff check --select E9,F63,F7,F82 ...` như `ai-ci.yml`. Commit `[feat]: thien ...`, PR không merge.
+   - **(c) Việc deploy còn treo** (phiên 30/31): sao lưu, ẩn demo + N11 (giờ cấp bách hơn vì có 103 quán thật), issue #60.
+5. Môi trường: `.venv` trong `KLTN-123-GastroWise-AI` có ultralytics 8.4.216/torch 2.8.0 (cũ hơn bản ghim `requirements.txt`); dùng để đo, không dùng thay CI. Ghi output `val` ra scratchpad và xoá `labels.cache` nếu bị tạo trong repo.
+
 **Bắt đầu nhanh (phiên 32, mới nhất, theo phiên 31):**
 1. Đọc file này (đầu file, mục 6, 13, 15, 17, 18), `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md` và `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 31: BE `d8d3811`, FE `6459537`, **Admin `edd6714`**, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mới, issue #60, run sao lưu gần nhất. **Chạy `gh pr list` lại ngay trước khi code.**
@@ -2745,3 +2813,15 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
 116. (Phiên 31) Xoá nhánh remote Admin `feat/bulk-restaurant-approval` (đã merge) và worktree `wt-admin-bulk-approval` không? (cùng loại với Q105.)
 117. (Phiên 31) Có muốn chạy E2E UI cho bulk approval trên stack `.local-demo` (DB local, tài khoản `admin_full`/`admin_none`, có tạo quán chờ duyệt mẫu trong DB local) không?
+118. (Phiên 32) License YOLO: `ultralytics` AGPL-3.0 áp lên cả model đã fine-tune; AI repo public nhưng không có LICENSE. Chọn (a) giữ YOLO và công bố mã nguồn theo AGPL-3.0 (hỏi giảng viên/nhóm; Mobile đang ghi MIT), hay (b) lên kế hoạch chuyển sang RF-DETR (Apache-2.0)?
+119. (Phiên 32) Có được dùng số liệu Bảng thành phần thực phẩm Việt Nam 2007 (Viện Dinh dưỡng) trong sản phẩm không, hay chỉ dùng USDA FDC (CC0) + công thức nhóm tự cân?
+120. (Phiên 32) Ai cân/ghi công thức chuẩn và chụp bộ benchmark món Việt có cân?
+121. (Phiên 32) AI Nutrition bắt đầu từ N0 (đề xuất), hay N0 + N1 cùng lúc?
+122. (Phiên 32) Giới hạn ảnh mỗi lần phân tích (đề xuất 5 ảnh, 8 MB/ảnh)?
+123. (Phiên 32) Có lưu lịch sử phân tích dinh dưỡng theo người dùng không? Endpoint công khai hay yêu cầu đăng nhập?
+124. (Phiên 32) Nguồn gốc dataset 1000 ảnh trong repo AI (Roboflow workspace nào, license gì)?
+125. (Phiên 32) Ai đã duyệt 103 quán Cluster01 trên production sau phiên 31? Có chủ ý công khai 22 quán thiếu giá và 8 quán ảnh sai không (liên quan Q112, N11)?
+126. (Phiên 32) Free-First: giữ `react-leaflet` (Hippocratic-2.1) và ghi nhận trong báo cáo, hay thay bằng Leaflet thuần (BSD-2)?
+127. (Phiên 32) Free-First: có gỡ `puppeteer` khỏi dependency BE không (không dùng trong `apps/`/`libs/`; cần xác nhận các script crawl ngoài `apps/`)?
+128. (Phiên 32) Sao lưu: chọn nơi lưu S3-compatible có Object Lock nào (vd. Cloudflare R2 hoặc Backblaze B2 free tier, cần xác minh) để không phát sinh chi phí?
+129. (Phiên 32) Có muốn tiếp tục và hoàn tất báo cáo Free-First (phần tra điều khoản dịch vụ) ở phiên sau trước khi làm task khác không?
