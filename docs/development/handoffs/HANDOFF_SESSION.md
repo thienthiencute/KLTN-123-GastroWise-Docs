@@ -1,6 +1,14 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 (cuối phiên 33): phiên 33 **chỉ đọc, không đổi code**. Hoàn tất **audit Free-First** (PASS WITH CONDITIONS), báo cáo `docs/audit/2026-12-12-free-first-technology-audit.md`. `main` 6 repo không đổi so với phiên 32 (BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`); không có PR code mở. Kết luận deploy vẫn **NOT READY**.
+Cập nhật: 2026-12-12 khoảng 14:05 UTC (cuối phiên 33, phần 2): người dùng **duyệt F1** (lưu avatar trong MongoDB GridFS). Code F1 **xong ở local, CHƯA commit, CHƯA push, CHƯA có PR**: unit/HTTP spec 21/21, `test:microservices` **701/701**, `tsc` OK, ESLint file mới 0 lỗi, `build:all` OK. **E2E với MongoDB thật CHƯA chạy được** (script dừng ngay khi core khởi động vì env test thiếu `GOOGLE_CLIENT_ID`; người dùng dừng phiên để bàn giao). Trạng thái F1: **PARTIAL**. `main` 6 repo vẫn không đổi; không có PR code mở.
+
+**Phiên 33, phần 2 (mới nhất): F1 avatar GridFS (PARTIAL).**
+- Worktree `/Users/thin/Developer/Gastrowise/wt-be-avatar-storage`, nhánh `feat/avatar-gridfs-storage` từ BE `main` `d8d3811` (chỉ ở local, chưa có trên GitHub). `node_modules` là symlink sang `KLTN-123-GastroWise-BE/node_modules` (lockfile trùng).
+- 8 file thay đổi chưa commit; bản sao lưu trong `wt-be-avatar-storage/.temp/avatar-gridfs-wip/s33/` (`tracked.patch`, `untracked.tgz`, `run-e2e.sh`; `.temp` bị gitignore).
+- Việc còn lại: sửa env của `run-e2e.sh` (thêm biến Google OAuth giả), chạy E2E, rồi commit, push, mở PR (đã được duyệt, không merge).
+- Chi tiết: mục 5.31 và `docs/session-logs/2026-12-12-FREE-FIRST-AUDIT-COMPLETE.md` mục 5.
+
+Trước phần 2: 2026-12-12 (cuối phiên 33, phần 1): phiên 33 **chỉ đọc, không đổi code**. Hoàn tất **audit Free-First** (PASS WITH CONDITIONS), báo cáo `docs/audit/2026-12-12-free-first-technology-audit.md`. `main` 6 repo không đổi so với phiên 32 (BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`); không có PR code mở. Kết luận deploy vẫn **NOT READY**.
 
 **Phiên 33 (mới nhất, 2026-12-12): khôi phục + hoàn tất audit Free-First.**
 - **Production thay đổi:** Render Core nay trả **404** cho review probe, tức **đã chạy bản có #56** (từ `d8d3811` trở lên). Vẫn 134 quán công khai, **30 "(Demo)"**, gợi ý vẫn `degraded`. Sao lưu: lần cuối fail 12-12 10:00 UTC. `GET /restaurants` giới hạn `limit` tối đa 100.
@@ -389,6 +397,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 33, phần 2 (hiện tại): Free-First, task F1 (avatar lưu bền vững trong MongoDB GridFS)**, đã được người dùng duyệt. Code xong ở local, chờ E2E rồi mới commit/push/PR. Các task Free-First khác (F2–F9) chưa được duyệt.
+
 **Phiên 33 (hiện tại): chuẩn bị deploy production + Free-First.** Audit Free-First đã xong (báo cáo, roadmap F1–F9). Chưa có task code nào được duyệt; chờ người dùng chọn task và trả lời Q128, Q130–Q133.
 
 **Phiên 32 (hiện tại): chuẩn bị deploy production (không đổi) + 2 hướng nghiên cứu do người dùng giao:** AI Nutrition Engine (đã có báo cáo, chờ quyết định Q118–Q124) và Free-First Technology Phase 1 (audit dở, chưa có báo cáo). Không có task code nào đang chạy.
@@ -996,7 +1006,28 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - Free-First: PASS WITH CONDITIONS. Đã tra điều khoản Render, Atlas, Vercel, Modal, EAS, GitHub Actions, Open-Meteo, OSM, Gemini, R2, B2, license model sentiment; xem repo Docs (40 file, không có dependency, file lớn nhất là bản báo cáo đồ án docx khoảng 9 MB). Báo cáo 8 mục ở `docs/audit/2026-12-12-free-first-technology-audit.md`.
 - Không làm lại: quét lockfile/license (phiên 32), tra điều khoản dịch vụ (phiên 33).
 
+## 5.31 Phiên 33, phần 2: F1 avatar GridFS (PARTIAL, 2026-12-12)
+- Người dùng duyệt F1 với yêu cầu: giữ contract `POST /auth/avatar` (`{ picture }`), lưu MongoDB (ưu tiên GridFS), thêm GET đọc avatar, giữ 5 MB + kiểm MIME + kiểm nội dung thật, kiểm ObjectId, xử lý lỗi upload/không tồn tại/DB, không làm mất avatar cũ, tương thích URL cũ, không Cloudinary.
+- Phân tích lưu trữ:
+  - BE dùng `MongooseModule.forRootAsync` (Core, DB mặc định `gastro_core`). Dùng `mongoose.mongo.GridFSBucket` qua `@InjectConnection()`: **không thêm dependency**.
+  - GridFS được chọn thay cho BSON Binary: chia chunk 255 KB, collection riêng `avatars.files` + `avatars.chunks`, không làm phình collection `users`, có metadata. Cả hai đều vừa giới hạn 16 MB/document với file 5 MB.
+  - Dung lượng thực tế: 9 avatar cũ đang được **track trong git** BE (`uploads/avatars/`) có kích thước 20 KB–704 KB. Client không nén ảnh (chỉ User FE upload; Admin/Mobile chỉ hiển thị `user.picture`), nên tối đa 5 MB/file. Mỗi user giữ tối đa 2 file (avatar đang dùng + lần upload mới nhất).
+  - Dung lượng Atlas production: **chưa xác minh** (không có quyền truy cập).
+- Thiết kế đã code:
+  - `AvatarController` mới (tách khỏi `AuthController` để 5 spec đang dựng `AuthController` không phải sửa): `POST /api/v1/auth/avatar` (JWT, multer `memoryStorage`, 5 MB, 1 file) và `GET /api/v1/media/avatars/:id` (công khai, như file tĩnh cũ).
+  - Upload: `isAllowedAvatarFile` (tên + MIME khai báo) → `verifyUploadedAvatarSignature` **phát hiện kiểu từ magic bytes**, phải trùng MIME khai báo, và **lưu kiểu phát hiện được** (không tin client) → GridFS `metadata { kind:'avatar', ownerId, contentType, schemaVersion:1 }` → dọn file cũ của chính user, **giữ avatar đang dùng trong profile + file mới**; nếu không đọc được profile thì không xoá gì. Upload **không sửa user**: client vẫn `PATCH /auth/profile` như trước, nên upload lỗi không ảnh hưởng avatar cũ.
+  - GET: id phải khớp `^[a-f0-9]{24}$` (400), không có → 404, lỗi DB → 503 không lộ chi tiết; header `Content-Type` từ metadata, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Cache-Control: public, max-age=31536000, immutable`, `Cross-Origin-Resource-Policy: cross-origin`.
+  - URL trả về: `${PUBLIC_GATEWAY_URL}/api/v1/media/avatars/<id>`, khớp regex `picture` của `UpdateProfileDto` (http(s) URL).
+  - Tương thích ngược: vẫn phục vụ tĩnh `/uploads/` (URL cũ còn chạy nếu file còn); `UpdateProfileDto` không đổi.
+- Kiểm thử: mục 10.
+- Chưa làm: E2E MongoDB thật (restart core, DB tắt/bật, đếm `avatars.files`/chunks mồ côi), commit, push, PR, CI.
+
 ## 6. Chưa hoàn thành
+**Phiên 33, phần 2 (mới nhất):** F1 PARTIAL:
+1. Sửa `.temp/avatar-gridfs-wip/s33/run-e2e.sh`: thêm `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BACKEND_URL` giá trị giả (GoogleStrategy bắt buộc `clientID` lúc khởi động); kiểm thêm biến bắt buộc khác trong log; rồi chạy lại.
+2. Nếu E2E đạt: commit `[feat]: thien store user avatars in mongodb gridfs`, push qua URL sạch, mở PR vào `main` (không merge, không deploy), xem CI.
+3. Các mục Free-First khác (F2–F9) và mọi mục của phiên 32/33 phần 1 bên dưới không đổi.
+
 **Phiên 33 (mới nhất):** mọi mục của phiên 32 bên dưới còn nguyên, trừ mục 1 (Free-First audit) **đã xong** và "Render chưa chạy `d8d3811`" **đã hết** (probe 404). Thêm các task Free-First chờ duyệt (roadmap mục 6 của báo cáo):
 1. P0: F2 sao lưu (B2, Q128), F1 avatar bền vững (Q130), quy tắc ping Render (R2).
 2. P1: F3 gỡ Gemini + F4 gỡ `puppeteer` (Q127), F5 QR local trên Mobile (Q133), F6 ghi nguồn Open-Meteo.
@@ -1201,6 +1232,13 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 33, phần 2 (BE, CHƯA commit, worktree `wt-be-avatar-storage`, nhánh `feat/avatar-gridfs-storage`):**
+- Mới: `apps/core-service/src/auth/avatar-storage.service.ts`, `apps/core-service/src/auth/avatar.controller.ts`, `apps/core-service/src/auth/avatar.controller.spec.ts` (21 test).
+- Sửa: `auth.controller.ts` (bỏ `uploadAvatar` và import `diskStorage`), `auth.module.ts` (đăng ký `AvatarController`, `AvatarStorageService`), `avatar-upload.util.ts` (bỏ `ensureAvatarUploadDir`, `generateSafeAvatarFilename`; thêm `detectImageMime`, `buildAvatarUrl`, `extractStoredAvatarId`, `AVATAR_PUBLIC_PATH`, `AVATAR_ID_PATTERN`; `verifyUploadedAvatarSignature` trả MIME phát hiện được và so cả kích thước buffer), `auth.controller.spec.ts` (bỏ test upload cũ, đã chuyển sang spec mới), `auth-phase231-hardening.spec.ts` (bỏ assert tên file UUID, thêm assert MIME phát hiện; bỏ biến `authController` không dùng).
+- Diff: 5 file sửa (69 thêm, 123 xoá) + 3 file mới.
+
+**Phiên 33, phần 1:** không đổi code. Docs: thêm `docs/audit/2026-12-12-free-first-technology-audit.md`, `docs/session-logs/2026-12-12-FREE-FIRST-AUDIT-COMPLETE.md`.
+
 **Phiên 32:** không đổi file code nào. Docs (nhánh `docs/m13-3-session-handoff`): thêm `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`, thêm `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md`, cập nhật file này.
 
 **Phiên 31 (Admin FE, đã merge vào `main` `edd6714`):** mới `src/modules/data-quality/bulk-approval.ts`, `src/modules/data-quality/BulkApprovalControls.tsx`, `src/shared/lib/__tests__/bulk-approval.test.ts`, `src/shared/lib/__tests__/bulk-approval-controls.test.tsx`; sửa `src/modules/data-quality/ReviewQueuePanel.tsx`, `tsconfig.test.json`. Repo khác: không đổi. Docs: `HANDOFF_SESSION.md` + log `docs/session-logs/2026-12-12-ADMIN-BULK-APPROVAL.md`.
@@ -1372,6 +1410,11 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 33, phần 2 (F1, chưa merge):**
+- `POST /api/v1/auth/avatar`: request/response không đổi (`file` multipart → `{ picture }`); `picture` nay là `${PUBLIC_GATEWAY_URL}/api/v1/media/avatars/<ObjectId>` thay cho `/uploads/avatars/<uuid>.<ext>`. Lỗi mới có thể gặp: 503 khi DB lỗi (trước đây lỗi ghi đĩa là 500).
+- **Mới** `GET /api/v1/media/avatars/:id` (công khai): 200 ảnh, 400 id sai, 404 không có, 503 DB lỗi.
+- **DB:** collection mới `avatars.files`, `avatars.chunks` trong DB Core. Không migration, không sửa dữ liệu cũ, không đổi schema `users`. Avatar cũ (`/uploads/...`, URL Google) giữ nguyên.
+
 **Phiên 32:** không đổi API/DB. Đề xuất (chưa duyệt) cho AI Nutrition: AI `POST /nutrition/analyze` (`files[]` 1..5), `POST /nutrition/recalculate`, `GET /nutrition/dishes`; BE `POST /nutrition/analyze` (`FilesInterceptor('files', 5)`, 8 MB/ảnh, rate limit), giữ `/predict-food` và `search-by-image`. Dữ liệu dinh dưỡng giai đoạn đầu lưu dạng file có version trong repo AI, không phải MongoDB. Chi tiết mục 7–8 của báo cáo.
 
 **Phiên 31:** không thêm API, không đổi schema hay DB. Admin dùng lại `PATCH /restaurants/:id/review` `{ decision: 'approve' }` (một request mỗi quán, tuần tự) và `GET /restaurants/admin/review-queue`. Contract BE: approve cần `data_quality.approve`; quán không còn chờ duyệt → 409; mỗi quyết định có một audit `RESTAURANT_REVIEW_APPROVE`.
@@ -1568,6 +1611,20 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+**Phiên 33, phần 2 (BE F1, trong `wt-be-avatar-storage`, code chưa commit):**
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npx jest apps/core-service/src/auth/avatar.controller.spec.ts` | **21/21** (HTTP thật qua supertest + multer thật; GridFS là bucket giả trong bộ nhớ): upload PNG hợp lệ, contract `{picture}`, đọc lại đúng byte + header, đọc từ app instance mới, > 5 MB → 413, HTML giả PNG / PNG khai JPEG / SVG / `.php` → 400, thiếu file → 400, không token → 403 (guard giả), 4 id sai → 400, id không có → 404, DB lỗi → 503, stream lỗi → 503, upload lỗi → avatar cũ vẫn đọc được, dọn file giữ đúng 2, không xoá khi đọc profile lỗi, không đụng file user khác/URL cũ |
+| `npx jest apps/core-service/src/auth` | 96/96 (10 suite) |
+| `npm run test:microservices` | **701/701**, 65 suite (mốc `main` 681; +21 mới, −1 test upload cũ đã chuyển) |
+| `npx tsc -p tsconfig.build.json --noEmit` | OK |
+| `npx eslint` 4 file `avatar*` + `auth.module.ts` | 0 lỗi, 0 cảnh báo |
+| ESLint file cũ đã sửa (so với `main`) | `auth.controller.ts` 4E/3W → 2E/1W; `auth.controller.spec.ts` 6E → 0; `auth-phase231-hardening.spec.ts` 4E → 0 (còn lại là lỗi cũ) |
+| `npm run build:all` | OK |
+| E2E MongoDB thật (`run-e2e.sh`, container riêng `gw-avatar-gridfs-e2e-mongo` cổng 27119, core từ `dist` cổng 3961) | **CHƯA CHẠY ĐƯỢC**: core thoát lúc khởi động `TypeError: OAuth2Strategy requires a clientID option` (env test thiếu `GOOGLE_CLIENT_ID`). Không có bước kiểm thử nào chạy. Đã xác nhận: không còn container/tiến trình, đã xoá `core.env` tạm |
+| Chưa kiểm | Restart core thật, DB tắt/bật, chunk mồ côi, CI GitHub, UI User FE thật (chỉ đối chiếu code `profile.api.ts`/`profile/page.tsx`) |
+
 **Phiên 32 (không đổi code, nên không chạy npm test/tsc/lint/build/pytest):**
 
 | Lệnh | Đối tượng | Kết quả |
@@ -1789,6 +1846,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 33, phần 2: BE nhánh `feat/avatar-gridfs-storage` (worktree `/Users/thin/Developer/Gastrowise/wt-be-avatar-storage`) tại `d8d3811`, **chưa có commit mới, chưa push, chưa có PR** (`gh api .../branches/feat/avatar-gridfs-storage` → 404). Thay đổi chỉ nằm trong working tree + bản sao lưu `.temp/avatar-gridfs-wip/s33/`. Docs: nhánh `docs/m13-3-session-handoff` (PR #5).
+
 Phiên 32: chỉ có commit tài liệu trên nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `d5d4d0d`. Không có nhánh code mới. Commit chỉ ở local: `75760b9` (`wt-be-avatar-normalization`, từ phiên 18).
 
 Phiên 31: Admin FE nhánh `feat/bulk-restaurant-approval` (worktree `/Users/thin/Developer/Gastrowise/wt-admin-bulk-approval`), commit `7806baf`, [PR #8](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/8) **MERGED** `edd6714`. Docs: nhánh `docs/m13-3-session-handoff`, commit bàn giao phiên 31 nối sau `69e5f6b` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)). Commit chưa push: chỉ `75760b9` (BE, avatar, BLOCKED).
@@ -1951,6 +2010,14 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 33, phần 2:**
+- 🟠 F1 chưa E2E, chưa push: nếu xoá worktree sẽ mất code (đã có bản sao lưu trong `.temp`, cũng nằm trong worktree đó).
+- 🟠 Dung lượng: client không nén ảnh, tối đa 5 MB/file, tối đa 2 file/user; Atlas Free 512 MB (tier production chưa xác minh). Có thể cần nén ảnh phía client hoặc giảm giới hạn (Q134).
+- 🟠 9 file avatar thật đang được **track trong git BE public** (`uploads/avatars/`): có thể là ảnh cá nhân của người dùng (Q135). Chưa sửa.
+- 🟡 File upload đã chọn nhưng không lưu profile sẽ nằm lại tới lần upload kế tiếp của user đó (tối đa 1 file chờ mỗi user).
+- 🟡 Route GET avatar đi qua `location /api/v1/` của nginx (`api_limit` 30 r/s, burst 30); trên Render không có nginx.
+- 🟡 Cảnh báo cũ: Render không xác minh; Atlas production có quyền tạo collection mới hay không chưa kiểm (user DB thường có `readWrite` trên DB nên đủ).
+
 **Phiên 32:** mọi rủi ro phiên 30/31 còn nguyên. Thêm:
 - 🔴 103 quán Cluster01 đã công khai trên production (gồm 22 thiếu giá, 8 ảnh sai) khi N11 chưa sửa và Render chạy bản cũ: có thể đang hiện giá/giờ/điện thoại do mapper tự điền. Sao lưu vẫn fail, trong khi production đang có dữ liệu thật thay đổi.
 - 🟠 License: `ultralytics` AGPL-3.0 (cả model đã fine-tune), AI repo public không có LICENSE; `react-leaflet` Hippocratic-2.1 (không phải OSI); BE/FE/Admin không có LICENSE (`UNLICENSED`/không khai báo). Không phải tư vấn pháp lý.
@@ -2131,6 +2198,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 33, phần 2) F1 chỉ đổi BE. User FE đọc `data?.data?.picture || data?.picture` rồi `PATCH /auth/profile`: không cần sửa FE. Admin/Mobile chỉ hiển thị `user.picture`. Sau khi deploy, `PUBLIC_GATEWAY_URL` trên Render phải là origin công khai của Core (hoặc gateway), nếu không URL avatar sai.
+
 - (Phiên 32) AI Nutrition N2 cần đổi cùng lúc AI (endpoint mới) → BE (proxy nhiều file, giữ `items`) → FE/Mobile (UI). N0/N1 chỉ ở AI. Gỡ `puppeteer` chỉ ở BE. Thay `react-leaflet` chỉ ở FE.
 
 - (Phiên 31) Admin #8 chỉ dùng API có sẵn từ BE #50/#54 (đã có trên Render Core đang chạy). Không phụ thuộc repo khác.
@@ -2161,6 +2230,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 33, phần 2) E2E F1 → commit/push/PR BE → người dùng review/merge → Render deploy → kiểm upload thật một lần bằng tài khoản test (không upload hàng loạt). Không phụ thuộc PR khác.
+
 0. (Phiên 32) Ưu tiên an toàn dữ liệu trước: sao lưu (người dùng cấu hình secret) → xác nhận 103 quán + N11 (BE) → issue #60. Song song, khi người dùng duyệt: hoàn tất báo cáo Free-First (chỉ đọc) → AI Nutrition N0 (PR AI riêng) → N1 → N2 (AI → BE → FE/Mobile, theo thứ tự merge đó).
 
 0. (Phiên 31) Không đổi so với phiên 30 bên dưới. Admin #8 đã merge và deploy; không còn PR code nào chờ.
@@ -2238,6 +2309,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 33, phần 2) Không đổi phương án lưu avatar (Cloudinary, dịch vụ trả phí) khi chưa được duyệt. Không upload thử hàng loạt lên production; không xoá/sửa avatar cũ hay file trong `uploads/avatars/` (đã track trong git) khi chưa có Q135. Không xoá worktree `wt-be-avatar-storage` trước khi code được push. Không đụng container `gastrowise-*` đang chạy (không phải của các phiên này). Không in giá trị trong `core.env` (script tự tạo secret ngẫu nhiên và xoá khi thoát).
+
 - (Phiên 32) Không làm lại audit AI Nutrition hay phần quét lockfile/license của Free-First. Không unpickle file `.pt` lạ ngoài ultralytics; không commit `datasets/*/labels.cache`. Không thay YOLO/Leaflet/hosting trước khi người dùng duyệt báo cáo. Không thêm dịch vụ trả phí làm dependency bắt buộc. Không đưa số liệu dinh dưỡng không có nguồn vào sản phẩm. Không nhập dữ liệu Bảng thành phần thực phẩm VN khi chưa có quyền dùng (Q119).
 
 - (Phiên 31) Không làm lại bulk approval (Admin #8 đã merge). Không thêm bulk API khi chưa có lý do mới (endpoint đơn đã đủ). Không xoá nhánh `feat/bulk-restaurant-approval` hay worktree `wt-admin-bulk-approval` khi người dùng chưa cho phép (Q116). Không dùng bulk approval trên production để duyệt quán Cluster01 thay cho duyệt thủ công.
@@ -2278,6 +2351,15 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 34, mới nhất, theo phiên 33 phần 2): hoàn tất F1.**
+1. Đọc đầu file, mục 5.31, 8, 10, 13 và `docs/session-logs/2026-12-12-FREE-FIRST-AUDIT-COMPLETE.md` mục 5.
+2. `gh`: `main` BE vẫn `d8d3811`? Có ai tạo nhánh/PR avatar chưa (`gh pr list -R maanxx/KLTN-123-GastroWise-BE`)? Nếu `main` đổi, merge `main` vào nhánh (không rebase/force) và chạy lại test.
+3. Mở `/Users/thin/Developer/Gastrowise/wt-be-avatar-storage` (nhánh `feat/avatar-gridfs-storage`). `git status` phải thấy đúng 5 file sửa + 3 file mới như mục 7. Nếu mất: `git apply .temp/avatar-gridfs-wip/s33/tracked.patch && tar xzf .temp/avatar-gridfs-wip/s33/untracked.tgz`.
+4. Chạy lại nhanh: `npx jest apps/core-service/src/auth/avatar.controller.spec.ts` (21/21), `npx tsc -p tsconfig.build.json --noEmit`, `npm run build:all`.
+5. E2E: chép `.temp/avatar-gridfs-wip/s33/run-e2e.sh` ra scratchpad, thêm vào khối `core.env` các dòng `GOOGLE_CLIENT_ID=e2e-dummy`, `GOOGLE_CLIENT_SECRET=e2e-dummy`, `BACKEND_URL=http://127.0.0.1:3961` (giá trị giả; tên biến đã kiểm trong `google.strategy.ts`), chạy `run-e2e.sh <worktree>`; nếu core vẫn không lên, đọc `core.log` (lọc dòng có secret) để thêm biến bắt buộc khác. Mục tiêu: `RESULT ... fail=0` (gồm restart core, DB tắt/bật, không chunk mồ côi, không ghi file ra đĩa). Script tự xoá container và `core.env`.
+6. Nếu đạt: `git add` từng file trong mục 7 (không `git add .`), commit `[feat]: thien store user avatars in mongodb gridfs`, push qua `https://github.com/maanxx/KLTN-123-GastroWise-BE.git` nhánh `feat/avatar-gridfs-storage`, mở PR vào `main` (đã được duyệt), ghi rõ API mới, collection mới, rủi ro dung lượng; xem CI. Không merge, không deploy.
+7. Cập nhật mục 5.31, 10, 11, 12 của file này.
+
 **Bắt đầu nhanh (phiên 34, mới nhất, theo phiên 33):**
 1. Đọc file này (đầu file, mục 5.30, 6, 18) và `docs/audit/2026-12-12-free-first-technology-audit.md` (mục 4–7).
 2. Kiểm tra bằng `gh` như phiên 33 (`main` 6 repo không đổi; PR mới; issue #60; run sao lưu). **Chạy lại `gh pr list` ngay trước khi code.** Không in URL remote.
@@ -2854,4 +2936,6 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 130. (Phiên 33) Avatar bền vững (F1): lưu trong MongoDB GridFS (không thêm dịch vụ, tốn dung lượng Atlas 512 MB, đề xuất) hay Cloudinary Free (cần tài khoản)? Có nén ảnh về kích thước nhỏ (vd. 256 px) không?
 131. (Phiên 33) Model sentiment `5CD-AI/Vietnamese-Sentiment-visobert` không khai báo license: giữ và ghi rủi ro trong báo cáo đồ án, hay khảo sát model có license rõ?
 132. (Phiên 33) Chọn license cho BE/FE/Admin/AI (đang public, không có file LICENSE; BE ghi `UNLICENSED`)? Liên quan Q118 (AGPL).
+134. (Phiên 33, phần 2) Avatar: có muốn nén/resize ảnh (phía client trước khi upload, hoặc thêm `sharp` ở BE: dependency mới, `libvips` LGPL) hay giảm giới hạn từ 5 MB xuống 1–2 MB để tiết kiệm dung lượng Atlas không?
+135. (Phiên 33, phần 2) BE repo public đang track 9 file avatar trong `uploads/avatars/` (có vẻ là ảnh người dùng thật): giữ (để URL cũ còn chạy trên Render) hay gỡ khỏi git (cần xử lý URL cũ, có thể cần xoá khỏi lịch sử)?
 133. (Phiên 33) Domain `gastrowise.app` (QR chia sẻ lịch trình trên Mobile trỏ vào đây) có thuộc nhóm không? Nếu không, QR nên chứa link gì (deep link app, hay link web Vercel)?
