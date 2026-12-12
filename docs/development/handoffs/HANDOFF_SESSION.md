@@ -1,6 +1,6 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 (cuối phiên 29: phiên chạy song song với phiên 28 đã mở **BE PR #61 trùng với #58** (Q87), CI xanh; đề xuất đóng #61 (Q102). Phần còn lại giữ nguyên như phiên 28 bên dưới.)
+Cập nhật: 2026-12-12 04:50 UTC (cuối phiên 29, bàn giao): người dùng đã merge **BE #58 (Q87), #59 (Q96), #56, #57** và **FE #18**. BE `main` `d8d3811` CI xanh 681/681. **Không còn PR code nào mở** ở BE/FE/Admin/Mobile. Còn mở: issue BE #60 (register/forgot/reset lộ email), sao lưu MongoDB theo lịch fail, Mobile dữ liệu giả (Q99), Q91, Q72, Q97, Q98, Q100.
 
 **Phiên 28 (mới nhất, 2026-12-12): BE hardening Q87 + Q96 (PASS, chờ review).**
 - **Q87:** fixture `admin` trong `owner-reviews.spec.ts` thiếu `reviews.moderate` sau #54; production đúng.
@@ -14,7 +14,17 @@ Cập nhật: 2026-12-12 (cuối phiên 29: phiên chạy song song với phiên
 - Worktree: `wt-be-q87`, `wt-be-q96` (`node_modules` là symlink sang `wt-be-demo-accounts`).
 - Chi tiết: `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
 
-**Phiên 29 (2026-12-12, chạy song song với phiên 28): Q87 làm lại, trùng #58.**
+**Phiên 29 (mới nhất, 2026-12-12): đóng PR trùng, cập nhật 3 PR theo `main`, audit sau merge (PASS).**
+- Q87: PR #61 (trùng #58) **đã đóng không merge**, xoá nhánh remote + local + worktree `wt-be-fix-owner-reviews-spec` (Q102 xong).
+- Người dùng merge #58 (`b0307fa`, 04:26 UTC). Phiên 29 merge `main` vào 3 nhánh (không rebase, không force push), mỗi nhánh chỉ thêm 1 merge commit, không conflict, không sửa code:
+  - BE #56 `37b8c40`: test reviews + owner-reviews 70/70, `test:microservices` 653/653, `tsc` OK, CI xanh;
+  - BE #57 `54604f0`: seeding 21/21, 656/656, `tsc` OK, CI xanh; rà soát an toàn seed (mục 5.26);
+  - BE #59 `c1d2942`: auth 76/76, 650/650, `tsc` OK, CI xanh; rà soát login (mục 5.26).
+- Người dùng merge FE #18 (`6459537`, 04:25 UTC), #59 (`62cf46b`, 04:34:01), #56 (`9d82550`, 04:34:27), #57 (`d8d3811`, 04:34:40).
+- Audit sau merge: tree của BE `main` `d8d3811` **trùng đúng** tree gộp local của 3 head PR (`141980c9e1`); 11 file đúng phạm vi; CI `main` success 681/681 (64 suite).
+- Chi tiết: mục 5.26 và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`, mục 6–9.
+
+**Phiên 29, phần đầu (2026-12-12, chạy song song với phiên 28): Q87 làm lại, trùng #58.**
 - Lúc khôi phục (GitHub còn như phiên 26), người dùng giao Q87. Phiên 28 đã mở #58 trước đó ít phút, nhưng phiên 29 chỉ thấy khi `gh pr create` trả số #61.
 - Worktree `wt-be-fix-owner-reviews-spec` từ `main` `d14aa27`, nhánh `fix/owner-reviews-spec-permissions`, commit `3dc533c`, [PR #61](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/61). Chỉ sửa fixture: `admin` có `permissions: ['reviews.moderate']`, user khác `[]`. `node_modules` là symlink sang clone BE (untracked).
 - Test: spec owner-reviews trước 35/36, sau 36/36; `test:microservices` 638/638 (61 suite); `npx eslint` trên file: 169 lỗi/8 cảnh báo, **giống hệt `main`** (lỗi `no-unsafe-*` có sẵn), 0 lỗi trên dòng sửa. CI #61 xanh, CLEAN.
@@ -335,6 +345,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 29 (hiện tại): Local Demo Accounts & Full Role Validation → BE hardening trước deploy, phần PR đã xong.** Mọi PR code của milestone đã merge (BE #56–#59, FE #18). Chưa đủ điều kiện deploy online: còn issue #60 (lộ email ở register/forgot/reset), sao lưu MongoDB fail, chưa xác minh Render chạy BE `main` mới, chưa có cách bootstrap super_admin production (Q100), Mobile còn dữ liệu giả (Q99).
+
 **Phiên 26 (hiện tại): Local Demo Accounts & Full Role Validation, đã kiểm thử xong.** Phân quyền đạt; lỗi dữ liệu trung thực đã có PR (BE #56, FE #18); seed có PR (BE #57). Chưa đủ điều kiện deploy online: còn Q96 (đăng nhập lộ email), Q87 (CI BE), và chờ merge.
 
 **Phiên 25 (hiện tại): Local Demo Accounts & Full Role Validation** (chuẩn bị demo và kiểm thử trước giai đoạn deploy online).
@@ -390,6 +402,8 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 29 (người dùng giao 2026-12-12, theo thứ tự):** khôi phục ngữ cảnh → Q87 (sửa spec, PR) → dọn PR trùng #61 → sau khi người dùng merge #58: cập nhật #56, #57, #59 theo `main` (merge, không rebase/force push, không mở rộng phạm vi; #59 không đụng register/forgot/reset) → audit sau khi người dùng merge → bàn giao. Không merge PR, không Atlas/production, không chạy seed.
+
 **Phiên 25:** tạo tài khoản demo cho từng vai trên DB local riêng (8 tài khoản, mật khẩu từ `GASTROWISE_DEMO_PASSWORD`, seed chạy lặp lại được, super_admin không qua đăng ký công khai). Sau đó kiểm thử thật: auth, Admin FE theo vai, owner isolation, User FE, Mobile và các luồng AI. Không deploy, không merge, không đụng production. Đổi schema/auth/bootstrap thì phải hỏi trước. Đề bài đầy đủ: `docs/session-logs/2026-12-11-LOCAL-DEMO-ACCOUNTS.md`, mục 2.
 
 **Phiên 24, phần 2 (người dùng giao 2026-12-11, sau khi merge BE #54 + #55):** xác nhận merge; đối chiếu contract Admin FE với BE `main`; kiểm tra lại; gộp 2 commit WIP + 17 mục thành `[feat]: thien implement granular admin permissions`; push; mở PR vào `main`. Không merge, không force push, không xoá worktree, không đổi repo khác, không đưa `.temp`, secret hay fixture vào commit. Nếu contract không tương thích thì dừng và báo cáo.
@@ -891,7 +905,24 @@ Còn mở:
 ## 5.25 Phiên 26: kiểm thử vai và nghiệp vụ (2026-12-11)
 Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng bộ test, PR, lỗi B1–B4/N1–N11, kết luận deploy). Tài khoản đã kiểm thử: `super_admin`, `admin_none`, `admin_analytics`, `admin_reviews`, `admin_full`, `owner_a`, `owner_b` (lưu là `owner`), `user_demo`.
 
+## 5.26 Phiên 29: Q87 trùng, cập nhật PR, audit sau merge (2026-12-12)
+- **Khôi phục:** GitHub khi đó giống hệt bàn giao `e52608d`. Một phiên Claude khác (phiên 28) chạy song song và đã mở #58/#59 trong lúc phiên 29 khôi phục; phiên 29 chỉ thấy khi `gh pr create` trả số #61. Bài học: chạy lại `gh pr list` ngay trước khi bắt đầu task.
+- **Q87 (#61, đã đóng):** commit `3dc533c` chỉ cấp `reviews.moderate` cho fixture admin (35/36 → 36/36, 638/638). #58 làm cùng việc và thêm case 403, nên #61 đóng không merge; nhánh remote xoá có `--force-with-lease=…:3dc533c`; worktree gỡ không `--force`; nhánh local xoá bằng `-D` (chưa merge, theo lệnh người dùng).
+- **Cập nhật PR theo `main` `b0307fa`:** xem trước bằng `git merge-tree` (0 conflict), merge `--no-ff`, push fast-forward qua URL sạch. Mỗi merge chỉ mang vào `owner-reviews.spec.ts` của #58.
+- **Rà soát #57 (seed demo):** từ chối `NODE_ENV=production`, URI không phải `mongodb://`, host chứa `mongodb.net`, host không phải loopback (`localhost`, `127.0.0.1`, `::1`), DB khác `gastro_core_test`/`gastro_planning_test`; **không có chế độ staging** (chặt hơn yêu cầu "local/staging", giữ nguyên). Mật khẩu chỉ từ `GASTROWISE_DEMO_PASSWORD` (≥ độ dài tối thiểu, không in), spec dùng mật khẩu ngẫu nhiên mỗi lần chạy, không có mật khẩu viết cứng. Super_admin chỉ được tạo trong DB local đó. Idempotent: upsert `$setOnInsert`, so khớp bcrypt (`keep`/`rotate`), báo `unchanged`; từ chối nếu user không phải demo trùng email/username.
+- **Rà soát #59 (login):** email không tồn tại, tài khoản không có mật khẩu (Google) và sai mật khẩu đều trả `401 Invalid credentials`, đều chạy 1 lần bcrypt (hash giả cost 10, giống mật khẩu thật ở `user.schema.ts` và `_hashData`); lỗi DB không bị đổi thành 401; trạng thái banned chỉ lộ khi đúng mật khẩu. Không đụng register/forgot/reset (issue #60).
+- **Audit sau merge:** xem mục 12, phiên 29.
+
 ## 6. Chưa hoàn thành
+**Phiên 29 (mới nhất):**
+1. Issue BE #60: `register`, `forgot-password`, `reset-password`, `reset-password-2fa` vẫn lộ email có/không, bị khoá. Cần người dùng chốt hướng (Q103), rồi PR BE, sau đó PR Web + Mobile sửa thông báo.
+2. Sao lưu MongoDB theo lịch (`mongodb-scheduled-backup.yml`) fail mỗi ngày từ 2026-12-08 (lần cuối 2026-12-11 09:34 UTC). Chưa đọc log nguyên nhân; Q6 cũ nhắc secret `BACKUP_MONGO_URI` (Q104).
+3. Mobile Q99: số điện thoại giả `0912345678`, điểm mặc định 4.8, ảnh Unsplash fallback, AI Nutri viết cứng.
+4. Chưa xác minh Render đã deploy BE `main` `d8d3811` (cần quyền probe, Q4).
+5. Q100 bootstrap super_admin production; Q91 nhãn sentiment giả khi AI tắt; Q72 owner ghim review ẩn; Q97 Copilot; Q98 model ảnh; Q92 limiter đăng nhập; Q93 `seed:demo` cũ viết cứng mật khẩu; N11 mapper BE tự điền giá/giờ/điện thoại.
+6. Không cần kiểm thử lại vai/RBAC/UI trừ khi muốn xác minh sau merge trên stack `.local-demo` (chưa chạy lại trên `main` mới).
+7. Treo từ trước: ảnh đại diện (BLOCKED, `75760b9` chỉ ở local), dataset (Q42–51), Docs #4/#6/#7/#8, AI #6 draft.
+
 **Phiên 26 (mới nhất):**
 1. Người dùng review/merge theo thứ tự: PR spec Q87 (chưa có) → BE #56 → FE #18 → BE #57.
 2. B1 (Q96): sửa đăng nhập để email không tồn tại cũng trả 401 như sai mật khẩu (đổi auth, chờ đồng ý).
@@ -1066,6 +1097,14 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 29 (đã merge vào BE `main` `d8d3811`, so với `b0307fa`):**
+- #59: `apps/core-service/src/auth/auth.service.ts`, `apps/core-service/src/auth/auth.login-enumeration.spec.ts` (mới).
+- #56: `apps/core-service/src/reviews/reviews.service.ts`, `apps/core-service/src/reviews/admin-reviews.controller.ts`, `apps/core-service/src/restaurants/restaurant-visibility.ts`, `apps/core-service/src/reviews/review-visibility.spec.ts` (mới).
+- #57: `libs/shared/src/seeding/demo-accounts.ts` + `.spec.ts`, `scripts/seeding/seed-demo-accounts.ts`, `docs/LOCAL-DEMO-ACCOUNTS.md` (mới), `package.json` (script `seed:demo-accounts`).
+- #58 (trước đó): `apps/core-service/src/owner-reviews/owner-reviews.spec.ts`.
+- Code do phiên 29 viết: chỉ `3dc533c` (#61, đã đóng, không vào `main`) và 3 merge commit `37b8c40`, `54604f0`, `c1d2942` (không đổi nội dung PR).
+- FE #18 (merge `6459537`): trang và thẻ quán chỉ hiện dữ liệu thật (phiên 26).
+
 **Phiên 25 (BE, chưa commit, `wt-be-demo-accounts` trên `d14aa27`):**
 - `??` `libs/shared/src/seeding/demo-accounts.ts`, `libs/shared/src/seeding/demo-accounts.spec.ts`, `scripts/seeding/seed-demo-accounts.ts`;
 - `M` `package.json` (thêm `seed:demo-accounts`).
@@ -1223,6 +1262,13 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 29 (nay trên BE `main` `d8d3811`):**
+- `POST /auth/login`: email không tồn tại / tài khoản không có mật khẩu / sai mật khẩu → cùng `401 Invalid credentials` (trước: 404 kèm email, 500 với tài khoản Google). Banned → 403 chỉ khi đúng mật khẩu.
+- `GET /reviews`, `GET /reviews/all`, `GET /reviews/restaurant/:id` (công khai): chỉ trả review không ở trạng thái `hidden`/`pending`, bỏ qua `?status`; `/reviews/all` bỏ review của quán chưa xác minh (`pending`, `requiresManualReview`, `reviewStatus: rejected`), `limit` tối đa 100; `/reviews/restaurant/:id` trả 404 cho quán không tồn tại/chưa xác minh, `[]` khi không có review (bỏ `generateFallbackReviews`).
+- `GET /admin/reviews` (`reviews.read`) vẫn thấy mọi trạng thái.
+- Script `npm run seed:demo-accounts` (chỉ DB loopback `gastro_core_test`/`gastro_planning_test`). Không đổi schema; user demo có thêm field `isDemo`, `demoBatchId`.
+- Không có migration; không chạm Atlas/production.
+
 **Phiên 25:** không đổi API hay schema. Seed ghi vào Mongo Docker local `gw-demo-mongo` (volume `gw-demo-mongo-data`, DB `gastro_core_test`/`gastro_planning_test`).
 - User demo có thêm field `isDemo`, `demoBatchId`. Đây là dữ liệu thêm, không đổi schema; Mongoose bỏ qua khi đọc.
 - Không chạm Atlas, Render hay production.
@@ -1317,6 +1363,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 29, người dùng) Giữ #58, đóng #61 không merge, xoá nhánh và worktree của #61 (Q102). Merge #58 rồi #59/#56/#57 và FE #18 (người dùng tự merge). Cập nhật PR bằng merge `main` vào nhánh, không rebase/force push, không mở PR thay thế.
+- (Phiên 29, người dùng) #59 chỉ sửa login; register/forgot/reset cần task riêng (issue #60).
+- (Phiên 29, Claude) Seed demo giữ **chỉ local** (không thêm chế độ staging), vì chặt hơn yêu cầu.
+
 - (Phiên 25, người dùng) Tài khoản demo theo bảng 8 vai; mật khẩu chỉ từ `GASTROWISE_DEMO_PASSWORD`; chỉ DB local; không deploy, không merge; đổi schema/auth/bootstrap phải báo trước.
 - (Phiên 25, Claude) Owner demo lưu `role: 'owner'` (schema không nhận `restaurant_owner`). Super_admin tạo bằng seed ghi thẳng DB local (không có bootstrap nào khác, không đổi code auth). Thêm 3 tài khoản `reviewer_1..3` (vai `user`) làm tác giả review cho dữ liệu owner. `admin_full` = toàn bộ 22 quyền. Review seed không gán nhãn sentiment.
 - (Phiên 24, phần 2, người dùng) Merge BE #54 + #55; cho phép gộp commit, push và mở PR Admin FE (trả lời Q82). PR mở dạng Ready vì BE đã merge (Q86 coi như đã giải quyết). Không merge PR, không force push, không đổi repo khác.
@@ -1384,6 +1434,26 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+
+| (Phiên 29) Lệnh | Nhánh / commit | Kết quả |
+|---|---|---|
+| `npx jest apps/core-service/src/owner-reviews` | `d14aa27` (trước sửa) / `3dc533c` | 35/36 / **36/36** |
+| `npm run test:microservices` | `3dc533c` (#61) | 638/638 |
+| `npx eslint owner-reviews.spec.ts` | `d14aa27` và `3dc533c` | 169 lỗi / 8 cảnh báo, giống hệt (nợ `no-unsafe-*` có sẵn; ESLint trong CI chỉ advisory) |
+| `npx jest apps/core-service/src/reviews apps/core-service/src/owner-reviews` | #56 `37b8c40` | 70/70 |
+| `npm run test:microservices` | #56 `37b8c40` | 653/653 (62 suite) |
+| `npx jest libs/shared/src/seeding` | #57 `54604f0` | 21/21 |
+| `npm run test:microservices` | #57 `54604f0` | 656/656 |
+| `npx jest apps/core-service/src/auth` | #59 `c1d2942` | 76/76 |
+| `npm run test:microservices` | #59 `c1d2942` | 650/650 |
+| `npx tsc -p tsconfig.build.json --noEmit` | cả 3 nhánh | 0 lỗi |
+| `git merge-tree` chéo 3 nhánh | | 0 conflict |
+| CI GitHub | #61, #56, #57, #59 | success, CLEAN |
+| CI BE `main` | `d8d3811` | **success, 681/681** (64 suite); `62cf46b` success; `9d82550` cancelled (bị run mới thay thế) |
+| CI FE `main` | `6459537` | success |
+
+Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với `main` mới (dựa vào kết quả phiên 26 + unit/HTTP spec), `npm run build:all` (CI đã chạy), Render/production, Mobile với BE mới.
+
 
 | (Phiên 25) Hạng mục | Kết quả | Ghi chú |
 |---|---|---|
@@ -1567,6 +1637,13 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 
 | Repo | Branch | Commit | PR |
 |---|---|---|---|
+| **BE (phiên 29)** | `fix/q96-prevent-email-enumeration` (`wt-be-q96`) | `c1d2942` (merge `main`) | [#59](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/59) **MERGED** `62cf46b` |
+| **BE (phiên 29)** | `fix/public-review-visibility` (`wt-be-review-visibility`) | `37b8c40` (merge `main`) | [#56](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/56) **MERGED** `9d82550` |
+| **BE (phiên 29)** | `feat/local-demo-accounts` (`wt-be-demo-accounts`) | `54604f0` (merge `main`) | [#57](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/57) **MERGED** `d8d3811` |
+| **BE (phiên 28)** | `fix/q87-owner-reviews-ci` (`wt-be-q87`) | `597e757` | [#58](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/58) **MERGED** `b0307fa` |
+| **BE (phiên 29)** | `fix/owner-reviews-spec-permissions` (đã xoá cả remote/local/worktree) | `3dc533c` | [#61](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/61) **CLOSED** không merge |
+| **FE (phiên 26)** | `fix/honest-restaurant-detail` (`wt-fe-honest-detail`) | `e30cbae` | [#18](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/18) **MERGED** `6459537` |
+| **Docs (phiên 29)** | `docs/m13-3-session-handoff` (`wt-docs-m13-3`) | xem mục 12 | [Docs #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5) mở |
 | **BE (phiên 25)** | `feat/local-demo-accounts` (worktree `wt-be-demo-accounts`, từ `d14aa27`) | **chưa commit** (4 mục) | chưa có; GitHub 404 |
 | **Admin/FE/Mobile/AI (phiên 25)** | detached `main` (`wt-demo-admin` `003aee2`, `wt-demo-fe` `d9d6c90`, `wt-demo-mobile` `5019d76`, `wt-demo-ai` `9932854`) | sạch | không có |
 | **Admin FE (phiên 24, phần 2)** | `feat/granular-admin-permissions` (worktree `wt-admin-rbac`, sạch) | **`510ac8e`** (cha `2ae18ed`), đã push | [Admin FE PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/7) mở, CI xanh, chưa merge |
@@ -1627,6 +1704,17 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 29 (audit lúc bàn giao, 2026-12-12 04:48 UTC):
+- `main`: BE `d8d3811` (CI success 681/681), FE `6459537` (CI success), Admin `003aee2` (success), Mobile `5019d76` (success), AI `9932854` (success), Docs `74d7ea5`.
+- Người dùng merge (0 review formal): FE #18 04:25:29, BE #58 04:26:02, #59 04:34:01, #56 04:34:27, #57 04:34:40 UTC. #61 đóng 04:23:33.
+- PR mở: **không có PR code nào** ở BE/FE/Admin/Mobile. AI #6 (draft), Docs #4, #5, #6, #7, #8.
+- Issue BE mở: #60 (lộ email ở register/forgot/reset, 0 comment), #9 (refactor microservices, cũ).
+- Nhánh remote đã merge còn giữ (`delete_branch_on_merge=false`): `fix/public-review-visibility`, `feat/local-demo-accounts`, `fix/q96-prevent-email-enumeration`, `fix/q87-owner-reviews-ci`. Chưa xoá (chờ người dùng).
+- Local: 6 clone + 31 worktree đều sạch (chỉ symlink `node_modules`/file ignore). Chỉ 2 HEAD không có trên GitHub: BE `feat/restaurant-avatar-normalization` `75760b9` (phiên 18, task BLOCKED, **nguy cơ mất nếu xoá worktree**) và `wt-be-e2e-rbac-owner` `f8400e2` (bản gộp E2E tạm, tree trùng `d14aa27`, không có code riêng).
+- Clone chính đứng ở nhánh/commit cũ (BE `feature/phase-2-3-1-auth-hardening`, Admin `feat/phase-2-2-rbac-alignment`, Docs `docs/m13-product-gap-audit`…), tất cả đã có trên GitHub; không checkout lại.
+- Docker: `gastrowise-*` (5 container) đang chạy, không do Claude khởi động, không đụng. Volume `gw-demo-mongo-data` còn giữ; stack `.local-demo` tắt.
+
+
 Phiên 25 (audit lúc bàn giao, 2026-12-11):
 - [Admin FE PR #7](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/7) **MERGED** 08:18:36 UTC (0 review). Admin `main` `003aee2`, CI success, Vercel Production 08:19 UTC.
 - `main`: BE `d14aa27` (CI failure, Q87), FE `d9d6c90`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. PR mở: AI #6 (draft), Docs #4–#8. Không có PR code nào đang mở.
@@ -1695,6 +1783,16 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 29 (đã giải quyết: B1/Q96 → #59, B2 → #56, B3 → FE #18, B4/Q87 → #58; F2 → #56):**
+- **Bảo mật:** issue #60, register/forgot/reset/reset-2fa vẫn cho dò email đã đăng ký hoặc bị khoá (rate limit 5/15 phút chỉ làm chậm).
+- **Vận hành:** sao lưu MongoDB theo lịch fail mỗi ngày từ 2026-12-08, nghĩa là không có bản sao lưu tự động gần đây.
+- **Credential:** `origin` của 5 clone (BE, FE, Admin-FE, Mobile, AI) **vẫn nhúng token GitHub** dạng chữ thường (kiểm bằng regex, không in). Đề xuất thu hồi token và đặt lại remote (Q6). Docs `origin` sạch.
+- **Deploy:** chưa biết Render đã chạy BE `main` `d8d3811` chưa; Admin Production đã gọi `/admin/*`, FE Production đã dùng contract review mới.
+- **Dữ liệu giả còn lại:** Mobile (Q99), mapper BE tự điền giá/giờ/điện thoại (N11), nhãn sentiment theo từ khoá lưu như AI (Q91), `seed:demo` cũ viết cứng mật khẩu và có chế độ Atlas staging (Q93).
+- **Quy trình:** hai phiên Claude chạy song song cùng repo đã tạo PR trùng (#61). Trước mỗi task phải `gh pr list` lại.
+- **Mất code:** `75760b9` (ảnh đại diện) chỉ có ở local.
+
+
 00000000000000000. **Phiên 25:**
    - Code seed chỉ có ở local, chưa commit. Không `checkout`/`reset`/`stash`/`clean` trong `wt-be-demo-accounts`. Sao lưu ở `.temp/demo-accounts-wip/s25/`.
    - **F2 (cần xác minh, có thể là lỗi bảo mật):** `GET /reviews/all` không có guard, nhận `?status=hidden`, có thể lộ review bị ẩn cho người chưa đăng nhập.
@@ -1840,6 +1938,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 29) Issue #60 cần đổi BE trước, rồi Web (`src/app/(auth)/forgot-password/page.tsx`) và Mobile (`src/app/(auth)/forgot-password.tsx`) vì thông báo lỗi hiện ra cho người dùng. FE #18 phụ thuộc #56 (đã merge cả hai). Mobile Q99 độc lập với BE.
 - (Phiên 25) Seed tài khoản demo nằm trong BE, độc lập với repo khác. Kiểm thử UI cần build Admin/FE trỏ về proxy demo (3940/3950). AI cần image `gw-demo-ai` từ AI `main`.
 - (Phiên 24, phần 2) BE #54 + #55 đã merge, nên Admin FE PR #7 chỉ còn phụ thuộc vào việc deploy BE `main`. Bộ E2E cần bản gộp nay có thể dựng thẳng từ BE `main`.
 - (Phiên 24) Không đổi so với phiên 23.
@@ -1863,6 +1962,12 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 29) Thứ tự đề xuất:
+   1. Người dùng chốt hướng issue #60 (Q103) → PR BE → PR Web + Mobile (sau khi BE merge hoặc cùng lúc, giữ tương thích).
+   2. Song song (chỉ đọc): đọc log workflow sao lưu để tìm nguyên nhân (Q104).
+   3. Mobile Q99 (PR Mobile riêng).
+   4. Trước deploy: xác minh Render chạy `main` mới (Q4), bootstrap super_admin production (Q100), thu hồi token trong remote (Q6).
+
 00000000000000000. (Phiên 25) Thứ tự đề xuất:
    1. Hoàn tất kiểm thử local (mục 6, phiên 25), rồi PR BE `feat/local-demo-accounts` (không merge).
    2. Nếu F2 xác nhận là lộ dữ liệu: PR BE riêng thêm guard cho `GET /reviews/all` (cần người dùng đồng ý, Q90).
@@ -1920,6 +2025,7 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 29) Không làm lại Q87/Q96/#56/#57/FE #18 (đã merge). Không mở lại #61. Không xoá nhánh remote đã merge hay worktree khi người dùng chưa cho phép. Không xoá `wt-be-avatar-normalization` (`75760b9` chỉ ở local). Không bắt đầu task khi chưa `gh pr list` lại (có thể có phiên Claude khác chạy song song). Không chạy `git remote -v`; push qua `https://github.com/<owner>/<repo>.git`. Không in `~/.config/gastrowise/demo-password.env`.
 - (Phiên 25) Không chạy `seed:demo-accounts` hay `seed.sh` nhắm vào Atlas, Render hoặc DB không phải loopback (guard đã chặn; không nới guard). Không in hay commit `.local-demo/env.sh`, mật khẩu demo, token. Không dùng port 8080 hay container `gastrowise-*` cho stack demo. Không làm lại khảo sát auth/bootstrap, code seed hay build worktree (đã xong). Không sửa kỳ vọng bảo mật trong `api_test.py` cho khớp lỗi. Không push hay mở PR BE khi người dùng chưa đồng ý (Q88).
 - (Phiên 24, phần 2) Không merge Admin FE PR #7. Không force push nhánh `feat/granular-admin-permissions` (đã có PR). Không làm lại việc gộp commit hay đối chiếu contract (đã xong). Không sửa BE `main` hay spec của #55 khi chưa có Q87.
 - (Phiên 24) Không chạy lại hay viết lại E2E khi code và head BE không đổi (đã đạt: API 46/46, Edge 63/63). Không push hay mở PR Admin FE khi người dùng chưa xác nhận Q82. Không `git add .` khi commit (chỉ 17 mục ở mục 7). Không commit thư mục `.temp/`. Không xoá `wt-be-e2e-rbac-owner` khi chưa có Q83.
@@ -1953,6 +2059,17 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 30, mới nhất, theo phiên 29):**
+1. Đọc file này (mục đầu, 6, 13, 17, 18) và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 29: BE `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mở mới, issue #60, workflow sao lưu. **Chạy `gh pr list` lại ngay trước khi code** (có thể có phiên khác).
+3. Không có code nào đang dở. Mọi worktree sạch. Task mới tạo worktree mới từ `main` mới nhất, đường dẫn tuyệt đối `/Users/thin/Developer/Gastrowise/wt-<repo>-<task>`, `node_modules` symlink sang `KLTN-123-GastroWise-BE/node_modules` (lockfile trùng `main`, kiểm `git diff --quiet <main> -- package-lock.json` trước).
+4. Task đề xuất (chờ người dùng chọn):
+   - **(a) Issue #60** (cần Q103): BE `auth.service.ts` (`forgotPassword`, `resetPassword`, `resetPassword2fa`, `register`), rate limit giữ nguyên; spec theo mẫu `auth.login-enumeration.spec.ts` (service + HTTP); sau đó Web/Mobile đổi thông báo.
+   - **(b) Sao lưu MongoDB** (chỉ đọc): `gh run view <id> --log-failed` của `Scheduled MongoDB Encrypted Backup`; không chạy lại, không đụng Atlas, không in secret.
+   - **(c) Mobile Q99**: worktree từ Mobile `main`, bỏ số điện thoại giả/điểm 4.8/Unsplash như FE #18; `npm test` (mốc 56/56).
+5. Kiểm thử BE: `npm run test:microservices` (mốc `main` 681/681), `npx tsc -p tsconfig.build.json --noEmit`, `npx eslint <file>` (không `npm run lint`, có `--fix`; ESLint CI chỉ advisory).
+
+
 **Bắt đầu nhanh (phiên 29, mới nhất, theo phiên 28):**
 1. Đọc file này và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
 2. `gh`:
@@ -2441,7 +2558,11 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 99. (Phiên 26) Mobile: số điện thoại giả `0912345678`, điểm mặc định 4.8, ảnh Unsplash fallback. Có mở PR Mobile bỏ các giá trị này (giống FE #18) không?
 (Phiên 28: Q87 → PR #58, Q96 → PR #59, đã xong phần code; chờ review/merge.)
 101. (Phiên 28) Issue #60: forgot/reset password và register vẫn lộ email. Có muốn đổi sang trả lời chung ("nếu email tồn tại, mã đã được gửi"), chấp nhận thay đổi UX trên Web/Mobile không?
-102. (Phiên 29) BE PR #61 trùng PR #58 (cùng sửa Q87; #58 có thêm test phủ định). Cho đóng #61 không merge, xoá nhánh `fix/owner-reviews-spec-permissions` và worktree `wt-be-fix-owner-reviews-spec` không?
+102. (Phiên 29) BE PR #61 trùng PR #58 (cùng sửa Q87; #58 có thêm test phủ định). Cho đóng #61 không merge, xoá nhánh `fix/owner-reviews-spec-permissions` và worktree `wt-be-fix-owner-reviews-spec` không? **Đã trả lời (phiên 29): đóng #61, đã xoá nhánh + worktree.**
+103. (Phiên 29) Issue #60: đồng ý hướng (1) `forgot-password` luôn 200 "nếu email đã đăng ký, mã đã được gửi"; (2) `reset-password`/`reset-password-2fa` trả chung "email hoặc mã không hợp lệ" (kể cả banned, chưa bật 2FA); (3) `register` giữ thông báo trong PR này (đổi sang xác minh email là task khác)? PR BE trước, Web + Mobile sau?
+104. (Phiên 29) Cho đọc log workflow `Scheduled MongoDB Encrypted Backup` để tìm nguyên nhân fail (chỉ đọc, không chạy lại)? Secret `BACKUP_MONGO_URI` (Q6) đã được cấu hình chưa?
+105. (Phiên 29) Xoá 4 nhánh remote BE đã merge (`fix/public-review-visibility`, `feat/local-demo-accounts`, `fix/q96-prevent-email-enumeration`, `fix/q87-owner-reviews-ci`) và các worktree tương ứng? (Không xoá `wt-be-avatar-normalization`.)
+(Phiên 29: Q87 → #58 merged, Q96 → #59 merged, Q90/F2 → #56 merged.)
 100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?

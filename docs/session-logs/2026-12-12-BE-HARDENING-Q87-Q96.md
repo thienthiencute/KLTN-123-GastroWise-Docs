@@ -88,3 +88,28 @@ Câu hỏi còn mở:
 | CI #61 (push + pull_request) | success, CLEAN |
 
 - So với #58: #58 có cùng cách cấp quyền và thêm user `adminNoModerate` + case 403 (639/639). #58 tốt hơn → đề xuất merge #58, đóng #61 (Q102). Chưa đóng PR, chưa xoá nhánh/worktree.
+
+## 7. Phiên 29: cập nhật #56, #57, #59 theo `main` sau khi #58 merge
+- Người dùng đóng #61 (theo Q102): đã xác nhận #58 trước (head `597e757`, chỉ sửa spec, CI 639/639, CLEAN); đóng #61 kèm comment; xoá nhánh remote có lease `3dc533c`; xoá symlink `node_modules` rồi `git worktree remove` (không `--force`); `git branch -d` từ chối (chưa merge) → `-D` theo lệnh.
+- Người dùng merge #58 → `main` `b0307fa`. Kiểm tra trước: 3 worktree sạch, head = head PR, không phiên khác đang sửa. `git merge-tree`: 0 conflict.
+- Mỗi nhánh: `git merge --no-ff b0307fa` (1 file `owner-reviews.spec.ts`), test, `tsc -p tsconfig.build.json --noEmit` (giống CI), push fast-forward qua URL sạch:
+
+| PR | Merge commit | Test liên quan | `test:microservices` | CI |
+|---|---|---|---|---|
+| #56 | `37b8c40` | reviews + owner-reviews 70/70 | 653/653 | success |
+| #57 | `54604f0` | seeding 21/21 | 656/656 | success |
+| #59 | `c1d2942` | auth 76/76 | 650/650 | success |
+
+- Rà soát an toàn #57 và login #59: xem HANDOFF mục 5.26. Không sửa code.
+
+## 8. Phiên 29: audit sau khi người dùng merge
+- FE #18 `6459537` (04:25:29), BE #59 `62cf46b` (04:34:01), #56 `9d82550` (04:34:27), #57 `d8d3811` (04:34:40), merge bởi chủ repo.
+- BE `main` `d8d3811` chứa cả 3 head; tree `141980c9e1` trùng đúng tree gộp local `b0307fa` + 3 head → không có thay đổi lạ. 11 file đúng phạm vi.
+- CI `main`: `d8d3811` success 681/681 (64 suite); `9d82550` cancelled vì bị thay thế.
+- Không còn PR code mở. Issue #60 mở, 0 comment.
+
+## 9. Phiên 29: bàn giao
+- Audit 6 repo + 31 worktree: tất cả sạch; chỉ `75760b9` (ảnh đại diện) và `f8400e2` (E2E tạm, không có code riêng) không có trên GitHub.
+- 5 clone vẫn có token trong `origin` (Q6). Sao lưu MongoDB fail lần cuối 2026-12-11.
+- Kết quả phân loại: Q87 PASS (#58), Q96 PASS (#59), #56 PASS, #57 PASS WITH CONDITIONS (chưa chạy lại trên Mongo thật sau merge, dựa vào phiên 25–26 + 21/21), cập nhật PR PASS, audit PASS; task tổng "chuẩn bị deploy" PARTIAL (issue #60, sao lưu, Render, Q99, Q100).
+- Câu hỏi mới: Q103 (hướng sửa #60), Q104 (log sao lưu), Q105 (xoá nhánh đã merge).
