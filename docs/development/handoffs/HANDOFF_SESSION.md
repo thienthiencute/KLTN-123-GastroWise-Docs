@@ -1,6 +1,26 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-12 04:50 UTC (cuối phiên 29, bàn giao): người dùng đã merge **BE #58 (Q87), #59 (Q96), #56, #57** và **FE #18**. BE `main` `d8d3811` CI xanh 681/681. **Không còn PR code nào mở** ở BE/FE/Admin/Mobile. Còn mở: issue BE #60 (register/forgot/reset lộ email), sao lưu MongoDB theo lịch fail, Mobile dữ liệu giả (Q99), Q91, Q72, Q97, Q98, Q100.
+Cập nhật: 2026-12-12 05:40 UTC (cuối phiên 30, bàn giao): phiên 30 chỉ audit, **không đổi code**. GitHub giống hệt cuối phiên 29 (BE `main` `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`; không có PR code mở). Kết luận: **NOT READY FOR PRODUCTION DEPLOYMENT**. Render Core vẫn chạy bản cũ (khoảng `d14aa27`). Web production hiện 30 quán seed demo. Sao lưu không có secret nào. 178 quán Cluster01 thật vẫn quarantine.
+
+Trước phiên 30: 2026-12-12 04:50 UTC (cuối phiên 29, bàn giao): người dùng đã merge **BE #58 (Q87), #59 (Q96), #56, #57** và **FE #18**. BE `main` `d8d3811` CI xanh 681/681. **Không còn PR code nào mở** ở BE/FE/Admin/Mobile. Còn mở: issue BE #60 (register/forgot/reset lộ email), sao lưu MongoDB theo lịch fail, Mobile dữ liệu giả (Q99), Q91, Q72, Q97, Q98, Q100.
+
+**Phiên 30 (mới nhất, 2026-12-12): 3 audit chỉ đọc (PASS WITH CONDITIONS), không đổi code.**
+- **Deployment:**
+  - Render Core có #54/#55 nhưng **chưa có #56** (`GET /api/v1/reviews/restaurant/000000000000000000000000` vẫn trả 5 review bịa), nên đang chạy khoảng `d14aa27`/`b0307fa`, không phải `d8d3811`.
+  - AI luôn `degraded` (fallback `nearby`).
+  - Vercel FE `6459537` và Admin `003aee2` khớp `main`.
+  - EAS: không có biến môi trường, không có channel; update `preview` khoảng 07/12.
+  - Sao lưu fail vì `BACKUP_MONGO_URI` không có; repo và environment `production-backup` **không có secret nào**; restore drill cũng fail.
+- **Demo trên User Web:**
+  - 30/31 quán công khai là seed `seed:demo` M10.3 ("(Demo)", `isDemo`, batch `m10-3-demo-seed-20261203`), kèm 120 review demo; mọi mục gợi ý 100% demo.
+  - BE `main` `publicVisibilityFilter` **không lọc `isDemo`**; mapper tự điền giá trị (N11).
+  - FE có nội dung giả: favorites viết cứng, giỏ hàng/đặt đơn giả, đặt bàn giả, "178+ Quán"/"4.9 AI Rating", trang pháp lý "placeholder".
+- **Dữ liệu thật** (không có Atlas, dùng archive local, SHA khớp):
+  - 178 quán Cluster01 đều quarantine: A 111 sẵn sàng duyệt thủ công, B 46 thiếu giá, C 21 ảnh sai.
+  - 0 món thật; 760 review Foody (nội dung của bên thứ ba).
+  - Danh sách: `docs/audit/2026-12-12-cluster01-readiness.csv`.
+- **Phát hiện:** quán "Mì Vịt Tiềm Minh Mẫn" tạo trên production lúc 04:10 UTC hôm nay, không rõ nguồn. Có thể production đang dùng DB staging (chưa xác minh).
+- Chi tiết: mục 5.27 và `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md`.
 
 **Phiên 28 (mới nhất, 2026-12-12): BE hardening Q87 + Q96 (PASS, chờ review).**
 - **Q87:** fixture `admin` trong `owner-reviews.spec.ts` thiếu `reviews.moderate` sau #54; production đúng.
@@ -345,6 +365,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 30 (hiện tại): chuẩn bị deploy production (audit).** Kết luận NOT READY. Thứ tự gợi ý: sao lưu → issue #60 → ẩn demo + N11 (BE) → dọn nội dung giả (FE) → đưa dữ liệu thật lên (Atlas chỉ đọc, import quarantine, duyệt thủ công) → redeploy. Chưa có task code nào bắt đầu.
+
 **Phiên 29 (hiện tại): Local Demo Accounts & Full Role Validation → BE hardening trước deploy, phần PR đã xong.** Mọi PR code của milestone đã merge (BE #56–#59, FE #18). Chưa đủ điều kiện deploy online: còn issue #60 (lộ email ở register/forgot/reset), sao lưu MongoDB fail, chưa xác minh Render chạy BE `main` mới, chưa có cách bootstrap super_admin production (Q100), Mobile còn dữ liệu giả (Q99).
 
 **Phiên 26 (hiện tại): Local Demo Accounts & Full Role Validation, đã kiểm thử xong.** Phân quyền đạt; lỗi dữ liệu trung thực đã có PR (BE #56, FE #18); seed có PR (BE #57). Chưa đủ điều kiện deploy online: còn Q96 (đăng nhập lộ email), Q87 (CI BE), và chờ merge.
@@ -402,6 +424,8 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 30 (người dùng giao 2026-12-12, theo thứ tự, mỗi task chỉ audit và lập kế hoạch):** (1) khôi phục ngữ cảnh; (2) audit toàn bộ deployment trước khi redeploy; (3) "Remove Demo Content from User Web", giai đoạn audit + kế hoạch; (4) "Real Data Readiness Audit" cho 178 quán Cluster01; (5) bàn giao. Mọi task đều cấm sửa code, tạo branch hay worktree, commit code, deploy, ghi DB.
+
 **Phiên 29 (người dùng giao 2026-12-12, theo thứ tự):** khôi phục ngữ cảnh → Q87 (sửa spec, PR) → dọn PR trùng #61 → sau khi người dùng merge #58: cập nhật #56, #57, #59 theo `main` (merge, không rebase/force push, không mở rộng phạm vi; #59 không đụng register/forgot/reset) → audit sau khi người dùng merge → bàn giao. Không merge PR, không Atlas/production, không chạy seed.
 
 **Phiên 25:** tạo tài khoản demo cho từng vai trên DB local riêng (8 tài khoản, mật khẩu từ `GASTROWISE_DEMO_PASSWORD`, seed chạy lặp lại được, super_admin không qua đăng ký công khai). Sau đó kiểm thử thật: auth, Admin FE theo vai, owner isolation, User FE, Mobile và các luồng AI. Không deploy, không merge, không đụng production. Đổi schema/auth/bootstrap thì phải hỏi trước. Đề bài đầy đủ: `docs/session-logs/2026-12-11-LOCAL-DEMO-ACCOUNTS.md`, mục 2.
@@ -913,7 +937,22 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Rà soát #59 (login):** email không tồn tại, tài khoản không có mật khẩu (Google) và sai mật khẩu đều trả `401 Invalid credentials`, đều chạy 1 lần bcrypt (hash giả cost 10, giống mật khẩu thật ở `user.schema.ts` và `_hashData`); lỗi DB không bị đổi thành 401; trạng thái banned chỉ lộ khi đúng mật khẩu. Không đụng register/forgot/reset (issue #60).
 - **Audit sau merge:** xem mục 12, phiên 29.
 
+## 5.27 Phiên 30: audit deployment, demo, dữ liệu thật (2026-12-12)
+- Deployment (PASS WITH CONDITIONS): bảng commit đang chạy, biến môi trường, sao lưu. Log mục 2.
+- Demo User Web (PASS WITH CONDITIONS): nguồn dữ liệu demo, danh sách file FE, kế hoạch PR BE + PR FE. Log mục 3.
+- Dữ liệu thật (PASS WITH CONDITIONS, không có Atlas): phân nhóm 178 quán, archive, ước tính. Log mục 4. CSV `docs/audit/2026-12-12-cluster01-readiness.csv` (cột `group`, `legacy_id`, `externalSourceId`, `tenQuan`, `avatar_class`, `gaps`, `soft_missing`, `status`, `quarantineReason`).
+- Không làm lại 3 audit này. Chỉ chạy lại các phép đo (mục 17) để xác nhận sau khi có thay đổi.
+
 ## 6. Chưa hoàn thành
+**Phiên 30 (mới nhất):**
+1. **Sao lưu (chặn):** cấu hình secret `BACKUP_MONGO_URI`, `BACKUP_ENCRYPTION_PASSPHRASE`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` trong environment `production-backup` (người dùng làm). Sau đó chạy tay một lần và chạy restore drill.
+2. **Issue #60 (chặn):** chờ Q103.
+3. **Render Core chưa chạy `d8d3811`:** người dùng xem dashboard Render (auto-deploy, log build).
+4. **Ẩn demo + N11 (PR BE):** kế hoạch ở log mục 3.3, chờ Q106–Q109.
+5. **Dọn nội dung giả trên FE (PR FE):** kế hoạch ở log mục 3.3, chờ Q107–Q109.
+6. **Dữ liệu thật:** cần Atlas chỉ đọc (Q110) → dry-run → import quarantine → duyệt thủ công (Q111–Q113).
+7. Q100 bootstrap super_admin; EAS env và channel (Q14); AI degraded (Q15, cần URL/key Modal); Mobile Q99.
+
 **Phiên 29 (mới nhất):**
 1. Issue BE #60: `register`, `forgot-password`, `reset-password`, `reset-password-2fa` vẫn lộ email có/không, bị khoá. Cần người dùng chốt hướng (Q103), rồi PR BE, sau đó PR Web + Mobile sửa thông báo.
 2. Sao lưu MongoDB theo lịch (`mongodb-scheduled-backup.yml`) fail mỗi ngày từ 2026-12-08 (lần cuối 2026-12-11 09:34 UTC). Chưa đọc log nguyên nhân; Q6 cũ nhắc secret `BACKUP_MONGO_URI` (Q104).
@@ -1097,6 +1136,8 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 30:** không đổi code ở repo nào. Docs (nhánh `docs/m13-3-session-handoff`): sửa `docs/development/handoffs/HANDOFF_SESSION.md`, thêm `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md` và `docs/audit/2026-12-12-cluster01-readiness.csv`.
+
 **Phiên 29 (đã merge vào BE `main` `d8d3811`, so với `b0307fa`):**
 - #59: `apps/core-service/src/auth/auth.service.ts`, `apps/core-service/src/auth/auth.login-enumeration.spec.ts` (mới).
 - #56: `apps/core-service/src/reviews/reviews.service.ts`, `apps/core-service/src/reviews/admin-reviews.controller.ts`, `apps/core-service/src/restaurants/restaurant-visibility.ts`, `apps/core-service/src/reviews/review-visibility.spec.ts` (mới).
@@ -1262,6 +1303,17 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 30 (không thay đổi, chỉ đo):**
+- Endpoint công khai đang trả demo: `GET /restaurants`, `/restaurants/:id`, `/restaurants/:id/dishes`, `/reviews/restaurant/:id`, `/recommendations/food`, `/restaurants/recommended`, `/restaurants/weather-recommend`, `POST /restaurants/chat`, `POST /restaurants/search-by-image`. Collection: `restaurants`, `menu_items`, `reviews`, `users` (core), `itineraries` (planning).
+- Dấu hiệu demo: `isDemo: true`, `externalSource: 'gastrowise_demo'`, `ingestionBatchId: 'm10-3-demo-seed-20261203'`, tên có "(Demo)". Dữ liệu thật: `externalSource: 'foody_shopeefood'`, quarantine `status: closed` + `requiresManualReview: true` + `quarantineReason: MISSING_UPSTREAM_STATUS`.
+- Tên biến môi trường cần có (theo code, chưa xác minh trên nền tảng):
+  - Core: `MONGODB_URI`, `CORE_DB_NAME`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `AUTH_ENCRYPTION_KEY`, `INTERNAL_SERVICE_KEY`, `INTERNAL_AI_KEY`, `AI_SERVICE_URL`, `FRONTEND_URL`, `BACKEND_URL`, `PUBLIC_GATEWAY_URL`, `GOOGLE_CLIENT_ID/SECRET`, `GEMINI_API_KEY`, `SMTP_HOST/PORT/USER/PASS`, `REDIS_URL`, `NODE_ENV`, `PORT`;
+  - Planning: `MONGODB_URI`, `PLANNING_DB_NAME`, `JWT_SECRET`, `CORE_SERVICE_URL`, `AI_SERVICE_URL`, `INTERNAL_SERVICE_KEY`, `INTERNAL_AI_KEY`, `PORT`;
+  - AI (Modal secret `gastrowise-ai-secrets`): `MONGODB_URI`, `MONGODB_DB_NAME`, `MONGODB_COLLECTION_NAME`, `INTERNAL_AI_KEY`;
+  - FE: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_GATEWAY_URL`, `BACKEND_INTERNAL_URL`, `API_GATEWAY_INTERNAL_URL`;
+  - Admin: `NEXT_PUBLIC_API_URL`;
+  - Mobile (EAS): `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_PLANNING_API_URL`.
+
 **Phiên 29 (nay trên BE `main` `d8d3811`):**
 - `POST /auth/login`: email không tồn tại / tài khoản không có mật khẩu / sai mật khẩu → cùng `401 Invalid credentials` (trước: 404 kèm email, 500 với tài khoản Google). Banned → 403 chỉ khi đúng mật khẩu.
 - `GET /reviews`, `GET /reviews/all`, `GET /reviews/restaurant/:id` (công khai): chỉ trả review không ở trạng thái `hidden`/`pending`, bỏ qua `?status`; `/reviews/all` bỏ review của quán chưa xác minh (`pending`, `requiresManualReview`, `reviewStatus: rejected`), `limit` tối đa 100; `/reviews/restaurant/:id` trả 404 cho quán không tồn tại/chưa xác minh, `[]` khi không có review (bỏ `generateFallbackReviews`).
@@ -1363,6 +1415,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+- (Phiên 30, người dùng, điều kiện công khai) Một quán chỉ được công khai khi: có nguồn xác định, được duyệt theo chính sách, có định danh hợp lệ, không phải demo, không quarantine hoặc hidden, không tự điền giá, giờ, số điện thoại hay điểm. Không tự động duyệt chỉ vì bản ghi tồn tại.
+- (Phiên 30, người dùng) Ẩn demo khỏi luồng công khai **không được** thực hiện bằng cách đổi tên hay bỏ nhãn; không tạo dữ liệu thay thế; không xoá dữ liệu MongoDB/Atlas.
+- (Phiên 30, Claude đề xuất, chưa chốt) Review Foody (760) không import thành review native, chỉ giữ điểm tổng hợp có ghi nguồn; dữ liệu demo giữ trong DB, chỉ Admin thấy.
+
 - (Phiên 29, người dùng) Giữ #58, đóng #61 không merge, xoá nhánh và worktree của #61 (Q102). Merge #58 rồi #59/#56/#57 và FE #18 (người dùng tự merge). Cập nhật PR bằng merge `main` vào nhánh, không rebase/force push, không mở PR thay thế.
 - (Phiên 29, người dùng) #59 chỉ sửa login; register/forgot/reset cần task riêng (issue #60).
 - (Phiên 29, Claude) Seed demo giữ **chỉ local** (không thêm chế độ staging), vì chặt hơn yêu cầu.
@@ -1434,6 +1490,8 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+Phiên 30: không chạy test suite (không đổi code). Các phép đo chỉ đọc, kèm kết quả, ở log phiên 30 mục 2–5. Trên `main`: mọi check-run của 6 repo đều success lúc 05:00 UTC.
+
 
 | (Phiên 29) Lệnh | Nhánh / commit | Kết quả |
 |---|---|---|
@@ -1633,6 +1691,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), commit bàn giao phiên 30 nối sau `91cd821`. Không có nhánh code mới. Commit chưa push duy nhất ở repo code: `75760b9` (`wt-be-avatar-normalization`, chưa có cho phép push, Q52).
+
 
 
 | Repo | Branch | Commit | PR |
@@ -1704,6 +1764,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 30 (05:34 UTC): không có merge, review hay comment mới kể từ phiên 29. Docs #5: 0 review, MERGEABLE. Không có PR code mở.
+
 Phiên 29 (audit lúc bàn giao, 2026-12-12 04:48 UTC):
 - `main`: BE `d8d3811` (CI success 681/681), FE `6459537` (CI success), Admin `003aee2` (success), Mobile `5019d76` (success), AI `9932854` (success), Docs `74d7ea5`.
 - Người dùng merge (0 review formal): FE #18 04:25:29, BE #58 04:26:02, #59 04:34:01, #56 04:34:27, #57 04:34:40 UTC. #61 đóng 04:23:33.
@@ -1783,6 +1845,20 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 30:**
+- 🔴 **Sao lưu:** không có secret nào; chưa có bản sao lưu tự động; restore drill fail.
+- 🔴 **Render Core chạy bản cũ:** còn review bịa (`generateFallbackReviews`) và nhiều khả năng login vẫn trả 404 (Q96 chưa có hiệu lực trên production).
+- 🔴 **Demo công khai:** 30 quán và 120 review demo trên production; `publicVisibilityFilter` không lọc `isDemo`.
+- 🔴 **FE giả lập giao dịch:** đặt đơn và đặt bàn báo thành công mà không gọi API; mã giảm giá viết cứng; favorites viết cứng lưu trong localStorage.
+- 🟠 **N11:** mapper tự điền số điện thoại `0901 234 567`, giờ, giá, địa chỉ.
+- 🟠 **AI luôn degraded** trên production.
+- 🟠 **EAS** không có biến môi trường và channel.
+- 🟠 **Có thể production dùng DB staging** (seed demo chỉ cho Atlas `*_staging`). Chưa xác minh.
+- 🟠 Quán "Mì Vịt Tiềm Minh Mẫn" (`6b1cc91e24655c94c5f1212b`) tạo trên production lúc 2026-12-12 04:10 UTC, không rõ ai tạo.
+- 🟠 Review Foody là nội dung của bên thứ ba, có tên người thật: không nên công khai.
+- 🟡 Ảnh quán nằm trên CDN Shopee (bên thứ ba), có thể hết hạn. 21 ảnh sai.
+- 🟡 Token GitHub nằm trong URL `origin` của các clone local (Q6): đề xuất thu hồi và đổi sang credential helper. Phiên 30 chỉ in owner/repo, không in URL.
+
 **Phiên 29 (đã giải quyết: B1/Q96 → #59, B2 → #56, B3 → FE #18, B4/Q87 → #58; F2 → #56):**
 - **Bảo mật:** issue #60, register/forgot/reset/reset-2fa vẫn cho dò email đã đăng ký hoặc bị khoá (rate limit 5/15 phút chỉ làm chậm).
 - **Vận hành:** sao lưu MongoDB theo lịch fail mỗi ngày từ 2026-12-08, nghĩa là không có bản sao lưu tự động gần đây.
@@ -1938,6 +2014,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 30) Ẩn demo phải làm ở **BE** trước (FE không nhận biết được demo vì mapper bỏ `isDemo`). FE #18 chỉ hiện "Chưa có …" khi BE trả trống, nên cần sửa N11 ở BE. Dọn nội dung giả ở FE (favorites, giỏ hàng, đặt bàn, Hero) độc lập với BE. Mobile có thể có các vấn đề tương tự (Q99). Đưa dữ liệu thật phụ thuộc: sao lưu → Atlas chỉ đọc → bộ lọc demo + N11 đã deploy → luồng duyệt trên Admin (M13.3).
+
 - (Phiên 29) Issue #60 cần đổi BE trước, rồi Web (`src/app/(auth)/forgot-password/page.tsx`) và Mobile (`src/app/(auth)/forgot-password.tsx`) vì thông báo lỗi hiện ra cho người dùng. FE #18 phụ thuộc #56 (đã merge cả hai). Mobile Q99 độc lập với BE.
 - (Phiên 25) Seed tài khoản demo nằm trong BE, độc lập với repo khác. Kiểm thử UI cần build Admin/FE trỏ về proxy demo (3940/3950). AI cần image `gw-demo-ai` từ AI `main`.
 - (Phiên 24, phần 2) BE #54 + #55 đã merge, nên Admin FE PR #7 chỉ còn phụ thuộc vào việc deploy BE `main`. Bộ E2E cần bản gộp nay có thể dựng thẳng từ BE `main`.
@@ -1962,6 +2040,16 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 30) Thứ tự đề xuất:
+   1. Người dùng cấu hình secret sao lưu, chạy backup tay một lần và restore drill.
+   2. PR BE issue #60 (Q103).
+   3. PR BE ẩn demo + N11 (Q106).
+   4. PR FE dọn nội dung giả (Q107–Q109).
+   5. Người dùng merge, rồi xác minh Render deploy đúng `main` bằng các phép đo ở mục 17.
+   6. Atlas chỉ đọc (Q110) → dry-run `prepare-atlas-transfer.ts` → backup → import 178 quán ở trạng thái quarantine (người dùng duyệt manifest) → duyệt thủ công nhóm A trên Admin.
+   7. Khi đủ ngưỡng quán thật, bộ lọc demo có hiệu lực (đã deploy ở bước 3).
+   8. Bootstrap super_admin (Q100); AI/Modal; EAS env và channel, rồi `eas update`.
+
 0. (Phiên 29) Thứ tự đề xuất:
    1. Người dùng chốt hướng issue #60 (Q103) → PR BE → PR Web + Mobile (sau khi BE merge hoặc cùng lúc, giữ tương thích).
    2. Song song (chỉ đọc): đọc log workflow sao lưu để tìm nguyên nhân (Q104).
@@ -2025,6 +2113,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 30) Không chạy `seed:demo`, `import-cluster01-*`, `prepare-atlas-transfer --apply` hay bất kỳ lệnh ghi nào vào Atlas/production khi chưa được cho phép rõ ràng. Không duyệt quán hàng loạt tự động. Không xoá dữ liệu demo trong DB (chỉ lọc ở API). Không "biến" demo thành thật bằng cách đổi tên hay bỏ nhãn. Không import review Foody thành review native. Không chạy hay trigger workflow sao lưu, không trigger deploy (Render, Vercel, Modal, EAS). Không thử đăng nhập trên production. Không in URL `origin` (có token) hay giá trị secret; lọc giá trị khi chạy `eas env:list`. Không đọc `.env` để lấy thông tin kết nối Atlas.
+
 - (Phiên 29) Không làm lại Q87/Q96/#56/#57/FE #18 (đã merge). Không mở lại #61. Không xoá nhánh remote đã merge hay worktree khi người dùng chưa cho phép. Không xoá `wt-be-avatar-normalization` (`75760b9` chỉ ở local). Không bắt đầu task khi chưa `gh pr list` lại (có thể có phiên Claude khác chạy song song). Không chạy `git remote -v`; push qua `https://github.com/<owner>/<repo>.git`. Không in `~/.config/gastrowise/demo-password.env`.
 - (Phiên 25) Không chạy `seed:demo-accounts` hay `seed.sh` nhắm vào Atlas, Render hoặc DB không phải loopback (guard đã chặn; không nới guard). Không in hay commit `.local-demo/env.sh`, mật khẩu demo, token. Không dùng port 8080 hay container `gastrowise-*` cho stack demo. Không làm lại khảo sát auth/bootstrap, code seed hay build worktree (đã xong). Không sửa kỳ vọng bảo mật trong `api_test.py` cho khớp lỗi. Không push hay mở PR BE khi người dùng chưa đồng ý (Q88).
 - (Phiên 24, phần 2) Không merge Admin FE PR #7. Không force push nhánh `feat/granular-admin-permissions` (đã có PR). Không làm lại việc gộp commit hay đối chiếu contract (đã xong). Không sửa BE `main` hay spec của #55 khi chưa có Q87.
@@ -2059,6 +2149,23 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 31, mới nhất, theo phiên 30):**
+1. Đọc file này (mục đầu, 6, 13, 15, 17, 18) và `docs/session-logs/2026-12-12-DEPLOY-DEMO-REALDATA-AUDIT.md`.
+2. Kiểm tra bằng `gh` (GitHub thắng file này):
+   - `main` 6 repo (phiên 30: BE `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `thienthiencute/…` `9932854`, Docs `thienthiencute/…` `74d7ea5`);
+   - PR mới, issue #60, run sao lưu gần nhất (`gh run list -R maanxx/KLTN-123-GastroWise-BE --workflow mongodb-scheduled-backup.yml`).
+   - **Chạy `gh pr list` lại ngay trước khi code.**
+3. Đo lại Render (chỉ GET, chờ khoảng 30 s cold start):
+   - `curl -s -o /dev/null -w '%{http_code}' https://gastrowise-core.onrender.com/api/v1/reviews/restaurant/000000000000000000000000`: 200 là bản cũ, **404 là đã có #56** (tức `d8d3811` trở lên);
+   - `GET /api/v1/restaurants?page=1&limit=50`: đếm tên chứa "(Demo)";
+   - `GET /api/v1/restaurants/recommended?lat=10.7769&lon=106.7009&limit=3`: xem `degraded`.
+4. Chọn task theo câu trả lời của người dùng:
+   - **(a) PR BE ẩn demo + N11:** worktree mới `/Users/thin/Developer/Gastrowise/wt-be-hide-demo` từ `main`. Sửa `apps/core-service/src/restaurants/restaurant-visibility.ts` (thêm `isDemo: { $ne: true }`, `externalSource: { $ne: 'gastrowise_demo' }`), các luồng review, món, gợi ý, chat; `mapRestaurantToDTO` trả `null`. Thêm spec. Chạy `npm run test:microservices` (mốc 681), `npx tsc -p tsconfig.build.json --noEmit`, `npx eslint <file>`.
+   - **(b) PR FE dọn nội dung giả:** worktree mới `/Users/thin/Developer/Gastrowise/wt-fe-remove-demo` từ `main` `6459537`. Danh sách file ở log mục 3.2. Thêm `migrate` cho favorites store. Chạy `npx tsc --noEmit`, `npm test`, `npm run lint`, `npm run build`.
+   - **(c) Issue #60** (mục cũ của phiên 29).
+   - **(d) Dữ liệu thật:** chỉ khi có `ATLAS_READONLY_URI` trong env (người dùng đặt trong terminal). Kiểm tra host bằng `ATLAS_EXPECTED_HOST_PREFIX`, chỉ đọc; dùng CSV `docs/audit/2026-12-12-cluster01-readiness.csv`.
+5. Không làm lại 3 audit của phiên 30, trừ phần đo xác nhận. `node_modules`: symlink sang `KLTN-123-GastroWise-BE/node_modules` (BE) và `KLTN-123-GastroWise-FE/node_modules` (FE), kiểm tra `package-lock.json` trùng `main` trước.
+
 **Bắt đầu nhanh (phiên 30, mới nhất, theo phiên 29):**
 1. Đọc file này (mục đầu, 6, 13, 17, 18) và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 29: BE `d8d3811`, FE `6459537`, Admin `003aee2`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mở mới, issue #60, workflow sao lưu. **Chạy `gh pr list` lại ngay trước khi code** (có thể có phiên khác).
@@ -2562,6 +2669,16 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 103. (Phiên 29) Issue #60: đồng ý hướng (1) `forgot-password` luôn 200 "nếu email đã đăng ký, mã đã được gửi"; (2) `reset-password`/`reset-password-2fa` trả chung "email hoặc mã không hợp lệ" (kể cả banned, chưa bật 2FA); (3) `register` giữ thông báo trong PR này (đổi sang xác minh email là task khác)? PR BE trước, Web + Mobile sau?
 104. (Phiên 29) Cho đọc log workflow `Scheduled MongoDB Encrypted Backup` để tìm nguyên nhân fail (chỉ đọc, không chạy lại)? Secret `BACKUP_MONGO_URI` (Q6) đã được cấu hình chưa?
 105. (Phiên 29) Xoá 4 nhánh remote BE đã merge (`fix/public-review-visibility`, `feat/local-demo-accounts`, `fix/q96-prevent-email-enumeration`, `fix/q87-owner-reviews-ci`) và các worktree tương ứng? (Không xoá `wt-be-avatar-normalization`.)
+106. (Phiên 30) Ẩn dữ liệu demo bằng bộ lọc BE (`isDemo`/`gastrowise_demo`) **trước** khi có quán thật được duyệt (web production chỉ còn khoảng 1 quán), hay chờ đến khi có đủ quán thật? Ngưỡng tối thiểu là bao nhiêu?
+107. (Phiên 30) Giỏ hàng, đặt đơn, đặt bàn trên Web (không có API thật): ẩn hẳn, hay hiện "Sắp ra mắt" (không báo thành công)?
+108. (Phiên 30) Số `0909943237` ở Footer/FloatingSidebar có phải hotline thật không?
+109. (Phiên 30) Trang cookies/privacy/support/terms: người dùng cung cấp nội dung, hay tạm ẩn link?
+110. (Phiên 30) Cấp `ATLAS_READONLY_URI` (user Atlas chỉ có quyền `read`, đặt qua biến môi trường, không dán vào chat) để xác định DB production và chạy dry-run không? Render Core/Planning đang trỏ DB nào (`gastro_core`, `gastro_core_staging` hay `gastrowise`)?
+111. (Phiên 30) Ai duyệt thủ công 178 quán Cluster01? Tiêu chí tối thiểu là gì (link nguồn còn hoạt động, khớp Google Maps, còn mở cửa)?
+112. (Phiên 30) Có chấp nhận công khai quán thiếu giá (46) và quán không ảnh hoặc ảnh sai (21, ẩn ảnh) với nhãn "Chưa có …" không?
+113. (Phiên 30) Không công khai 760 review Foody, chỉ giữ điểm tổng hợp có ghi nguồn "Điểm từ Foody": đồng ý không?
+114. (Phiên 30) Quán "Mì Vịt Tiềm Minh Mẫn" (`6b1cc91e24655c94c5f1212b`) tạo trên production lúc 2026-12-12 04:10 UTC: ai tạo, giữ hay ẩn?
+115. (Phiên 30) Vì sao Render chưa deploy `d8d3811` (auto-deploy, lỗi build)? Người dùng kiểm tra dashboard Render, hoặc cho Claude quyền đọc qua Render API?
 (Phiên 29: Q87 → #58 merged, Q96 → #59 merged, Q90/F2 → #56 merged.)
 100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
