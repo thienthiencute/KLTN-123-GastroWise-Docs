@@ -1,5 +1,24 @@
 # GastroWise — Bàn giao phiên làm việc
 
+Cập nhật: 2026-12-12 15:35 UTC (cuối phiên 36): **AI Nutrition N0 = PASS WITH CONDITIONS**. Code N0 nằm trên nhánh AI `feat/ai-nutrition-n0-foundation` (5 commit, head `cadbefd`), [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8) mở, CI **xanh** (run 48991273221, Python 3.12, torch 2.15.0, ultralytics 8.4.225: `tests` 67 OK gồm golden thật, `evaluation/tests` 29 OK, 24 OK, ruff fatal OK, startup smoke OK; PR `CLEAN`). **Chưa merge, chưa deploy.** `main` 6 repo không đổi so với phiên 35 (BE `2b5757f`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`). Render: avatar `bad-id` → 400, 134 quán công khai / 30 "(Demo)". Kết luận deploy vẫn **NOT READY**.
+
+**Phiên 36 (mới nhất): AI Nutrition N0 (code, PR, chờ review).**
+- **Quyết định mới:** hai nghiệp vụ AI độc lập.
+  - **A. Image-based Food Recommendation:** `/predict-food` → Core `search-by-image`. Giữ nguyên API, model, pipeline, UI.
+  - **B. AI Nutrition:** pipeline riêng.
+  - Người dùng đã trả lời Q118–Q124, Q136–Q142 (mục 18 và log).
+- **N0 gồm:**
+  - regression test cho A: model giả + golden 10 ảnh với `best.pt` thật, có kiểm thử ngược;
+  - package `app/nutrition/` độc lập, chưa gắn route;
+  - audit dữ liệu dinh dưỡng: mọi số đều chưa xác minh;
+  - benchmark YOLO + adapter RF-DETR (không cài `rfdetr`).
+  - **`/predict-food` không đổi.**
+- **Phát hiện:**
+  - ultralytics có thể **tự `pip install pi-heif` khi đang xử lý request** nếu nhận ảnh rác (ảnh hưởng A, chưa sửa);
+  - CLAHE làm giảm top-1 của A từ 0.70 xuống 0.66;
+  - mAP50 ở chế độ predict là 0.714, còn 0.764 là số ở chế độ `val` (NMS multi-label).
+- Chi tiết: mục 5.34 và `docs/session-logs/2026-12-12-AI-NUTRITION-N0.md`.
+
 Cập nhật: 2026-12-12 15:00 UTC (cuối phiên 35): phiên 35 **chỉ đọc, không đổi code**. Gồm khôi phục, **audit + kế hoạch AI Nutrition Analysis** (PASS WITH CONDITIONS, báo cáo `docs/audit/2026-12-12-ai-nutrition-analysis-plan.md`) và bàn giao.
 - **Thay đổi trên GitHub sau phiên 34:** người dùng `thienthiencute` **đã merge [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62)** lúc 14:31:11 UTC → BE `main` **`2b5757f`**, Backend CI trên `main` success. Các `main` khác không đổi: FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`.
 - **Render Core đã chạy bản có #62**: `GET /api/v1/media/avatars/bad-id` → 400 "Invalid avatar id" (bản cũ trả 404). Lưu ý: id đúng định dạng nhưng không tồn tại vẫn trả 404 ở cả hai bản, nên không dùng làm fingerprint. **Chưa xác minh** `PUBLIC_GATEWAY_URL`, chưa upload thử.
@@ -434,6 +453,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 36 (hiện tại): AI Nutrition N0 xong phần code, [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8) chờ review/merge.** Nghiệp vụ A (gợi ý món từ ảnh) giữ nguyên. Tiếp theo (chờ duyệt): PR hardening A; chuẩn bị dữ liệu N1; benchmark RF-DETR trên Modal app riêng. Không tự làm N1–N7.
+
 **Phiên 35 (hiện tại): F1 đã merge ([BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62), BE `main` `2b5757f`) và đã deploy lên Render; còn kiểm `PUBLIC_GATEWAY_URL` + upload thật một lần.** Hướng tiếp theo người dùng ưu tiên: **AI Nutrition Analysis** (đã có kế hoạch N0–N7, chờ duyệt). F2–F9 chưa được duyệt.
 
 **Phiên 34 (hiện tại): Free-First F1 xong phần code + E2E, [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) chờ review/merge.** F2–F9 chưa được duyệt.
@@ -1081,7 +1102,31 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - Lúc bàn giao: #62 đã merge và Render đã có #62 (xem đầu file).
 - Không làm lại: audit phiên 32, đo mAP, thử ảnh ghép; tìm Nutrition Dataset (không có); đo RAM/độ trễ CPU Mac.
 
+## 5.34 Phiên 36: AI Nutrition N0 (PASS WITH CONDITIONS, 2026-12-12)
+- **Khôi phục:** GitHub khớp `02b130b`. Báo cáo rủi ro trước khi code: chỉ có một endpoint AI `/predict-food` phục vụ cả A và B, và FE `/ai-nutri` đang dựa vào `search-by-image`.
+- **Người dùng duyệt phương án:** không đổi A, B làm ở package riêng, regression test trước.
+- **Worktree** `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n0`, nhánh `feat/ai-nutrition-n0-foundation` từ `9932854`, [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8). Commit:
+  - `35e0021` regression test;
+  - `cf5e9df` `app/nutrition`;
+  - `e6b0793` benchmark;
+  - `55512ab` loader không qua `Image.open`;
+  - `cadbefd` tài liệu.
+- **Test local:** `tests` 67 OK (main 28), `evaluation/tests` 29 OK (main 10), 3 file test gốc 24 OK, `py_compile` OK.
+- **Benchmark YOLO** (test split 100 ảnh, Mac CPU): mAP50 0.714 / mAP50-95 0.413; top-1 theo quy tắc của A 0.70; p50 101 ms; RSS 671 MB. Với CLAHE: 0.653 / 0.383 / top-1 0.66. `ultralytics val` (bản sao dataset) cho 0.764 / 0.437.
+- **Không làm lại:** phân tích consumer của A, golden, benchmark YOLO local, đối chiếu `val`.
+
 ## 6. Chưa hoàn thành
+**Phiên 36 (mới nhất):**
+- [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8): chờ người dùng review/merge. Không deploy Modal.
+- **PR hardening A** (chưa làm, cần duyệt):
+  - ảnh hỏng trả 400 và không lộ `str(e)`;
+  - `run_in_threadpool` + lock;
+  - `YOLO_AUTOINSTALL=False` trên Modal;
+  - tuỳ chọn: xem lại CLAHE (golden mới, được duyệt).
+- **N1, chỉ chuẩn bị dữ liệu, chưa code:** xác minh license Bảng thành phần thực phẩm Việt Nam 2007; `fdcId` USDA; nhóm cân công thức 5 món và chụp ảnh benchmark.
+- **RF-DETR:** fine-tune 5 lớp + benchmark trên Modal app riêng có giới hạn chi phí (Q140). Adapter chưa chạy với checkpoint thật.
+- Mục phiên 35 bên dưới không đổi (F1 `PUBLIC_GATEWAY_URL`, Q134/Q135, sao lưu, #60, ẩn demo, F2–F9).
+
 **Phiên 35 (mới nhất):**
 - F1: [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) **đã merge và đã deploy**. Còn: người dùng xác nhận `PUBLIC_GATEWAY_URL` trên Render là origin công khai; upload thử một lần bằng tài khoản test (chỉ khi được phép); hỏi dọn nhánh `feat/avatar-gridfs-storage` và worktree `wt-be-avatar-storage`; Q134, Q135.
 - AI Nutrition: **chưa code**. Chờ Q118–Q124, Q136–Q142. Chưa đo trên Modal, chưa thử ONNX Runtime.
@@ -1298,6 +1343,17 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 36 (AI, nhánh `feat/ai-nutrition-n0-foundation`):**
+- **Mới:**
+  - `tests/contracts/test_predict_food_regression.py`, `tests/contracts/fixtures/predict_food_golden.json`;
+  - `app/nutrition/{__init__,sources,schemas,detections,image_io,catalog}.py`, `tests/test_nutrition_foundation.py`;
+  - `evaluation/vision/{__init__,detection_metrics,detectors,benchmark_detectors}.py`, `evaluation/tests/test_detector_benchmark.py`;
+  - `docs/ai/NUTRITION_DATA_AUDIT.md`, `docs/ai/AI_NUTRITION_N0.md`.
+- **Sửa:**
+  - `app/core/nutrition_data.py`: chỉ docstring, AST trùng `main`;
+  - `docs/ai/FOOD_RECOGNITION.md`: ghi chú mục 4.
+- **Docs:** thêm `docs/session-logs/2026-12-12-AI-NUTRITION-N0.md`; sửa file này.
+
 **Phiên 35:** không đổi code. Docs: thêm `docs/audit/2026-12-12-ai-nutrition-analysis-plan.md`, `docs/session-logs/2026-12-12-AI-NUTRITION-ANALYSIS-PLAN.md`; sửa file này. 8 file F1 nay đã nằm trong BE `main` `2b5757f`.
 
 **Phiên 34:** 8 file F1 dưới đây (không đổi so với phiên 33 phần 2) đã commit `b53f057`. Docs: thêm log phiên 34.
@@ -1686,6 +1742,17 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+**Phiên 36 (AI, local `.venv` Python 3.9.6, torch 2.8.0, ultralytics 8.4.216):**
+- `unittest discover -s tests`: **67 OK** (main 28; thêm 14 regression `/predict-food` + 25 `app/nutrition`).
+- `unittest discover -s evaluation/tests`: **29 OK** (main 10).
+- `test_internal_auth.py test_m7_recommender_quality.py test_routing_contract.py`: 24 OK.
+- `py_compile` mọi file `.py`: OK. Ruff không chạy local (không cài thêm).
+- **Kiểm thử ngược:**
+  - A: đổi ngưỡng, 450 kcal, `conf`, CLAHE hoặc 500→400 đều làm test fail;
+  - cách ly import: thêm import cấm ở cả hai chiều đều làm test fail.
+- Thứ tự chạy bất lợi (golden trước, test package sau): OK.
+- CI: **xanh** (run 48991273221, Python 3.12, torch 2.15.0, ultralytics 8.4.225: `tests` 67 OK gồm golden thật, `evaluation/tests` 29 OK, 24 OK, ruff fatal OK, startup smoke OK; PR `CLEAN`).
+
 **Phiên 35:** không đổi code nên không chạy test/tsc/lint/build. Đo `best.pt` bằng script scratchpad (`.venv` clone AI, ultralytics 8.4.216, torch 2.8.0, Mac CPU, 20 ảnh test):
 
 | Luồng | Load + ảnh đầu | p50 | p95 | 5 ảnh | RAM đỉnh |
@@ -1944,6 +2011,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 36: AI nhánh `feat/ai-nutrition-n0-foundation` (worktree `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n0`, cha `9932854`), 5 commit `35e0021`, `cf5e9df`, `e6b0793`, `55512ab`, `cadbefd`, push qua URL sạch, [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8) vào `main`. CI: **xanh** (run 48991273221, Python 3.12, torch 2.15.0, ultralytics 8.4.225: `tests` 67 OK gồm golden thật, `evaluation/tests` 29 OK, 24 OK, ruff fatal OK, startup smoke OK; PR `CLEAN`). Docs: commit bàn giao trên `docs/m13-3-session-handoff` nối sau `02b130b`.
+
 Phiên 35: không có nhánh code mới. Docs: commit bàn giao trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `8f0503d`. BE nhánh `feat/avatar-gridfs-storage` (`b53f057`) đã merge qua #62 (merge commit `2b5757f`); nhánh remote và worktree `wt-be-avatar-storage` còn, sạch.
 
 Phiên 34: BE nhánh `feat/avatar-gridfs-storage` commit **`b53f057`** (cha `d8d3811`), đã push (URL sạch), [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) vào `main`, CI: **xanh** (Build, Typecheck, Lint & Test + Python Syntax Check, cả run push và pull_request), MERGEABLE/CLEAN. Docs: log + handoff phiên 34 trên nhánh `docs/m13-3-session-handoff` (PR #5).
@@ -2027,6 +2096,8 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 36: [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8) mở, chưa review, **không merge**. Không có merge nào khác trong phiên.
+
 Phiên 35 (14:57 UTC): [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) **MERGED** lúc 14:31:11 UTC bởi `thienthiencute` (0 review formal, 0 comment), merge commit `2b5757f`, Backend CI `main` success; Render đã deploy (fingerprint 400). Không có merge nào khác. PR mở: AI #6 (draft), Docs #4–#8 (0 review).
 
 Phiên 34: [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) mở, 0 review, chưa merge. Kiểm lại 14:25 UTC: OPEN, `mergeStateStatus` CLEAN, 2 check pass, 0 comment. Docs #5 head `8dddf67` trở lên, 0 review. Không có merge nào khác kể từ phiên 33.
@@ -2116,6 +2187,15 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 36:**
+- 🟠 **ultralytics tự cài package khi đang chạy:** bản vá `PIL.Image.open` gọi `check_requirements("pi-heif")` khi gặp ảnh không nhận dạng được. Trên Modal (có mạng, `YOLO_AUTOINSTALL` mặc định bật), một ảnh rác gửi tới `/predict-food` có thể kích hoạt `pip install` trong container. Chưa sửa (A); đề xuất PR hardening.
+- 🟡 **CLAHE** làm giảm top-1 của A (0.70 → 0.66) và mAP50 (0.714 → 0.653) trên test split.
+- 🟡 **mAP ghi trong báo cáo cũ là số ở chế độ `val`** (0.764, NMS multi-label). Chế độ phục vụ thật là 0.714.
+- 🟡 **RAM:** đo lần này 0.67–0.70 GB khi predict từng ảnh, khác 1.5–1.6 GB của phiên 35. Chưa rõ nguyên nhân; đo lại trên Modal app riêng.
+- 🟡 **RF-DETR adapter chưa chạy với checkpoint thật** (ánh xạ `class_id`, API `predict`).
+- 🟡 **Golden test phụ thuộc phiên bản torch/ultralytics** (sai số cho phép ±0.05; độ tin cậy của ảnh golden ≥ 0.63).
+- 🟡 Dict viết tay còn được `nlu_service` dùng; `food_name` "Bun"/"Bot Chien" không dấu (đã pin, chưa sửa).
+
 **Phiên 35:**
 - 🟠 F1 trên production: chưa xác minh `PUBLIC_GATEWAY_URL`; nếu sai, avatar mới sẽ có URL `http://localhost:8080/...`. Cần người dùng kiểm env Render hoặc cho upload thử 1 lần.
 - 🔴 AI Nutrition: không có dữ liệu dinh dưỡng có nguồn; số đang hiển thị trên User FE lấy từ dict viết tay (Q136).
@@ -2318,6 +2398,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 36) N0 chỉ ở AI, không cần BE/FE. B dùng chung `best.pt` với A nhưng pipeline riêng. Khi B có API (N2) thì BE proxy (N3), rồi FE tách `/ai-nutri` (Q142, N4), rồi Mobile (Q141).
+
 - (Phiên 35) AI Nutrition: N0, N1, N2 chỉ ở AI; N3 BE phụ thuộc contract N2; N4 FE phụ thuộc N3; N4b Mobile phụ thuộc N3. Merge theo thứ tự AI → BE → FE/Mobile. Copilot (AI) chuyển sang Nutrition DB mới ở N1.
 
 - (Phiên 33, phần 2) F1 chỉ đổi BE. User FE đọc `data?.data?.picture || data?.picture` rồi `PATCH /auth/profile`: không cần sửa FE. Admin/Mobile chỉ hiển thị `user.picture`. Sau khi deploy, `PUBLIC_GATEWAY_URL` trên Render phải là origin công khai của Core (hoặc gateway), nếu không URL avatar sai.
@@ -2352,6 +2434,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 36) Review/merge AI #8 → PR hardening A (riêng, có regression test bảo vệ) → chuẩn bị dữ liệu N1 → N1 → N2 (Modal app riêng để đo, Q140). RF-DETR benchmark song song, không thay model khi chưa có số liệu và chưa đánh giá cả A và B.
+
 0. (Phiên 35) F1 xong phần merge/deploy; còn kiểm `PUBLIC_GATEWAY_URL` + upload thử. AI Nutrition (khi được duyệt): N0 → N1 → N2 → N3 → N4 (→ N4b); N5 (dataset) và N6 (benchmark có cân) chạy song song, cần người thật chụp/cân; N7 tuỳ chọn. Việc an toàn dữ liệu (sao lưu F2, ẩn demo + N11, issue #60) vẫn nên làm sớm.
 
 0. (Phiên 33, phần 2) E2E F1 → commit/push/PR BE → người dùng review/merge → Render deploy → kiểm upload thật một lần bằng tài khoản test (không upload hàng loạt). Không phụ thuộc PR khác.
@@ -2433,6 +2517,8 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 36) Không sửa hành vi/response `/predict-food`, `best.pt` hay pipeline A trong các PR AI Nutrition. Không gắn `app/nutrition` vào endpoint của A. Không regenerate golden fixture nếu chưa có thay đổi model được duyệt. Không cài `rfdetr` vào requirements. Không chạy `ultralytics val` trực tiếp trên `datasets/` của repo (ghi đè `labels.cache` đang được track): dùng bản sao.
+
 - (Phiên 35) Không code AI Nutrition trước khi người dùng duyệt kế hoạch. Không tạo kcal/gram mặc định hay "ước lượng" không có nguồn. Không tải Nutrition5k (181 GB) hay FoodSeg103 vào repo. Không deploy app Modal mới hay đổi app production khi chưa có Q140. Không upload thử avatar trên production khi chưa được phép. Không xoá nhánh `feat/avatar-gridfs-storage`/worktree `wt-be-avatar-storage` khi chưa hỏi.
 
 - (Phiên 33, phần 2) Không đổi phương án lưu avatar (Cloudinary, dịch vụ trả phí) khi chưa được duyệt. Không upload thử hàng loạt lên production; không xoá/sửa avatar cũ hay file trong `uploads/avatars/` (đã track trong git) khi chưa có Q135. Không xoá worktree `wt-be-avatar-storage` trước khi code được push. Không đụng container `gastrowise-*` đang chạy (không phải của các phiên này). Không in giá trị trong `core.env` (script tự tạo secret ngẫu nhiên và xoá khi thoát).
@@ -2477,6 +2563,22 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 37, mới nhất, theo phiên 36):**
+1. Đọc đầu file, mục 5.34, `docs/session-logs/2026-12-12-AI-NUTRITION-N0.md`. Ở repo AI, đọc `docs/ai/AI_NUTRITION_N0.md` và `docs/ai/NUTRITION_DATA_AUDIT.md`.
+2. `gh` (GitHub thắng file này): [AI PR #8](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/8) (CI, review, merged?), `main` 6 repo, PR mới, issue #60, run sao lưu. Không in URL remote.
+3. Nếu #8 có review: sửa trên nhánh `feat/ai-nutrition-n0-foundation` (worktree `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n0`, không force push).
+   - Test:
+     ```
+     MONGODB_URI=mongodb://127.0.0.1:1/x MONGODB_DB_NAME=x MONGODB_COLLECTION_NAME=restaurants INTERNAL_AI_KEY=k \
+       <clone AI>/.venv/bin/python -m unittest discover -s tests -p 'test_*.py'
+     ```
+     cộng `evaluation/tests` và 3 file test gốc.
+4. Chỉ làm khi người dùng duyệt:
+   - **(a) PR hardening A:** worktree mới từ AI `main`. Đổi ảnh hỏng thành 400 (Core đã map 400), `run_in_threadpool` + `threading.Lock` quanh model, `YOLO_AUTOINSTALL=False` trong env Modal. Cập nhật đúng test `test_unreadable_image_currently_returns_500` và giữ mọi test A khác.
+   - **(b) Chuẩn bị dữ liệu N1:** chỉ tài liệu/dữ liệu, không code calculator.
+   - **(c) RF-DETR trên Modal app riêng:** cần giới hạn chi phí.
+5. Không làm lại: mục 9 của log phiên 36.
+
 **Bắt đầu nhanh (phiên 36, mới nhất, theo phiên 35):**
 1. Đọc đầu file, mục 5.33, `docs/session-logs/2026-12-12-AI-NUTRITION-ANALYSIS-PLAN.md`, `docs/audit/2026-12-12-ai-nutrition-analysis-plan.md` (mục 5, 8, 10, 12) và audit phiên 32 `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`.
 2. `gh` (GitHub thắng file này): `main` 6 repo (phiên 35: BE `2b5757f`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mới, issue #60, run sao lưu. **Chạy lại `gh pr list` ngay trước khi code.** Không in URL remote.
@@ -3066,13 +3168,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
 116. (Phiên 31) Xoá nhánh remote Admin `feat/bulk-restaurant-approval` (đã merge) và worktree `wt-admin-bulk-approval` không? (cùng loại với Q105.)
 117. (Phiên 31) Có muốn chạy E2E UI cho bulk approval trên stack `.local-demo` (DB local, tài khoản `admin_full`/`admin_none`, có tạo quán chờ duyệt mẫu trong DB local) không?
-118. (Phiên 32) License YOLO: `ultralytics` AGPL-3.0 áp lên cả model đã fine-tune; AI repo public nhưng không có LICENSE. Chọn (a) giữ YOLO và công bố mã nguồn theo AGPL-3.0 (hỏi giảng viên/nhóm; Mobile đang ghi MIT), hay (b) lên kế hoạch chuyển sang RF-DETR (Apache-2.0)?
-119. (Phiên 32) Có được dùng số liệu Bảng thành phần thực phẩm Việt Nam 2007 (Viện Dinh dưỡng) trong sản phẩm không, hay chỉ dùng USDA FDC (CC0) + công thức nhóm tự cân?
-120. (Phiên 32) Ai cân/ghi công thức chuẩn và chụp bộ benchmark món Việt có cân?
-121. (Phiên 32) AI Nutrition bắt đầu từ N0 (đề xuất), hay N0 + N1 cùng lúc?
-122. (Phiên 32) Giới hạn ảnh mỗi lần phân tích (đề xuất 5 ảnh, 8 MB/ảnh)?
-123. (Phiên 32) Có lưu lịch sử phân tích dinh dưỡng theo người dùng không? Endpoint công khai hay yêu cầu đăng nhập?
-124. (Phiên 32) Nguồn gốc dataset 1000 ảnh trong repo AI (Roboflow workspace nào, license gì)?
+118. (**Đã trả lời phiên 36:** ưu tiên RF-DETR Apache-2.0, benchmark YOLO trước khi quyết định thay; chưa thay model.) (Phiên 32) License YOLO: `ultralytics` AGPL-3.0 áp lên cả model đã fine-tune; AI repo public nhưng không có LICENSE. Chọn (a) giữ YOLO và công bố mã nguồn theo AGPL-3.0 (hỏi giảng viên/nhóm; Mobile đang ghi MIT), hay (b) lên kế hoạch chuyển sang RF-DETR (Apache-2.0)?
+119. (**Đã trả lời phiên 36:** Bảng thành phần thực phẩm Việt Nam 2007 + USDA; phải xác minh license và ghi nguồn.) (Phiên 32) Có được dùng số liệu Bảng thành phần thực phẩm Việt Nam 2007 (Viện Dinh dưỡng) trong sản phẩm không, hay chỉ dùng USDA FDC (CC0) + công thức nhóm tự cân?
+120. (**Đã trả lời phiên 36:** nhóm tự cân công thức và chụp benchmark.) (Phiên 32) Ai cân/ghi công thức chuẩn và chụp bộ benchmark món Việt có cân?
+121. (**Đã trả lời phiên 36:** bắt đầu N0, chuẩn bị dữ liệu N1. N0 đã làm: AI PR #8.) (Phiên 32) AI Nutrition bắt đầu từ N0 (đề xuất), hay N0 + N1 cùng lúc?
+122. (**Đã trả lời phiên 36:** tối đa 5 ảnh/lần, 8 MB/ảnh.) (Phiên 32) Giới hạn ảnh mỗi lần phân tích (đề xuất 5 ảnh, 8 MB/ảnh)?
+123. (**Đã trả lời phiên 36:** lưu lịch sử, yêu cầu đăng nhập.) (Phiên 32) Có lưu lịch sử phân tích dinh dưỡng theo người dùng không? Endpoint công khai hay yêu cầu đăng nhập?
+124. (**Phiên 36:** ưu tiên ảnh tự chụp và dataset có license rõ; nguồn gốc 1000 ảnh hiện có vẫn chưa rõ.) (Phiên 32) Nguồn gốc dataset 1000 ảnh trong repo AI (Roboflow workspace nào, license gì)?
 125. (Phiên 32) Ai đã duyệt 103 quán Cluster01 trên production sau phiên 31? Có chủ ý công khai 22 quán thiếu giá và 8 quán ảnh sai không (liên quan Q112, N11)?
 126. (Phiên 32) Free-First: giữ `react-leaflet` (Hippocratic-2.1) và ghi nhận trong báo cáo, hay thay bằng Leaflet thuần (BSD-2)?
 127. (Phiên 32) Free-First: có gỡ `puppeteer` khỏi dependency BE không (không dùng trong `apps/`/`libs/`; cần xác nhận các script crawl ngoài `apps/`)?
@@ -3084,10 +3186,12 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 134. (Phiên 33, phần 2) Avatar: có muốn nén/resize ảnh (phía client trước khi upload, hoặc thêm `sharp` ở BE: dependency mới, `libvips` LGPL) hay giảm giới hạn từ 5 MB xuống 1–2 MB để tiết kiệm dung lượng Atlas không?
 135. (Phiên 33, phần 2) BE repo public đang track 9 file avatar trong `uploads/avatars/` (có vẻ là ảnh người dùng thật): giữ (để URL cũ còn chạy trên Render) hay gỡ khỏi git (cần xử lý URL cũ, có thể cần xoá khỏi lịch sử)?
 133. (Phiên 33) Domain `gastrowise.app` (QR chia sẻ lịch trình trên Mobile trỏ vào đây) có thuộc nhóm không? Nếu không, QR nên chứa link gì (deep link app, hay link web Vercel)?
-136. (Phiên 35) AI Nutrition N0: ẩn ngay số dinh dưỡng viết tay hiện tại ("Chưa có dữ liệu" cho tới N1, đề xuất), hay giữ tạm với nhãn "tham khảo, chưa có nguồn"?
-137. (Phiên 35) Điều chỉnh khẩu phần: cho cả S/M/L, gram và số đơn vị (đề xuất), hay chỉ S/M/L?
-138. (Phiên 35) Nhiều ảnh: mặc định cộng mọi món và cho bỏ chọn/đánh dấu trùng (đề xuất), hay hỏi "các ảnh có phải cùng một bữa?" trước khi tính tổng?
-139. (Phiên 35) Tính lại khi chỉnh khẩu phần: client tính ngay bằng `per100g` + server `/recalculate` khi chốt (đề xuất), hay chỉ server?
-140. (Phiên 35) Triển khai: giữ Modal (credit $30/tháng) và cho đo trên một app Modal thử nghiệm riêng (không phải app production) ở N2, hay chỉ đo local?
-141. (Phiên 35) Mobile (thay màn hình AI Nutri giả) làm cùng đợt với FE (N4b) hay để sau?
-142. (Phiên 35) Tách trang `/ai-nutri` khỏi luồng tìm quán bằng ảnh (đề xuất, giữ link "Tìm quán có món này"), hay gộp chung một trang?
+136. (**Đã trả lời phiên 36:** (a) giữ số viết tay trong `/predict-food`, ghi nhận chưa xác minh; package mới không dùng, thiếu dữ liệu → `null`.) (Phiên 35) AI Nutrition N0: ẩn ngay số dinh dưỡng viết tay hiện tại ("Chưa có dữ liệu" cho tới N1, đề xuất), hay giữ tạm với nhãn "tham khảo, chưa có nguồn"?
+137. (**Đã trả lời phiên 36:** S/M/L + gram + số đơn vị.) (Phiên 35) Điều chỉnh khẩu phần: cho cả S/M/L, gram và số đơn vị (đề xuất), hay chỉ S/M/L?
+138. (**Đã trả lời phiên 36:** cộng các món được chọn, cho bỏ chọn món trùng, không tự gộp.) (Phiên 35) Nhiều ảnh: mặc định cộng mọi món và cho bỏ chọn/đánh dấu trùng (đề xuất), hay hỏi "các ảnh có phải cùng một bữa?" trước khi tính tổng?
+139. (**Đã trả lời phiên 36:** FE tính xem trước, BE tính chính thức khi xác nhận.) (Phiên 35) Tính lại khi chỉnh khẩu phần: client tính ngay bằng `per100g` + server `/recalculate` khi chốt (đề xuất), hay chỉ server?
+140. (**Đã trả lời phiên 36:** benchmark trên Modal app riêng, không ảnh hưởng production, có giới hạn chi phí.) (Phiên 35) Triển khai: giữ Modal (credit $30/tháng) và cho đo trên một app Modal thử nghiệm riêng (không phải app production) ở N2, hay chỉ đo local?
+141. (**Đã trả lời phiên 36:** Mobile làm sau FE.) (Phiên 35) Mobile (thay màn hình AI Nutri giả) làm cùng đợt với FE (N4b) hay để sau?
+142. (**Đã trả lời phiên 36:** tách `/ai-nutri` khỏi luồng tìm quán bằng ảnh.) (Phiên 35) Tách trang `/ai-nutri` khỏi luồng tìm quán bằng ảnh (đề xuất, giữ link "Tìm quán có món này"), hay gộp chung một trang?
+143. (Phiên 36) PR hardening nghiệp vụ A (ảnh hỏng → 400 không lộ `str(e)`, `run_in_threadpool` + lock, `YOLO_AUTOINSTALL=False` trên Modal): làm ngay sau khi merge AI #8 không? Có xem lại CLAHE (giảm top-1 0.70 → 0.66) trong cùng PR hay PR riêng?
+144. (Phiên 36) Dọn worktree/nhánh cũ đã merge (`wt-be-avatar-storage`, `wt-be-q87`, `wt-be-q96`, `wt-fe-honest-detail`, `wt-admin-bulk-approval`...)? Chỉ xoá khi người dùng đồng ý.
