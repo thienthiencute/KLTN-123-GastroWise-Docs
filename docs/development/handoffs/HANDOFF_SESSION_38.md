@@ -1,5 +1,7 @@
 # GastroWise — Bàn giao phiên 38 (điểm vào khôi phục)
 
+> **Đã có bàn giao mới hơn:** [`HANDOFF_SESSION_39.md`](HANDOFF_SESSION_39.md) (N2a, AI PR #10). Dùng file đó để khôi phục.
+
 - **Thời điểm:** 2026-12-12 16:55 UTC (cuối phiên 38).
 - **Vị trí:** `docs/development/handoffs/HANDOFF_SESSION_38.md`, nhánh `docs/m13-3-session-handoff`, [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5).
 - **Cách dùng:**

@@ -1,6 +1,13 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_38.md`](HANDOFF_SESSION_38.md)** (cùng thư mục, bàn giao phiên 38, tự đủ). File này là lịch sử đầy đủ phiên 5–38; GitHub luôn thắng cả hai file. Log phiên 38: `docs/session-logs/2026-12-12-SESSION-38-AI-NUTRITION-N1-MERGE.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_39.md`](HANDOFF_SESSION_39.md)** (cùng thư mục, bàn giao phiên 39, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–39; GitHub luôn thắng. Log phiên 39: `docs/session-logs/2026-12-13-SESSION-39-AI-NUTRITION-N2A.md`.
+
+Cập nhật: 2026-12-13 (cuối phiên 39): **AI Nutrition N2a (Nutrition Engine) = code xong, chờ review.**
+- [AI PR #10](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/10) nhánh `feat/ai-nutrition-n2a-engine`, commit `82ee8ea` (cha `3848d77`). CI: xanh (run 49001757020, 49001784276; CLEAN). **Chưa merge, chưa deploy.**
+- `app/nutrition/engine.py` thuần (không route/Modal/BE/FE); `/predict-food`, `best.pt`, `data/nutrition/`, `EMPTY_CATALOG` không đổi. Không món nào có số chính thức (`pho_bo`, `goi_cuon` → `reference_proxy`; còn lại `no_data`).
+- Test local: `tests` 134 OK, `evaluation/tests` 36 OK, 24 OK; 4 đột biến đều bị bắt; `fdc_extract --check` OK (dump tải lại, SHA-256 khớp).
+- Audit 4 `CLOSE` thiếu note + 7 `PROXY`: chỉ đề xuất, chưa sửa dataset (Q152/Q154). Câu hỏi mới Q155, Q156.
+- `main` các repo không đổi (AI `3848d77`, BE `2b5757f`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`). Sao lưu fail (lần cuối 12-12 10:00 UTC), issue BE #60 mở. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-12 16:55 UTC (cuối phiên 38): **AI Nutrition N1 = DONE, đã merge.**
 - Người dùng `thienthiencute` merge [AI PR #9](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/9) lúc 16:49:33 UTC → AI `main` **`3848d77`**; commit N1 cuối **`918c7af`**. CI `main` run 48999914980 success.
@@ -1173,8 +1180,18 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Docs:** `HANDOFF_SESSION_38.md` (mới, điểm vào khôi phục), log `docs/session-logs/2026-12-12-SESSION-38-AI-NUTRITION-N1-MERGE.md`.
 - **Không làm lại:** sửa readiness, các test readiness.
 
+## 5.37 Phiên 39: AI Nutrition N2a engine (chờ review, 2026-12-13)
+- **Khôi phục:** GitHub khớp `f85907e`; không thay đổi.
+- **N2a** (worktree `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n2a`, nhánh `feat/ai-nutrition-n2a-engine`, commit `82ee8ea`, [AI PR #10](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/10)):
+  - `app/nutrition/engine.py`: `lookup_ingredient`, `analyze_dish`, `portion_nutrients`; nhãn `recipe_derived`/`reference_proxy`/`no_data` + `blockers`; số chính thức chỉ khi `dish_readiness()` rỗng; FNDDS chỉ opt-in, không bao giờ chính thức; `None` không thành 0; không hệ số hao hụt.
+  - `tests/test_nutrition_engine.py` 32 test; `docs/ai/NUTRITION_N2A_ENGINE.md` (thiết kế + audit).
+- **Audit dữ liệu** (đề xuất, chưa áp dụng): note cho `chili_red_raw`, `lettuce_raw`, `soy_sauce`; `shrimp_cooked` 171971 vs 175180; `cooking_oil`, `tapioca_starch` đề xuất CLOSE; 4 proxy còn lại giữ. Chi tiết `HANDOFF_SESSION_39.md` mục 5.
+- **Không làm lại:** engine N2a, audit 11 nguyên liệu.
+
 ## 6. Chưa hoàn thành
-**Phiên 38 (mới nhất):**
+**Phiên 39 (mới nhất):** N2a chờ review PR #10; dữ liệu vẫn chặn mọi món (Q152/Q154/Q148/Q150); N2b chưa bắt đầu (Q153/Q155).
+
+**Phiên 38:**
 - AI #9 đã merge, nên N1 không còn chờ review.
 - **N2 Nutrition Engine** chưa bắt đầu, chờ duyệt (Q153).
 - **Chặn bởi dữ liệu (vẫn còn):**
@@ -3380,3 +3397,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 152. (Phiên 38) 4 nguyên liệu `CLOSE` thiếu `match_note` (`chili_red_raw`, `lettuce_raw`, `shrimp_cooked`, `soy_sauce`) đang bị chặn: Claude soạn ghi chú từ mô tả bản ghi FDC (cần tải lại dump) và người dùng duyệt (đề xuất), hay nhóm tự viết?
 153. (Phiên 38) Phạm vi N2: chỉ **N2a** engine thuần trong repo AI (không route, không Modal, không BE/FE; đề xuất), hay gồm cả **N2b** API `/nutrition/*` trên Modal app riêng?
 154. (Phiên 38) Có cho Claude rà lại 7 nguyên liệu proxy (`beef_broth`, `baguette_vn`, `liver_pate`, `mayonnaise`, `cooking_oil`, `tapioca_starch`, `vinegar`) để tìm bản ghi FDC gần hơn (chỉ đổi mapping qua `fdc_extract --fill`/`--check`, không gõ tay số) không?
+152b. (Phiên 39) Đề xuất cụ thể cho Q152 (xem `HANDOFF_SESSION_39.md` mục 5): duyệt note cho `chili_red_raw`, `lettuce_raw`, `soy_sauce`? `shrimp_cooked` giữ FDC 171971 (119 kcal, có thể có phụ gia giữ nước) + note, hay đổi 175180 "Crustaceans, shrimp, cooked" (99 kcal)?
+154b. (Phiên 39) Đề xuất cụ thể cho Q154: chuyển `cooking_oil` và `tapioca_starch` sang CLOSE + note (đề xuất), `vinegar` tuỳ; giữ PROXY cho `beef_broth`, `baguette_vn`, `liver_pate`, `mayonnaise`?
+155. (Phiên 39) N2b: API trả thẳng `DishNutrition` (có `data_quality`, `blockers`) và chỉ đưa món `recipe_derived` vào `NutritionLookupResult`/catalog (đề xuất), không bao giờ dùng `available` cho `reference_proxy`?
+156. (Phiên 39) Có bắt buộc Q151 (license dữ liệu nhóm tự cân; nguồn `team_weighed_recipes` đang `unverified`) trước khi một món được `recipe_derived` không? Hiện `dish_readiness()` chỉ kiểm nguồn số dinh dưỡng, không kiểm nguồn gram.
