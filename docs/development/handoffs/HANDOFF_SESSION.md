@@ -1,5 +1,12 @@
 # GastroWise — Bàn giao phiên làm việc
 
+Cập nhật: 2026-12-12 (cuối phiên 33): phiên 33 **chỉ đọc, không đổi code**. Hoàn tất **audit Free-First** (PASS WITH CONDITIONS), báo cáo `docs/audit/2026-12-12-free-first-technology-audit.md`. `main` 6 repo không đổi so với phiên 32 (BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`); không có PR code mở. Kết luận deploy vẫn **NOT READY**.
+
+**Phiên 33 (mới nhất, 2026-12-12): khôi phục + hoàn tất audit Free-First.**
+- **Production thay đổi:** Render Core nay trả **404** cho review probe, tức **đã chạy bản có #56** (từ `d8d3811` trở lên). Vẫn 134 quán công khai, **30 "(Demo)"**, gợi ý vẫn `degraded`. Sao lưu: lần cuối fail 12-12 10:00 UTC. `GET /restaurants` giới hạn `limit` tối đa 100.
+- **Free-First:** stack giữ nguyên, không cần thay. Rủi ro chính: **avatar upload lưu `diskStorage` sẽ mất trên Render Free** (filesystem tạm, R1); **ping giữ thức 2 service 24/7 vượt 750 giờ/tháng dùng chung** (R2); chưa có sao lưu (R3, đề xuất **Backblaze B2**: Cloudflare R2 không nhận header object lock qua S3 API mà script đang dùng); **`gemini-1.5-flash` đã bị tắt 2025-09-29** nên phân loại liên hệ luôn chạy fallback; `puppeteer` không dùng ở đâu; model sentiment ViSoBERT **không khai báo license**; Open-Meteo cần dòng ghi nguồn CC BY 4.0. Roadmap F1–F9, câu hỏi Q130–Q133.
+- Chi tiết: mục 5.30 và `docs/session-logs/2026-12-12-FREE-FIRST-AUDIT-COMPLETE.md`.
+
 Cập nhật: 2026-12-12 13:45 UTC (cuối phiên 32, bàn giao): phiên 32 **chỉ đọc, không đổi code**. Gồm 3 phần: khôi phục (PASS), **audit AI Nutrition Engine** (PASS WITH CONDITIONS, báo cáo `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`), **audit Free-First Technology** (PARTIAL, người dùng dừng để bàn giao). `main` 6 repo không đổi so với phiên 31 (BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`); không có PR code mở. Kết luận deploy vẫn **NOT READY**.
 
 **Phiên 32 (mới nhất, 2026-12-12): khôi phục + 2 audit chỉ đọc.**
@@ -382,6 +389,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 33 (hiện tại): chuẩn bị deploy production + Free-First.** Audit Free-First đã xong (báo cáo, roadmap F1–F9). Chưa có task code nào được duyệt; chờ người dùng chọn task và trả lời Q128, Q130–Q133.
+
 **Phiên 32 (hiện tại): chuẩn bị deploy production (không đổi) + 2 hướng nghiên cứu do người dùng giao:** AI Nutrition Engine (đã có báo cáo, chờ quyết định Q118–Q124) và Free-First Technology Phase 1 (audit dở, chưa có báo cáo). Không có task code nào đang chạy.
 
 **Phiên 31 (hiện tại): chuẩn bị deploy production, kèm task Admin FE do người dùng giao.** Bulk approval (Admin #8) đã merge và deploy Vercel. Kết luận deploy vẫn NOT READY; thứ tự ở mục 15 (phiên 30) không đổi.
@@ -982,7 +991,17 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - Free-First: PARTIAL. Phát hiện đã xác minh ở `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md` mục 3; phần còn thiếu ghi trong cùng mục.
 - Không làm lại: 2 audit trên (chỉ bổ sung phần còn thiếu của Free-First), các phép đo model trên tập test.
 
+## 5.30 Phiên 33: khôi phục, hoàn tất audit Free-First (2026-12-12)
+- Khôi phục: PASS. GitHub khớp bàn giao `22a6211`. **Render đã deploy bản có #56** (probe 404); vẫn 30 quán demo trong 134.
+- Free-First: PASS WITH CONDITIONS. Đã tra điều khoản Render, Atlas, Vercel, Modal, EAS, GitHub Actions, Open-Meteo, OSM, Gemini, R2, B2, license model sentiment; xem repo Docs (40 file, không có dependency, file lớn nhất là bản báo cáo đồ án docx khoảng 9 MB). Báo cáo 8 mục ở `docs/audit/2026-12-12-free-first-technology-audit.md`.
+- Không làm lại: quét lockfile/license (phiên 32), tra điều khoản dịch vụ (phiên 33).
+
 ## 6. Chưa hoàn thành
+**Phiên 33 (mới nhất):** mọi mục của phiên 32 bên dưới còn nguyên, trừ mục 1 (Free-First audit) **đã xong** và "Render chưa chạy `d8d3811`" **đã hết** (probe 404). Thêm các task Free-First chờ duyệt (roadmap mục 6 của báo cáo):
+1. P0: F2 sao lưu (B2, Q128), F1 avatar bền vững (Q130), quy tắc ping Render (R2).
+2. P1: F3 gỡ Gemini + F4 gỡ `puppeteer` (Q127), F5 QR local trên Mobile (Q133), F6 ghi nguồn Open-Meteo.
+3. P2: F7 Leaflet thuần (Q126), F8 model sentiment (Q131), F9 YOLO AGPL (Q118), LICENSE dự án (Q132).
+
 **Phiên 32 (mới nhất):** mọi mục của phiên 30/31 bên dưới **còn nguyên** (sao lưu fail thêm 1 lần lúc 12-12 10:00 UTC, issue #60, Render chưa chạy `d8d3811`, ẩn demo + N11, dọn FE giả, Q100/Q14/Q15/Q99). Thêm:
 1. **Free-First audit chưa xong:** tra điều khoản dịch vụ (Render, Vercel Hobby, Atlas, EAS, Open-Meteo, OSM tiles, Gemini, model HF sentiment, R2/B2 cho sao lưu), xem repo Docs, viết báo cáo 7 mục + roadmap + đề xuất task.
 2. **AI Nutrition:** chưa có task code; chờ Q118–Q124. Bước đầu đề xuất: N0 (bỏ mặc định 450 kcal, ảnh hỏng → 400, `run_in_threadpool`, sửa `FOOD_RECOGNITION.md`, script benchmark).
@@ -2259,6 +2278,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 34, mới nhất, theo phiên 33):**
+1. Đọc file này (đầu file, mục 5.30, 6, 18) và `docs/audit/2026-12-12-free-first-technology-audit.md` (mục 4–7).
+2. Kiểm tra bằng `gh` như phiên 33 (`main` 6 repo không đổi; PR mới; issue #60; run sao lưu). **Chạy lại `gh pr list` ngay trước khi code.** Không in URL remote.
+3. Đo Render: review probe (phải là 404), `total` quán, số "(Demo)" (dùng `limit=50`, tối đa 100), `degraded`.
+4. Chỉ code khi người dùng duyệt task cụ thể. Gợi ý thứ tự: F2 (người dùng đặt secret B2) → F1 → F3+F4 → F5 → F6. Mỗi task một worktree `/Users/thin/Developer/Gastrowise/wt-<repo>-<task>` từ `main` mới nhất, một PR, commit `[feat]: thien ...` hoặc `[fix]: thien ...`, không merge, không deploy. Kiểm thử theo mục 7 của báo cáo.
+5. Không làm lại audit Free-First và audit AI Nutrition.
+
 **Bắt đầu nhanh (phiên 33, mới nhất, theo phiên 32):**
 1. Đọc file này (đầu file, mục 5.29, 6, 13, 17, 18), `docs/session-logs/2026-12-12-AI-NUTRITION-FREE-STACK-AUDIT.md` và `docs/audit/2026-12-12-ai-nutrition-engine-audit.md`.
 2. Kiểm tra bằng `gh` (GitHub thắng file này): `main` 6 repo (phiên 32: BE `d8d3811`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`), PR mới, issue #60, run sao lưu gần nhất. **Chạy lại `gh pr list` ngay trước khi code.** Không in URL remote.
@@ -2824,4 +2850,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 126. (Phiên 32) Free-First: giữ `react-leaflet` (Hippocratic-2.1) và ghi nhận trong báo cáo, hay thay bằng Leaflet thuần (BSD-2)?
 127. (Phiên 32) Free-First: có gỡ `puppeteer` khỏi dependency BE không (không dùng trong `apps/`/`libs/`; cần xác nhận các script crawl ngoài `apps/`)?
 128. (Phiên 32) Sao lưu: chọn nơi lưu S3-compatible có Object Lock nào (vd. Cloudflare R2 hoặc Backblaze B2 free tier, cần xác minh) để không phát sinh chi phí?
-129. (Phiên 32) Có muốn tiếp tục và hoàn tất báo cáo Free-First (phần tra điều khoản dịch vụ) ở phiên sau trước khi làm task khác không?
+129. (Đã xong ở phiên 33: báo cáo Free-First đã hoàn tất.)
+130. (Phiên 33) Avatar bền vững (F1): lưu trong MongoDB GridFS (không thêm dịch vụ, tốn dung lượng Atlas 512 MB, đề xuất) hay Cloudinary Free (cần tài khoản)? Có nén ảnh về kích thước nhỏ (vd. 256 px) không?
+131. (Phiên 33) Model sentiment `5CD-AI/Vietnamese-Sentiment-visobert` không khai báo license: giữ và ghi rủi ro trong báo cáo đồ án, hay khảo sát model có license rõ?
+132. (Phiên 33) Chọn license cho BE/FE/Admin/AI (đang public, không có file LICENSE; BE ghi `UNLICENSED`)? Liên quan Q118 (AGPL).
+133. (Phiên 33) Domain `gastrowise.app` (QR chia sẻ lịch trình trên Mobile trỏ vào đây) có thuộc nhóm không? Nếu không, QR nên chứa link gì (deep link app, hay link web Vercel)?
