@@ -1,5 +1,18 @@
 # GastroWise — Bàn giao phiên làm việc
 
+Cập nhật: 2026-12-12 khoảng 14:30 UTC (cuối phiên 34): **F1 đã có PR, chờ review**.
+- E2E với MongoDB thật **68/68 PASS**.
+- `test:microservices` 701/701, `tsc` (`tsconfig.build.json`) 0 lỗi, `build:all` OK.
+- [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) commit `b53f057`, nhánh `feat/avatar-gridfs-storage`. CI: **xanh** (Build, Typecheck, Lint & Test + Python Syntax Check, cả run push và pull_request), MERGEABLE/CLEAN.
+- **Chưa merge, chưa deploy.** `main` 6 repo không đổi.
+- Kết luận deploy vẫn **NOT READY**.
+
+**Phiên 34 (mới nhất): F1 E2E + PR (PASS, chờ review/merge).**
+- Khôi phục: GitHub khớp `aae82c1`; 8 file WIP trùng bản sao lưu `s33`.
+- E2E chỉ cần thêm `GOOGLE_CLIENT_ID` giả (passport-oauth2 bắt buộc `clientID`). Script `wt-be-avatar-storage/.temp/avatar-gridfs-wip/s34/run-e2e.sh`.
+- **Quyết định của người dùng:** upload >5 MB **giữ 413** (giống `main`), không đổi sang 400.
+- Chi tiết: mục 5.32 và `docs/session-logs/2026-12-12-F1-AVATAR-GRIDFS-E2E-PR.md`.
+
 Cập nhật: 2026-12-12 khoảng 14:05 UTC (cuối phiên 33, phần 2): người dùng **duyệt F1** (lưu avatar trong MongoDB GridFS). Code F1 **xong ở local, CHƯA commit, CHƯA push, CHƯA có PR**: unit/HTTP spec 21/21, `test:microservices` **701/701**, `tsc` OK, ESLint file mới 0 lỗi, `build:all` OK. **E2E với MongoDB thật CHƯA chạy được** (script dừng ngay khi core khởi động vì env test thiếu `GOOGLE_CLIENT_ID`; người dùng dừng phiên để bàn giao). Trạng thái F1: **PARTIAL**. `main` 6 repo vẫn không đổi; không có PR code mở.
 
 **Phiên 33, phần 2 (mới nhất): F1 avatar GridFS (PARTIAL).**
@@ -397,6 +410,8 @@ GastroWise (KLTN nhóm 123): tìm quán ăn, gợi ý cá nhân hoá (Taste DNA,
 - Web FE: mỗi PR có CI GitHub "Lint, Typecheck, Test & Build (Next.js Web User)" và Vercel Preview (project của owner `minhman`). `npm test` = `tsc -p tsconfig.test.json` + `node --test` (chỉ file trong `include` của `tsconfig.test.json`; không hiểu alias `@/`).
 
 ## 3. Milestone hiện tại
+**Phiên 34 (hiện tại): Free-First F1 xong phần code + E2E, [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) chờ review/merge.** F2–F9 chưa được duyệt.
+
 **Phiên 33, phần 2 (hiện tại): Free-First, task F1 (avatar lưu bền vững trong MongoDB GridFS)**, đã được người dùng duyệt. Code xong ở local, chờ E2E rồi mới commit/push/PR. Các task Free-First khác (F2–F9) chưa được duyệt.
 
 **Phiên 33 (hiện tại): chuẩn bị deploy production + Free-First.** Audit Free-First đã xong (báo cáo, roadmap F1–F9). Chưa có task code nào được duyệt; chờ người dùng chọn task và trả lời Q128, Q130–Q133.
@@ -1022,7 +1037,19 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - Kiểm thử: mục 10.
 - Chưa làm: E2E MongoDB thật (restart core, DB tắt/bật, đếm `avatars.files`/chunks mồ côi), commit, push, PR, CI.
 
+## 5.32 Phiên 34: F1 E2E và PR (PASS, chờ review, 2026-12-12)
+- E2E MongoDB thật 68/68 qua 4 lượt:
+  - lượt 1 lỗi thứ tự trong script, regex id, query mongosh;
+  - lượt 2 mất log;
+  - lượt 3 còn 413 nên dừng hỏi người dùng;
+  - lượt 4 đạt sau khi người dùng chọn giữ 413.
+- Đã kiểm luồng User Web (`main` `6459537`): upload → form → Lưu → PATCH, khớp chính sách "giữ avatar trong profile + file mới nhất".
+- Commit `b53f057`, [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62). Không merge, không deploy, không đụng production/Atlas.
+- Không làm lại: E2E F1, regression, phân tích env (chỉ cần `GOOGLE_CLIENT_ID`).
+
 ## 6. Chưa hoàn thành
+**Phiên 34 (mới nhất):** F1 chỉ còn: review/merge [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) (người dùng), deploy Render, đặt `PUBLIC_GATEWAY_URL` đúng origin công khai, thử upload thật một lần bằng tài khoản test. Q134, Q135 chưa trả lời. Các mục phiên 33/32/30 bên dưới không đổi (sao lưu, issue #60, ẩn demo + N11, dọn FE giả, F2–F9...).
+
 **Phiên 33, phần 2 (mới nhất):** F1 PARTIAL:
 1. Sửa `.temp/avatar-gridfs-wip/s33/run-e2e.sh`: thêm `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BACKEND_URL` giá trị giả (GoogleStrategy bắt buộc `clientID` lúc khởi động); kiểm thêm biến bắt buộc khác trong log; rồi chạy lại.
 2. Nếu E2E đạt: commit `[feat]: thien store user avatars in mongodb gridfs`, push qua URL sạch, mở PR vào `main` (không merge, không deploy), xem CI.
@@ -1232,6 +1259,8 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 34:** 8 file F1 dưới đây (không đổi so với phiên 33 phần 2) đã commit `b53f057`. Docs: thêm log phiên 34.
+
 **Phiên 33, phần 2 (BE, CHƯA commit, worktree `wt-be-avatar-storage`, nhánh `feat/avatar-gridfs-storage`):**
 - Mới: `apps/core-service/src/auth/avatar-storage.service.ts`, `apps/core-service/src/auth/avatar.controller.ts`, `apps/core-service/src/auth/avatar.controller.spec.ts` (21 test).
 - Sửa: `auth.controller.ts` (bỏ `uploadAvatar` và import `diskStorage`), `auth.module.ts` (đăng ký `AvatarController`, `AvatarStorageService`), `avatar-upload.util.ts` (bỏ `ensureAvatarUploadDir`, `generateSafeAvatarFilename`; thêm `detectImageMime`, `buildAvatarUrl`, `extractStoredAvatarId`, `AVATAR_PUBLIC_PATH`, `AVATAR_ID_PATTERN`; `verifyUploadedAvatarSignature` trả MIME phát hiện được và so cả kích thước buffer), `auth.controller.spec.ts` (bỏ test upload cũ, đã chuyển sang spec mới), `auth-phase231-hardening.spec.ts` (bỏ assert tên file UUID, thêm assert MIME phát hiện; bỏ biến `authController` không dùng).
@@ -1611,6 +1640,19 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+**Phiên 34 (BE F1, `b53f057`):**
+
+| Lệnh | Kết quả |
+| --- | --- |
+| E2E `.temp/avatar-gridfs-wip/s34/run-e2e.sh` (mongo:7.0 :27119, core dist :3961) | **68/68**: PNG + JPEG, 5 header, >5 MB 413, MIME/nội dung giả 400, id 400/404, upload lỗi giữ avatar cũ, URL `/uploads` cũ, restart core, DB tắt 503 / bật lại 200, ≤ 2 file/owner, 0 chunk mồ côi, không ghi đĩa |
+| `npx jest apps/core-service/src/auth/avatar.controller.spec.ts` | 21/21 |
+| `npm run test:microservices` | **701/701**, 65 suite |
+| `npx tsc -p tsconfig.build.json --noEmit` / `apps/core-service/tsconfig.app.json` | 0 lỗi |
+| `npx tsc -p tsconfig.json` (gồm spec) | 10 lỗi, đều ở spec F1 không đụng (có sẵn) |
+| ESLint 8 file F1 | 3 vấn đề có sẵn ở handler Google OAuth (`main` giống hệt); file mới 0 |
+| `npm run build:all` | OK |
+| CI PR #62 | **xanh** (Build, Typecheck, Lint & Test + Python Syntax Check, cả run push và pull_request), MERGEABLE/CLEAN |
+
 **Phiên 33, phần 2 (BE F1, trong `wt-be-avatar-storage`, code chưa commit):**
 
 | Lệnh | Kết quả |
@@ -1846,6 +1888,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 34: BE nhánh `feat/avatar-gridfs-storage` commit **`b53f057`** (cha `d8d3811`), đã push (URL sạch), [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) vào `main`, CI: **xanh** (Build, Typecheck, Lint & Test + Python Syntax Check, cả run push và pull_request), MERGEABLE/CLEAN. Docs: log + handoff phiên 34 trên nhánh `docs/m13-3-session-handoff` (PR #5).
+
 Phiên 33, phần 2: BE nhánh `feat/avatar-gridfs-storage` (worktree `/Users/thin/Developer/Gastrowise/wt-be-avatar-storage`) tại `d8d3811`, **chưa có commit mới, chưa push, chưa có PR** (`gh api .../branches/feat/avatar-gridfs-storage` → 404). Thay đổi chỉ nằm trong working tree + bản sao lưu `.temp/avatar-gridfs-wip/s33/`. Docs: nhánh `docs/m13-3-session-handoff` (PR #5).
 
 Phiên 32: chỉ có commit tài liệu trên nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `d5d4d0d`. Không có nhánh code mới. Commit chỉ ở local: `75760b9` (`wt-be-avatar-normalization`, từ phiên 18).
@@ -1925,6 +1969,8 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 34: [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) mở, 0 review, chưa merge. Không có merge nào khác kể từ phiên 33.
+
 Phiên 32 (13:38 UTC): không có merge, review hay PR mới kể từ phiên 31. Docs #5: 0 review, OPEN. AI #6 draft. Docs #4/#6/#7/#8 mở.
 
 Phiên 31 (09:50 UTC): người dùng `thienthiencute` merge Admin #8 lúc 06:17:26 UTC (0 review formal, 1 comment bot Vercel). `main`: BE `d8d3811`, FE `6459537`, **Admin `edd6714`** (CI success, Vercel Production 06:18), Mobile `5019d76`, AI `9932854`, Docs `74d7ea5`. PR mở: AI #6 (draft), Docs #4–#8 (0 review). Issue BE #60, #9. Nhánh remote đã merge còn giữ: thêm `feat/bulk-restaurant-approval` (Admin). Local: 6 clone + 33 worktree sạch.
@@ -2010,6 +2056,12 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 34:**
+- 🟡 Upload avatar khi DB tắt trả 401 (`JwtStrategy` không đọc được user) thay vì 503. Có sẵn, ngoài F1.
+- 🟡 `PATCH /auth/profile` nhận mọi URL http(s), kể cả URL avatar đã bị dọn. Luồng User Web không gặp.
+- 🟠 Sau deploy: `PUBLIC_GATEWAY_URL` trên Render phải là origin công khai, nếu không `picture` trỏ `http://localhost:8080`.
+- Rủi ro phiên 33 phần 2 về "chưa push" đã hết; các rủi ro dung lượng (Q134) và 9 avatar trong git (Q135) còn nguyên.
+
 **Phiên 33, phần 2:**
 - 🟠 F1 chưa E2E, chưa push: nếu xoá worktree sẽ mất code (đã có bản sao lưu trong `.temp`, cũng nằm trong worktree đó).
 - 🟠 Dung lượng: client không nén ảnh, tối đa 5 MB/file, tối đa 2 file/user; Atlas Free 512 MB (tier production chưa xác minh). Có thể cần nén ảnh phía client hoặc giảm giới hạn (Q134).
@@ -2351,6 +2403,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 35, mới nhất, theo phiên 34):**
+1. Đọc đầu file, mục 5.32 và `docs/session-logs/2026-12-12-F1-AVATAR-GRIDFS-E2E-PR.md`.
+2. `gh`: trạng thái [BE PR #62](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/62) (CI, review, merged?), `main` 6 repo, PR mới, issue #60, run sao lưu.
+3. Nếu #62 đã merge: chờ người dùng xác nhận Render deploy + `PUBLIC_GATEWAY_URL`; sau đó (nếu được phép) upload thử 1 lần bằng tài khoản test và GET lại URL. Không upload hàng loạt, không sửa avatar cũ. Có thể đề xuất xoá nhánh/worktree `wt-be-avatar-storage` (hỏi trước).
+4. Nếu CI đỏ hoặc có review: sửa trên nhánh `feat/avatar-gridfs-storage` (không force push), chạy lại E2E `s34/run-e2e.sh <worktree>`.
+5. Task tiếp theo chỉ khi người dùng duyệt: F2 (sao lưu B2, Q128), F3+F4, F5, F6; Q134/Q135 cho avatar.
+
 **Bắt đầu nhanh (phiên 34, mới nhất, theo phiên 33 phần 2): hoàn tất F1.**
 1. Đọc đầu file, mục 5.31, 8, 10, 13 và `docs/session-logs/2026-12-12-FREE-FIRST-AUDIT-COMPLETE.md` mục 5.
 2. `gh`: `main` BE vẫn `d8d3811`? Có ai tạo nhánh/PR avatar chưa (`gh pr list -R maanxx/KLTN-123-GastroWise-BE`)? Nếu `main` đổi, merge `main` vào nhánh (không rebase/force) và chạy lại test.
