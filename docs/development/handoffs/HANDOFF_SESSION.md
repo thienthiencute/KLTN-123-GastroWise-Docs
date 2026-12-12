@@ -1,6 +1,18 @@
 # GastroWise — Bàn giao phiên làm việc
 
-Cập nhật: 2026-12-11 (cuối phiên 26: kiểm thử vai/nghiệp vụ trên DB local **xong**, PASS WITH CONDITIONS; mở **BE #56, BE #57, FE #18** (chưa merge); còn blocker bảo mật đăng nhập lộ email (Q96) và CI BE đỏ (Q87)).
+Cập nhật: 2026-12-12 (cuối phiên 28: **Q87 → BE PR #58 (CI xanh)**, **Q96 → BE PR #59** (CI đỏ chỉ vì Q87 cho tới khi #58 merge), issue #60 cho các luồng reset/register còn lộ email; chưa merge gì).
+
+**Phiên 28 (mới nhất, 2026-12-12): BE hardening Q87 + Q96 (PASS, chờ review).**
+- **Q87:** fixture `admin` trong `owner-reviews.spec.ts` thiếu `reviews.moderate` sau #54; production đúng.
+  - Sửa test, thêm case 403 cho admin không có quyền.
+  - Nhánh `fix/q87-owner-reviews-ci`, commit `597e757`, [PR #58](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/58), CI **xanh**, `test:microservices` 639/639.
+- **Q96:** `login()` trả 404 có email, khác thời gian, tài khoản Google-only ném lỗi.
+  - Nay luôn chạy bcrypt (hash giả cùng cost) và trả cùng `401 Invalid credentials`.
+  - Nhánh `fix/q96-prevent-email-enumeration`, commit `9e0c6a6`, [PR #59](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/59).
+  - 11 test mới (5/11 fail trên `main`); suite 648/649 (fail duy nhất là Q87).
+- **Ngoài phạm vi:** [issue #60](https://github.com/maanxx/KLTN-123-GastroWise-BE/issues/60) (register, forgot/reset password lộ email).
+- Worktree: `wt-be-q87`, `wt-be-q96` (`node_modules` là symlink sang `wt-be-demo-accounts`).
+- Chi tiết: `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
 
 **Phiên 26 (mới nhất, 2026-12-11): Local Demo Accounts & Full Role Validation, phần kiểm thử (PASS WITH CONDITIONS).**
 - **GitHub không đổi** từ phiên 25. Bàn giao `2f75249` của phiên 25 được push cùng phiên này.
@@ -1934,6 +1946,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 29, mới nhất, theo phiên 28):**
+1. Đọc file này và `docs/session-logs/2026-12-12-BE-HARDENING-Q87-Q96.md`.
+2. `gh`:
+   - #58 đã merge chưa;
+   - nếu rồi, kiểm tra CI BE `main` xanh, rồi cập nhật nhánh #56, #57, #59 theo `main` (chỉ khi người dùng cho phép) và xem CI.
+3. Không làm lại Q87/Q96. Việc mở: issue #60, Q91, Q72, Q97–Q100.
+
 **Bắt đầu nhanh (phiên 27, mới nhất, theo phiên 26):**
 1. Đọc file này và `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md`.
 2. `gh`: trạng thái BE #56/#57, FE #18 (đã merge chưa, review), CI BE `main` (Q87).
@@ -2413,6 +2432,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 97. (Phiên 26) Copilot: hỏi "phở" trả quán không liên quan kèm câu "rất phù hợp"; khi AI tắt trả "chưa có dữ liệu". Sửa ở AI (xếp hạng theo món) và Core (thông báo AI không khả dụng) không?
 98. (Phiên 26) Model ảnh nhận ảnh phở (có nhãn) thành "Bun" 0.56 nhưng `isConfident: true`. Có đánh giá lại ngưỡng hoặc độ chính xác trên tập valid (task AI riêng) không?
 99. (Phiên 26) Mobile: số điện thoại giả `0912345678`, điểm mặc định 4.8, ảnh Unsplash fallback. Có mở PR Mobile bỏ các giá trị này (giống FE #18) không?
+(Phiên 28: Q87 → PR #58, Q96 → PR #59, đã xong phần code; chờ review/merge.)
+101. (Phiên 28) Issue #60: forgot/reset password và register vẫn lộ email. Có muốn đổi sang trả lời chung ("nếu email tồn tại, mã đã được gửi"), chấp nhận thay đổi UX trên Web/Mobile không?
 100. (Phiên 26) Production super_admin: repo không có cơ chế bootstrap an toàn (seed demo chỉ cho DB loopback). Muốn dùng cách nào: script một lần có xác nhận, chạy tay qua mongosh có kiểm soát, hay lệnh CLI riêng?
 21. (Đã trả lời ở phiên 12: được cập nhật nhánh PR #6, đã làm.)
 22. (Phiên 11, phiên 12 đã làm một phần: PLAN-01 đã log solver nhưng chưa siết.) Có muốn siết PLAN-01 (đòi `stops` không rỗng) hoặc luôn thu log container trong E2E để biết Planning dùng AI optimizer hay fallback không?
