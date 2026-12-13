@@ -1,6 +1,13 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_43.md`](HANDOFF_SESSION_43.md)** (cùng thư mục, bàn giao phiên 43, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–43; GitHub luôn thắng. Log phiên 43: `docs/session-logs/2026-12-13-SESSION-43-PR64-MERGE-SYNC.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_44.md`](HANDOFF_SESSION_44.md)** (cùng thư mục, bàn giao phiên 44, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–44; GitHub luôn thắng. Log phiên 44: `docs/session-logs/2026-12-13-SESSION-44-N4-PLAN.md`.
+
+Cập nhật: 2026-12-13 ≈ 12:40 giờ VN (≈ 05:40 UTC, phiên 44, chỉ tài liệu): **Q169a/Q169b = DECIDED; kế hoạch N4 (FE `/ai-nutri`) xong, chờ duyệt. N4 CHƯA CÓ CODE.**
+- `main` 6 repo không đổi so với phiên 43 (BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`); BE #63/#64 đã merge; không PR code mở.
+- Người dùng đã deploy lại Core + Planning trên Render. GET: Core nutrition **503** (N3a chạy, chưa đặt `NUTRITION_AI_SERVICE_URL`/`NUTRITION_INTERNAL_AI_KEY`), avatar 400, Planning `/health` 200. Kết quả 404 phiên 43 đã lỗi thời. Q161 chạy trên Render nhưng chưa xác minh (Q167).
+- Q169a = YES (N4 ngay, không chờ `recipe_derived`); Q169b = YES (nút FNDDS, tách rõ khỏi chính thức, luôn hiện `reference_notice`).
+- Audit: `/ai-nutri` đã có trên FE `main` và đang chạy nghiệp vụ A (giữ nguyên, N4 thêm section mới); API không trả đủ nguyên liệu của món bị chặn (Q170). Câu mới Q170–Q174.
+- Sao lưu fail, issue #60 mở, quán demo công khai. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 ≈ 08:10 giờ VN (≈ 01:10 UTC, cuối phiên 43, chỉ tài liệu): **bàn giao phiên 43. Không còn PR code nào mở; Render chưa deploy `main`.**
 - `main`: BE **`9b494df`** (có N3a #63 + Q161 #64), AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76` (đều CI success), Docs `74d7ea5` (#4–#8 mở).
@@ -1301,8 +1308,19 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Bàn giao:** `HANDOFF_SESSION_43.md`, log `2026-12-13-SESSION-43-PR64-MERGE-SYNC.md`. Phân loại **PASS** (tài liệu).
 - **Không làm lại:** Q161, ghi Q162/Q164/Q165.
 
+## 5.42 Phiên 44: Q169 quyết định, audit + kế hoạch N4 (chỉ tài liệu, 2026-12-13)
+- **Khôi phục:** GitHub == phiên 43. Render đã deploy lại (người dùng): nutrition 503 (thiếu biến), Planning health 200.
+- **Q169a/Q169b = DECIDED (YES/YES).**
+- **Audit:** contract BE N3a + AI N2b, payload thật 5 món (in-process, key local giả), FE `main` `6459537`. Kế hoạch N4 ở `HANDOFF_SESSION_44.md` mục 6; câu mới Q170–Q174.
+- **Bàn giao:** `HANDOFF_SESSION_44.md`, log `2026-12-13-SESSION-44-N4-PLAN.md`. Phân loại **PASS** (tài liệu). **N4 chưa có code, chưa tạo branch.**
+
 ## 6. Chưa hoàn thành
-**Phiên 43 (mới nhất):**
+**Phiên 44 (mới nhất):**
+- **N4 code** chờ duyệt kế hoạch + Q170–Q174.
+- Q163 (Modal nutrition + 2 biến Render): Core nutrition 503 cho tới khi xong. Q161 chưa xác minh trên Render (Q167).
+- Mobile, dữ liệu dinh dưỡng, hardening A (Q143/Q158), IPv6 (Q166), dọn worktree (Q144). Sao lưu fail, issue #60, quán demo công khai.
+
+**Phiên 43:**
 - Render chưa deploy BE `main` `9b494df` (nutrition 404): Q161 và N3a chưa chạy và chưa xác minh trên production (Q167).
 - Q163 (Modal nutrition + biến Render), N4 FE (Q169), Mobile, dữ liệu dinh dưỡng, hardening A (Q143/Q158), IPv6 (Q166), dọn worktree + nhánh remote đã merge (Q144).
 - Sao lưu fail, issue #60, quán demo công khai.
@@ -2280,6 +2298,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 44: không có nhánh code mới, chưa tạo `wt-fe-ai-nutrition-n4` / `feat/ai-nutrition-n4-ui`. Docs: commit bàn giao phiên 44 trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `58b9c2f`.
+
 Phiên 43: không có nhánh code mới. BE #64 (`fix/q161-core-trust-proxy`, `8f0b74c`) merge → `main` `9b494df`; nhánh remote và worktree `wt-be-q161-trust-proxy` còn, sạch. Docs: 3 commit trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)) nối sau `5040b85`: `9aa68de`, `d8b001e`, và commit bàn giao phiên 43.
 
 Phiên 38: AI nhánh `feat/ai-nutrition-n1-dataset` thêm commit `918c7af` (push fast-forward qua URL sạch, không force), merge qua #9 → `3848d77`. Docs: commit `[docs]: thien update nutrition n1 handoff` trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `59693b9`.
@@ -2872,7 +2892,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 44, mới nhất, theo phiên 43):**
+**Bắt đầu nhanh (phiên 45, mới nhất, theo phiên 44):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_44.md`** (tự đủ; mục 11 có lệnh kiểm và prompt khôi phục).
+2. Kiểm GitHub 6 repo (phiên 44: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`), có FE PR/nhánh `feat/ai-nutrition-n4-ui` chưa, Render nutrition (503/200, chỉ GET).
+3. Nếu người dùng đã duyệt kế hoạch N4 + trả lời Q170–Q174: làm theo `HANDOFF_SESSION_44.md` mục 6.6. Nếu chưa: báo cáo và chờ.
+4. Không làm lại: N0–N3a, Q161, quyết định Q162/Q164/Q165/Q169.
+
+**Bắt đầu nhanh (phiên 44, theo phiên 43):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_43.md`** (tự đủ; mục 14 có lệnh kiểm và prompt khôi phục).
 2. Kiểm GitHub: `main` 6 repo (phiên 43: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`), PR mở (code: không), issue #60, sao lưu, Render `/api/v1/nutrition/dishes` (404/503/200). Không in URL remote.
 3. Báo cáo khôi phục, chờ người dùng xác nhận.
@@ -3569,3 +3595,10 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 164b. (**Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** UI Nutrition (N4) phải hiển thị trạng thái "chưa có dữ liệu chính thức" khi chưa có số chính thức; **không tự tạo số kcal/macros** (không tính lại, không đổi `null` thành `0`). Chưa quyết định: làm N4 ngay hay chờ món `recipe_derived` đầu tiên, và cách trình bày nút "xem tham khảo" FNDDS (vẫn phải kèm `reference_notice`).)
 165b. (**Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ `INTERNAL_AI_KEY` phía app AI nutrition (trong secret riêng `gastrowise-ai-nutrition-secrets`); Core dùng `NUTRITION_INTERNAL_AI_KEY` (phải khác `INTERNAL_AI_KEY` của app production). Không đổi tên biến, không cần PR AI. Đây đúng là cách N3a đang làm.)
 168. (Phiên 42) Sau khi xác minh, giữ log dạng chuỗi (mỗi lần khởi động, mỗi guard một dòng, không có IP) hay bỏ? Có cần kiểm định kỳ dải IP Cloudflare (đang ghi cứng, kiểm 2026-12-13) không?
+169b. (**DECIDED phiên 44, người dùng:** Q169a = YES: làm N4 ngay, không chờ `recipe_derived`. Q169b = YES: có nút xem giá trị tham chiếu FNDDS; phân biệt rõ tham chiếu với chính thức, luôn hiện `reference_notice`, không biến số tham chiếu thành số chính thức.)
+170. (Phiên 44) API không trả danh sách nguyên liệu đầy đủ của món bị chặn (`contributions = []`). N4 hiện "nguyên liệu được nhắc tới" (khoá `match_notes` + id trong blocker, ghi rõ không đầy đủ) được không? Có làm PR AI+BE riêng trả danh sách dòng công thức (không gram) không?
+171. (Phiên 44) Card dinh dưỡng nghiệp vụ A trên `/ai-nutri` (calo/macro từ `search-by-image`, ghi "Số liệu tham khảo") có cần xử lý theo tinh thần Q164 không? N4 giữ nguyên (quy tắc A); đề xuất task riêng.
+172. (Phiên 44) Bố cục N4: section mới dưới phần ảnh (đề xuất) hay tab?
+173. (Phiên 44) Timeout FE cho nutrition 35 s (cold start Render 28–33 s) thay vì 15 s?
+174. (Phiên 44) Dịch blocker sang tiếng Việt theo mẫu, kèm nguyên văn tiếng Anh trong mục mở rộng?
+167b. (Phiên 44) Render đã được người dùng deploy lại thủ công (nutrition 503). Vẫn cần 2 dòng log Q161 và câu trả lời Render có auto-deploy không.
