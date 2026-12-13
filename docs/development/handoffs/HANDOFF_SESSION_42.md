@@ -11,6 +11,17 @@
 
 ## 0. Tóm tắt
 
+**Cập nhật sau bàn giao (2026-12-13 ≈ 01:05 UTC, chỉ tài liệu): BE PR #64 (Q161) ĐÃ MERGE. Q161 = HOÀN THÀNH (code trên `main`); chỉ còn xác minh trên Render sau khi deploy.**
+- `thienthiencute` merge [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64) lúc 2026-12-13 00:59:45 UTC.
+  - BE `main` = **`9b494df`** (`9b494df3e7f3f1f3a2031d89de05380cbf7521d5`, merge commit, cha `ec50f56` + `8f0b74c`). Cây trùng hẳn head `8f0b74c` (0 file khác).
+  - CI `main` run 49048647340 (push): 2 job success.
+- Đã kiểm nội dung `main` `9b494df`:
+  - N3a (#63, head `76facf0` là tổ tiên của `main`): `apps/core-service/src/nutrition/*` có đủ; `nutrition-request.guards.ts` giữ `limit: 60` (GET) và `limit: 30` (POST portion), cửa sổ 60 s.
+  - Q161 (#64): `auth/guards/client-ip.ts`, `client-ip.spec.ts`, `auth-rate-limit.guard.ts` dùng resolver, `docs/CORE-TRUST-PROXY.md`.
+- Render lúc 01:01 UTC: avatar `bad-id` → 400, `GET /api/v1/nutrition/dishes` → **404**: Render **vẫn chưa chạy** N3a, nên cũng chưa có Q161 (Q167).
+- Quyết định Q162, Q164, Q165 giữ nguyên (mục 7).
+- Các mục bên dưới ghi trạng thái lúc bàn giao (00:50 UTC); khi khác với khối này thì khối này đúng hơn, và GitHub đúng nhất.
+
 **BE PR #63 (N3a) đã merge. Q161 (IP client cho rate limit sau proxy Render) đã code xong: [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64), CI xanh, chờ review.**
 
 - **BE PR #63** được `thienthiencute` merge lúc 2026-12-13 00:19:42 UTC.
@@ -35,8 +46,9 @@
 - Q164: UI Nutrition hiển thị "chưa có dữ liệu chính thức", không tự tạo số kcal/macros.
 - Q165: giữ `INTERNAL_AI_KEY` phía AI; Core dùng `NUTRITION_INTERNAL_AI_KEY`.
 
-**Việc tiếp theo** (mọi bước đều phải được duyệt):
-- người dùng review/merge BE #64;
+**Việc tiếp theo** (mọi bước đều phải được duyệt; cập nhật sau khi #64 merge):
+- ~~người dùng review/merge BE #64~~ (đã merge 00:59:45 UTC, `main` `9b494df`);
+- người dùng deploy BE `main` `9b494df` trên Render (Render chưa tự deploy cả #63 lẫn #64; Q167);
 - sau khi deploy, đọc log Render để xác minh chuỗi (mục 8);
 - trả lời Q163, Q166–Q168 (Q162, Q164, Q165 đã quyết định);
 - sau đó Q163 (deploy nutrition) và N4.
@@ -81,7 +93,7 @@ Hai nghiệp vụ AI độc lập:
 
 | Repo | `main` HEAD | PR mở | Ghi chú |
 |---|---|---|---|
-| BE | **`ec50f56`** (merge #63; CI success) | **#64 `8f0b74c` (Q161)** | #63 merge 00:19:42 UTC. Issue **#60** mở. |
+| BE | **`ec50f56`** (merge #63; CI success) → **`9b494df`** sau khi #64 merge 00:59:45 UTC (CI success) | #64 `8f0b74c` (Q161) → **đã merge**; không còn PR mở | #63 merge 00:19:42 UTC. Issue **#60** mở. |
 | AI | `c0d8124` | không | không đổi so với phiên 41 |
 | FE | `6459537` | không | không đổi |
 | Admin-FE | `edd6714` | không | không đổi |
@@ -255,8 +267,8 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 - bàn giao này.
 
 **Chưa làm:**
-- xác minh chuỗi trên Render thật (cần merge #64 và deploy);
-- deploy N3a: Render chưa chạy `ec50f56`; Modal nutrition chưa deploy (Q163);
+- xác minh chuỗi trên Render thật (#64 đã merge; còn cần deploy);
+- deploy N3a + Q161: Render chưa chạy `ec50f56` hay `9b494df` (01:01 UTC nutrition 404); Modal nutrition chưa deploy (Q163);
 - N4 FE `/ai-nutri` (cách hiển thị đã quyết định ở Q164; thời điểm làm N4 chưa quyết định), Mobile;
 - dữ liệu dinh dưỡng (Q148–Q156);
 - hardening A (Q143/Q158);
@@ -271,7 +283,7 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 
 | Câu | Trạng thái |
 |---|---|
-| **Q161** | **Đã làm theo yêu cầu phiên 42.** Không dùng `app.set('trust proxy')` mà dùng resolver riêng (mục 4.3). Chờ review BE #64. |
+| **Q161** | **HOÀN THÀNH:** BE #64 đã merge 2026-12-13 00:59:45 UTC (`main` `9b494df`, CI success). Không dùng `app.set('trust proxy')` mà dùng resolver riêng (mục 4.3). Còn lại: xác minh trên Render sau khi deploy (mục 8, Q167). |
 | **Q162** | **Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ nguyên 60 request/phút cho GET và 30 request/phút cho POST serving (`/nutrition/dishes/:key/portion`), theo IP và route. BE #64 đã giữ đúng các số này; không cần đổi code. Trên Render, giới hạn nay tính theo từng client (Q161). |
 | Q163 | Còn mở, kèm thông tin mới: Render chưa chạy `ec50f56` (xem Q167). |
 | **Q164** | **Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** UI Nutrition (N4) phải hiển thị trạng thái "chưa có dữ liệu chính thức" khi chưa có số chính thức; **không tự tạo số kcal/macros** (không tính lại, không đổi `null` thành `0`). Chưa quyết định: làm N4 ngay hay chờ món `recipe_derived` đầu tiên, và cách trình bày nút "xem tham khảo" FNDDS (vẫn phải kèm `reference_notice`). |
@@ -279,7 +291,7 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 | **Q166 (mới)** | Gom IPv6 theo `/64` khi làm key rate limit (một thuê bao thường có cả dải `/64`, xoay địa chỉ được)? Đề xuất: PR nhỏ riêng nếu cần. |
 | **Q167 (mới)** | Render có tự deploy BE `main` không? #63 merge 00:19 UTC, đến 00:44 UTC Render vẫn trả 404 cho nutrition. Sau khi merge #64 (và deploy), người dùng gửi giúp 2 dòng log Render: `Rate limit client IP: trust proxy mode …` và `Client IP chain …` (không chứa IP). |
 | **Q168 (mới)** | Sau khi xác minh trên Render, giữ log dạng chuỗi (mỗi lần khởi động, mỗi guard một dòng, không có IP) hay bỏ? Có cần kiểm định kỳ dải IP Cloudflare không? |
-| Còn mở | Q143, Q144 (thêm `wt-be-nutrition-n3a`; sau khi #64 merge thì thêm `wt-be-q161-trust-proxy`), Q145, Q147–Q151, Q152b, Q154b, Q158, Q159; ngoài AI: Q125–Q135. |
+| Còn mở | Q143, Q144 (thêm `wt-be-nutrition-n3a` và `wt-be-q161-trust-proxy`, cả hai đã merge), Q145, Q147–Q151, Q152b, Q154b, Q158, Q159; ngoài AI: Q125–Q135. |
 
 ## 8. Xác minh sau khi merge và deploy #64 (người dùng thực hiện, Claude chỉ GET)
 
@@ -298,9 +310,9 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 ## 9. Deployment
 
 - **Không có gì được deploy trong phiên 42.** Không đặt biến Render nào. Không đụng production DB/Atlas.
-- Render chạy bản trước `ec50f56` (nutrition 404).
+- Render chạy bản trước `ec50f56` (nutrition 404; vẫn 404 lúc 01:01 UTC, sau khi #64 merge).
 - Thứ tự đề xuất:
-  1. review/merge #64 (độc lập với N3a: chỉ cần `RENDER=true` có sẵn);
+  1. ~~review/merge #64~~ (đã merge, `main` `9b494df`);
   2. người dùng deploy BE `main` trên Render nếu không tự deploy;
   3. kiểm mục 8;
   4. Q163 (Modal nutrition + biến `NUTRITION_*`).
@@ -321,7 +333,7 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 ## 11. Cách khôi phục phiên 43
 
 1. **Đọc file này**, rồi đọc:
-   - BE `docs/CORE-TRUST-PROXY.md` và `apps/core-service/src/auth/guards/client-ip.ts` trên nhánh PR #64 (hoặc `main` nếu đã merge);
+   - BE `docs/CORE-TRUST-PROXY.md` và `apps/core-service/src/auth/guards/client-ip.ts` trên `main` (#64 đã merge);
    - `HANDOFF_SESSION_41.md` nếu cần chi tiết N3a.
 2. **Kiểm GitHub** (GitHub thắng file này):
    ```
@@ -340,7 +352,7 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 3. **`git status` mọi `wt-*`.** Ngoài 2 symlink `node_modules` đã biết (`wt-fe-card-redesign`, `wt-fe-honest-detail`), có gì lạ thì báo, không xoá.
 4. **Test local:**
    ```
-   cd /Users/thin/Developer/Gastrowise/wt-be-q161-trust-proxy && npm run test:microservices   # 912
+   cd /Users/thin/Developer/Gastrowise/wt-be-q161-trust-proxy && npm run test:microservices   # 912 (cây trùng BE main 9b494df)
    ```
 5. **Báo cáo khôi phục**, rồi **chờ người dùng xác nhận.** Không code, không tạo branch, không commit trước khi được duyệt.
 6. **Không làm lại:** Q161 (BE #64), N0–N3a, F1, các audit phiên 32/35.
@@ -352,8 +364,8 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 
 **Prompt khôi phục** (dán cho Claude Code hoặc ChatGPT ở phiên 43):
 > GASTROWISE — SESSION RECOVERY (sau phiên 42). Đọc `docs/development/handoffs/HANDOFF_SESSION_42.md` trên nhánh `docs/m13-3-session-handoff` (Docs PR #5, worktree `/Users/thin/Developer/Gastrowise/wt-docs-m13-3`). Kiểm GitHub thực tế của 6 repo, đặc biệt:
-> - BE PR #64 (Q161 client IP sau proxy Render, head `8f0b74c`) đã review hay merge chưa;
-> - BE `main` (`ec50f56` lúc bàn giao);
+> - BE PR #64 (Q161) đã merge 2026-12-13 00:59:45 UTC; BE `main` lúc cập nhật cuối = `9b494df` (kiểm có commit mới hơn không);
+> - Q162, Q164, Q165 đã quyết định (mục 7), không hỏi lại;
 > - Render đã chạy N3a chưa (`/api/v1/nutrition/dishes`: 404 hay 503).
 >
 > Đối chiếu branch, commit, PR, CI và working tree (worktree `wt-be-q161-trust-proxy`). Chỉ khôi phục và lập kế hoạch. Không sửa code, tạo branch, commit, push, merge hay deploy cho tới khi tôi xác nhận. Không in secret, URL remote hay mật khẩu demo.

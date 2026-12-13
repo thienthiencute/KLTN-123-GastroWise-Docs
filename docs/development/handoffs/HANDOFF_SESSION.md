@@ -2,6 +2,13 @@
 
 > **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_42.md`](HANDOFF_SESSION_42.md)** (cùng thư mục, bàn giao phiên 42, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–42; GitHub luôn thắng. Log phiên 42: `docs/session-logs/2026-12-13-SESSION-42-Q161-TRUST-PROXY.md`.
 
+Cập nhật: 2026-12-13 ≈ 08:05 giờ VN (≈ 01:05 UTC, sau bàn giao phiên 42, chỉ tài liệu): **BE PR #64 (Q161) đã merge; Q161 = HOÀN THÀNH.**
+- `thienthiencute` merge [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64) lúc 2026-12-13 00:59:45 UTC.
+  - BE `main` **`9b494df`** (`9b494df3e7f3f1f3a2031d89de05380cbf7521d5`; cha `ec50f56` + `8f0b74c`; cây trùng `8f0b74c`). CI `main` run 49048647340 success.
+  - Đã kiểm trên `main`: N3a (#63) đủ, giới hạn nutrition 60/30 giữ nguyên; Q161 (`client-ip.ts`, guard dùng resolver, `docs/CORE-TRUST-PROXY.md`) có mặt.
+- Render 01:01 UTC: nutrition vẫn **404**, tức chưa chạy N3a lẫn Q161. Còn lại: người dùng deploy, rồi xác minh log Render (`HANDOFF_SESSION_42.md` mục 8, Q167).
+- Q162, Q164, Q165 giữ nguyên như đã quyết định. Repo khác không đổi. Không còn PR code nào mở. Sao lưu fail, issue #60 mở. Deploy vẫn **NOT READY**.
+
 Cập nhật: 2026-12-13 giờ VN (sau bàn giao phiên 42, chỉ tài liệu): **người dùng quyết định Q162, Q164, Q165** (chi tiết mục 18).
 - Q162: giữ rate limit nutrition 60/phút GET, 30/phút POST serving.
 - Q164: UI Nutrition hiển thị trạng thái "chưa có dữ liệu chính thức", không tự tạo số kcal/macros.
@@ -1278,12 +1285,13 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - mutation 19/19;
   - E2E local 21/21 (Core build + Mongo riêng; chế độ `render`, `RENDER=true`, mặc định, giá trị sai). Lần đầu 15/21 do lỗi kit, đã sửa.
 - **Chưa:** xác minh trên Render (sau merge + deploy, `HANDOFF_SESSION_42.md` mục 8).
+- **Sau bàn giao:** người dùng merge BE #64 lúc 00:59:45 UTC → BE `main` `9b494df` (CI success). Q161 hoàn thành; chưa xác minh trên Render (chưa deploy).
 - **Không làm lại:** Q161. Chi tiết `HANDOFF_SESSION_42.md`.
 
 ## 6. Chưa hoàn thành
 **Phiên 42 (mới nhất):**
-- Q161 chờ review BE #64. Chưa xác minh trên Render thật (cần merge + deploy; xem Q167).
-- Render chưa chạy BE `main` `ec50f56` (N3a): nutrition 404.
+- Q161 đã merge (BE #64, `main` `9b494df`). Chưa xác minh trên Render thật (cần deploy; xem Q167).
+- Render chưa chạy BE `main` (`ec50f56` hay `9b494df`): nutrition 404 lúc 01:01 UTC.
 - Deploy nutrition (Q163), N4 (cách hiển thị đã quyết định ở Q164, thời điểm chưa quyết định), dữ liệu, hardening A (Q143/Q158), dọn worktree (Q144): như phiên 41.
 
 **Phiên 41:**
@@ -3524,7 +3532,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 163. (Phiên 41) Thứ tự deploy sau khi merge BE #63? Đề xuất: (1) người dùng tạo secret `gastrowise-ai-nutrition-secrets` (key mới) và chạy `modal deploy modal_nutrition_app.py`; (2) đặt `NUTRITION_AI_SERVICE_URL` + `NUTRITION_INTERNAL_AI_KEY` cho Core trên Render; (3) Claude probe chỉ đọc. Claude không tự deploy hay đặt biến.
 164. (Phiên 41) N4 FE `/ai-nutri`: khi chưa có số chính thức thì hiển thị `blockers` ("chưa có dữ liệu chính thức"), chỉ hiện số FNDDS khi người dùng chọn "xem tham khảo" kèm `reference_notice` (đề xuất)? Làm N4 ngay hay chờ có một món `recipe_derived`?
 165. (Phiên 41, tuỳ chọn) Đổi tên biến key phía app AI nutrition thành `NUTRITION_INTERNAL_AI_KEY` cho trùng hẳn với BE (PR AI nhỏ), hay giữ `INTERNAL_AI_KEY` trong secret riêng như hiện tại (ánh xạ đã ghi trong tài liệu)?
-161b. (**Đã làm ở phiên 42**, chờ review [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64): không dùng `app.set('trust proxy')` vì `1` cho IP Render, còn `true`/`3`/dải Cloudflare giả mạo được. Resolver riêng: trên Render (`RENDER=true`) tin hop nội bộ + tối đa 1 hop Cloudflare; ngoài Render dùng TCP peer. Giới hạn 60/30 và auth không đổi.)
+161b. (**Đã làm ở phiên 42, HOÀN THÀNH:** [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64) merge 2026-12-13 00:59:45 UTC, `main` `9b494df`; còn xác minh trên Render sau khi deploy. không dùng `app.set('trust proxy')` vì `1` cho IP Render, còn `true`/`3`/dải Cloudflare giả mạo được. Resolver riêng: trên Render (`RENDER=true`) tin hop nội bộ + tối đa 1 hop Cloudflare; ngoài Render dùng TCP peer. Giới hạn 60/30 và auth không đổi.)
 166. (Phiên 42) Gom IPv6 theo `/64` khi làm key rate limit (một thuê bao thường có cả dải `/64` và xoay địa chỉ được) không? Đề xuất: PR nhỏ riêng nếu cần.
 167. (Phiên 42) Render có tự deploy BE `main` không? #63 merge 00:19 UTC nhưng đến 00:44 UTC nutrition vẫn 404. Sau khi merge #64 và deploy, người dùng gửi giúp 2 dòng log Render `Rate limit client IP: trust proxy mode …` và `Client IP chain …` (không có IP) để xác minh topology.
 162b. (**Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ nguyên 60 request/phút cho GET và 30 request/phút cho POST serving (`/nutrition/dishes/:key/portion`), theo IP và route. BE #64 đã giữ đúng các số này; không cần đổi code.)

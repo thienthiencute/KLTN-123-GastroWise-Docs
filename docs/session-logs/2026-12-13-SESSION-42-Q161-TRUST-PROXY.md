@@ -118,3 +118,12 @@ Sau khi bàn giao phiên 42 (`5040b85`), người dùng quyết định ba câu 
 - **Q164:** UI Nutrition (N4) phải hiển thị trạng thái "chưa có dữ liệu chính thức" khi chưa có số chính thức; **không tự tạo số kcal/macros** (không tính lại, không đổi `null` thành `0`). Chưa quyết định: làm N4 ngay hay chờ món `recipe_derived` đầu tiên, và cách trình bày nút "xem tham khảo" FNDDS (vẫn phải kèm `reference_notice`).
 - **Q165:** giữ `INTERNAL_AI_KEY` phía app AI nutrition (trong secret riêng `gastrowise-ai-nutrition-secrets`); Core dùng `NUTRITION_INTERNAL_AI_KEY` (phải khác `INTERNAL_AI_KEY` của app production). Không đổi tên biến, không cần PR AI. Đây đúng là cách N3a đang làm.
 - **Không đổi:** sao lưu MongoDB vẫn fail (lần cuối 12-12 10:00 UTC), issue #60 mở, quán demo công khai, Render chưa chạy N3a. Deploy vẫn **NOT READY**.
+
+## 8. BE PR #64 merge (2026-12-13, chỉ tài liệu)
+
+- `thienthiencute` merge BE PR #64 lúc 00:59:45 UTC. BE `main` = `9b494df` (`9b494df3e7f3f1f3a2031d89de05380cbf7521d5`, cha `ec50f56` + `8f0b74c`); cây trùng head `8f0b74c`.
+- CI `main` run 49048647340 (push): `Build, Typecheck, Lint & Test (NestJS Monorepo)` và `Python Utility Scripts Syntax Check` success.
+- Kiểm nội dung `main` qua GitHub API: N3a (`76facf0` là tổ tiên; `nutrition-request.guards.ts` 60/30 mỗi 60 s) và Q161 (`client-ip.ts`, `client-ip.spec.ts`, guard dùng resolver, `docs/CORE-TRUST-PROXY.md`) đều có.
+- Render 01:01 UTC: avatar `bad-id` 400, nutrition 404 → chưa chạy N3a lẫn Q161.
+- **Q161: HOÀN THÀNH** (code trên `main`). Còn xác minh trên Render sau khi người dùng deploy (Q167).
+- Không đổi: Q162/Q164/Q165 đã quyết định; sao lưu fail (lần cuối 12-12 10:00 UTC); issue #60 mở; deploy **NOT READY**. Không sửa code repo nào.
