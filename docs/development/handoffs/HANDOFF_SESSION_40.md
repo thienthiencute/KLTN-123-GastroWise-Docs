@@ -1,5 +1,7 @@
 # GastroWise — Bàn giao phiên 40 (điểm vào khôi phục)
 
+> **Đã cũ:** AI PR #11 đã được merge lúc 2026-12-12 17:29:15 UTC (AI `main` `c0d8124`), ngay sau khi file này được push. Điểm vào mới: [`HANDOFF_SESSION_41.md`](HANDOFF_SESSION_41.md).
+
 - **Thời điểm:** 2026-12-13 giờ Việt Nam (≈ 2026-12-12 17:30 UTC), cuối phiên 40.
 - **Vị trí:** `docs/development/handoffs/HANDOFF_SESSION_40.md`, nhánh `docs/m13-3-session-handoff`, [Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5).
   - Đường dẫn local: `/Users/thin/Developer/Gastrowise/wt-docs-m13-3/docs/development/handoffs/HANDOFF_SESSION_40.md`.

@@ -1,6 +1,20 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_40.md`](HANDOFF_SESSION_40.md)** (cùng thư mục, bàn giao phiên 40, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–40; GitHub luôn thắng. Log phiên 40: `docs/session-logs/2026-12-13-SESSION-40-AI-NUTRITION-N2B.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_41.md`](HANDOFF_SESSION_41.md)** (cùng thư mục, bàn giao phiên 41, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–41; GitHub luôn thắng. Log phiên 41: `docs/session-logs/2026-12-13-SESSION-41-AI-NUTRITION-N3A.md`.
+
+Cập nhật: 2026-12-13 giờ VN (cuối phiên 41): **AI PR #11 (N2b) đã merge; N3a (BE proxy Nutrition) = code xong, chờ review.**
+- `thienthiencute` merge [AI PR #11](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/11) lúc 2026-12-12 17:29:15 UTC, 39 giây sau khi push handoff phiên 40, nên `HANDOFF_SESSION_40.md` vẫn ghi "chưa merge".
+  - AI `main` **`c0d8124`** (cây trùng `f449388`); CI `main` run 49004037883 success.
+- [BE PR #63](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/63), nhánh `feat/ai-nutrition-n3a-proxy`, commit **`76facf0`**.
+  - CI xanh (run 49043429108, 49043489598; 830 test), `CLEAN`.
+  - **Chưa merge, không deploy, không đặt biến Render.**
+- Core `/api/v1/nutrition/*`: 4 route text, guest dùng được, rate limit bằng `AuthRateLimitGuard` (60/phút GET, 30/phút POST).
+  - **Chuyển nguyên** payload N2b (Q155). Key riêng `NUTRITION_INTERNAL_AI_KEY`, phải khác `INTERNAL_AI_KEY` (Q157).
+  - Không có endpoint ảnh (Q160).
+- **Test:** baseline `main` 701 → nhánh 830 (+129); mutation 17/17 bị bắt; E2E local với `nutrition_main.py` thật 125/125.
+- Câu mới: Q161–Q165. `main` của các repo khác không đổi.
+- AI #6 (draft cũ M13.3) bị `thienthiencute` đóng, không merge, lúc 2026-12-13 00:05:06 UTC.
+- Sao lưu fail, issue #60 mở. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 giờ VN (≈ 2026-12-12 17:30 UTC, cuối phiên 40): **AI Nutrition N2a đã merge; N2b (Nutrition API) = code xong, chờ review.**
 - Người dùng `thienthiencute` merge AI PR #10 lúc 2026-12-12 17:12:57 UTC → AI `main` **`584cc39`** (chứa N2a `82ee8ea`), CI `main` run 49002332075 success.
@@ -1204,8 +1218,37 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Lỗi có sẵn phát hiện:** `main.py` trả 500 với body JSON có `NaN`/`Infinity` (Q158, không sửa).
 - **Không làm lại:** N2b API. Chi tiết `HANDOFF_SESSION_40.md`.
 
+## 5.39 Phiên 41: AI #11 merge, AI Nutrition N3a BE proxy (chờ review, 2026-12-13)
+- **Khôi phục:** AI #11 đã merge (`c0d8124`) ngay sau khi push handoff `3b079a4`. Mọi thứ khác khớp.
+- **Người dùng duyệt N3a:**
+  - Q155: contract N2b là chuẩn, chuyển nguyên;
+  - Q157: key riêng, chưa deploy Modal, chỉ cấu hình local;
+  - Q160: không có endpoint ảnh;
+  - guest dùng được + rate limit sẵn có.
+- **N3a** (worktree `/Users/thin/Developer/Gastrowise/wt-be-nutrition-n3a`, nhánh `feat/ai-nutrition-n3a-proxy`, commit `76facf0`, [BE PR #63](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/63)):
+  - module `apps/core-service/src/nutrition/`:
+    - controller, service, cấu hình env;
+    - guard/pipe: id, cờ, giới hạn body 1 KiB, `NutritionRateLimitGuard` kế thừa `AuthRateLimitGuard`;
+    - DTO khẩu phần.
+  - 3 spec (129 test); `docs/AI-NUTRITION-N3A-PROXY.md`; `.env.example`; `app.module.ts` +2 dòng.
+  - Không đổi `restaurants`, `auth`, `main.ts`, package. Không thêm dependency.
+- **Test:**
+  - 830/830 pass (baseline 701), `tsc` 0, mutation 17/17;
+  - E2E 125/125 (Core build + AI `nutrition_main.py` thật + Mongo riêng; BE == AI trực tiếp; cấu hình sai → 503; không lộ key).
+- **Giới hạn đã ghi:**
+  - rate limit in-memory; Core không bật `trust proxy` (Q161);
+  - compose không truyền `NUTRITION_*` (route trả 503, có chủ ý).
+- **Không làm lại:** N3a. Chi tiết `HANDOFF_SESSION_41.md`.
+
 ## 6. Chưa hoàn thành
-**Phiên 40 (mới nhất):** N2b chờ review PR #11; Modal chưa deploy (Q157); endpoint ảnh chưa giao (Q160); dữ liệu vẫn chặn mọi món (Q152b/Q154b/Q148/Q150/Q151); N3/N4 chưa bắt đầu.
+**Phiên 41 (mới nhất):**
+- N3a chờ review BE #63.
+- Chưa deploy: Modal `gastrowise-ai-nutrition` chưa deploy, Render chưa có biến `NUTRITION_*` (Q163).
+- N4 FE `/ai-nutri` chưa bắt đầu (Q164). Endpoint ảnh chưa lên lịch (Q160).
+- Dữ liệu vẫn chặn mọi món (Q152b/Q154b/Q148/Q150/Q151).
+- Hardening A (Q143/Q158) chưa làm. Dọn worktree (Q144) chưa làm.
+
+**Phiên 40:** N2b chờ review PR #11 (đã merge ở đầu phiên 41); Modal chưa deploy (Q157); endpoint ảnh chưa giao (Q160); dữ liệu vẫn chặn mọi món (Q152b/Q154b/Q148/Q150/Q151); N3/N4 chưa bắt đầu.
 
 **Phiên 39:** N2a chờ review PR #10; dữ liệu vẫn chặn mọi món (Q152/Q154/Q148/Q150); N2b chưa bắt đầu (Q153/Q155).
 
@@ -3428,3 +3471,11 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 158. (Phiên 40) Sửa lỗi có sẵn: `main.py` trả 500 khi body JSON có `NaN`/`Infinity` (handler 422 mặc định trả lại input) trong PR hardening nghiệp vụ A riêng (gộp Q143) không?
 159. (Phiên 40) Thêm provenance theo từng công thức (ai cân, quy trình, license, `verified`) vào schema N1 thay cho cổng mức nguồn `team_weighed_recipes`? Đây là thay đổi contract N1/N2a, cần duyệt riêng.
 160. (Phiên 40) Endpoint ảnh: làm `POST /nutrition/analyze` (≤ 5 ảnh × 8 MB, `best.pt` chạy trong app nutrition) ở AI trước N3, hay BE gọi `/predict-food` có sẵn rồi map `food_name`/`model_class` → `dish_key`?
+155c. (**Đã trả lời phiên 41:** contract AI N2b là nguồn chuẩn; BE giữ nguyên `official`/`data_quality`/`blockers`/`reference_notice`, không tính lại, không đổi `null` thành `0`, không tạo `available`.)
+157b. (**Đã trả lời phiên 41:** key riêng cho app nutrition, không dùng key production; chưa deploy Modal; chỉ cấu hình local; không sửa biến Render/production.)
+160b. (**Đã trả lời phiên 41 cho N3a:** tách endpoint ảnh; N3a chỉ có 4 endpoint text. Luồng ảnh vẫn chưa lên lịch.)
+161. (Phiên 41) Bật Express `trust proxy` cho Core trên Render (PR riêng) để rate limit theo IP thật của client không? Hiện `req.ip` sau proxy Render có thể là IP proxy, nên limiter (cả auth lẫn nutrition) có thể thành chung cho mọi client. Cần xác minh header của Render.
+162. (Phiên 41) Mức rate limit nutrition 60/phút (GET) và 30/phút (POST portion), theo IP và route, có phù hợp không?
+163. (Phiên 41) Thứ tự deploy sau khi merge BE #63? Đề xuất: (1) người dùng tạo secret `gastrowise-ai-nutrition-secrets` (key mới) và chạy `modal deploy modal_nutrition_app.py`; (2) đặt `NUTRITION_AI_SERVICE_URL` + `NUTRITION_INTERNAL_AI_KEY` cho Core trên Render; (3) Claude probe chỉ đọc. Claude không tự deploy hay đặt biến.
+164. (Phiên 41) N4 FE `/ai-nutri`: khi chưa có số chính thức thì hiển thị `blockers` ("chưa có dữ liệu chính thức"), chỉ hiện số FNDDS khi người dùng chọn "xem tham khảo" kèm `reference_notice` (đề xuất)? Làm N4 ngay hay chờ có một món `recipe_derived`?
+165. (Phiên 41, tuỳ chọn) Đổi tên biến key phía app AI nutrition thành `NUTRITION_INTERNAL_AI_KEY` cho trùng hẳn với BE (PR AI nhỏ), hay giữ `INTERNAL_AI_KEY` trong secret riêng như hiện tại (ánh xạ đã ghi trong tài liệu)?
