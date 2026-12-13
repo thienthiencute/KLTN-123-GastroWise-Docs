@@ -108,4 +108,13 @@
 - **Q166:** gom IPv6 theo `/64`?
 - **Q167:** Render có tự deploy `main` không?
 - **Q168:** giữ log dạng chuỗi sau khi xác minh không? Có kiểm định kỳ dải Cloudflare không?
-- **Vẫn mở:** Q162–Q165, Q143, Q144, Q145, Q147–Q152b, Q154b, Q158, Q159, Q125–Q135.
+- **Vẫn mở:** Q163, Q143, Q144, Q145, Q147–Q152b, Q154b, Q158, Q159, Q125–Q135.
+
+## 7. Quyết định sau bàn giao (2026-12-13, chỉ tài liệu)
+
+Sau khi bàn giao phiên 42 (`5040b85`), người dùng quyết định ba câu hỏi. Không có thay đổi code; BE #64 vẫn chờ review.
+
+- **Q162:** giữ nguyên 60 request/phút cho GET và 30 request/phút cho POST serving (`/nutrition/dishes/:key/portion`), theo IP và route. BE #64 đã giữ đúng các số này; không cần đổi code.
+- **Q164:** UI Nutrition (N4) phải hiển thị trạng thái "chưa có dữ liệu chính thức" khi chưa có số chính thức; **không tự tạo số kcal/macros** (không tính lại, không đổi `null` thành `0`). Chưa quyết định: làm N4 ngay hay chờ món `recipe_derived` đầu tiên, và cách trình bày nút "xem tham khảo" FNDDS (vẫn phải kèm `reference_notice`).
+- **Q165:** giữ `INTERNAL_AI_KEY` phía app AI nutrition (trong secret riêng `gastrowise-ai-nutrition-secrets`); Core dùng `NUTRITION_INTERNAL_AI_KEY` (phải khác `INTERNAL_AI_KEY` của app production). Không đổi tên biến, không cần PR AI. Đây đúng là cách N3a đang làm.
+- **Không đổi:** sao lưu MongoDB vẫn fail (lần cuối 12-12 10:00 UTC), issue #60 mở, quán demo công khai, Render chưa chạy N3a. Deploy vẫn **NOT READY**.

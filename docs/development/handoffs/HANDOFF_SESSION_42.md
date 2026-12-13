@@ -30,10 +30,15 @@
   - Đã có: unit, HTTP, mutation, E2E local, CI.
   - Điều kiện: chưa xác minh trên Render thật (cần merge và deploy, ngoài phạm vi); PR chờ review.
 
+**Quyết định ghi nhận sau bàn giao (2026-12-13, người dùng):** Q162, Q164, Q165 đã quyết định (chi tiết mục 7).
+- Q162: giữ 60/phút GET, 30/phút POST serving.
+- Q164: UI Nutrition hiển thị "chưa có dữ liệu chính thức", không tự tạo số kcal/macros.
+- Q165: giữ `INTERNAL_AI_KEY` phía AI; Core dùng `NUTRITION_INTERNAL_AI_KEY`.
+
 **Việc tiếp theo** (mọi bước đều phải được duyệt):
 - người dùng review/merge BE #64;
 - sau khi deploy, đọc log Render để xác minh chuỗi (mục 8);
-- trả lời Q162–Q168;
+- trả lời Q163, Q166–Q168 (Q162, Q164, Q165 đã quyết định);
 - sau đó Q163 (deploy nutrition) và N4.
 
 **Deploy production:** vẫn **NOT READY**. Lý do: sao lưu fail, issue #60, quán demo hiển thị công khai.
@@ -252,7 +257,7 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 **Chưa làm:**
 - xác minh chuỗi trên Render thật (cần merge #64 và deploy);
 - deploy N3a: Render chưa chạy `ec50f56`; Modal nutrition chưa deploy (Q163);
-- N4 FE `/ai-nutri` (Q164), Mobile;
+- N4 FE `/ai-nutri` (cách hiển thị đã quyết định ở Q164; thời điểm làm N4 chưa quyết định), Mobile;
 - dữ liệu dinh dưỡng (Q148–Q156);
 - hardening A (Q143/Q158);
 - dọn worktree (Q144).
@@ -267,9 +272,10 @@ npx nest build core-service && .temp/q161-e2e/run-e2e.sh   # cần Docker + cổ
 | Câu | Trạng thái |
 |---|---|
 | **Q161** | **Đã làm theo yêu cầu phiên 42.** Không dùng `app.set('trust proxy')` mà dùng resolver riêng (mục 4.3). Chờ review BE #64. |
-| Q162 | Còn mở. Q161 giữ nguyên 60/30. Nay giới hạn tính theo từng client trên Render. |
+| **Q162** | **Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ nguyên 60 request/phút cho GET và 30 request/phút cho POST serving (`/nutrition/dishes/:key/portion`), theo IP và route. BE #64 đã giữ đúng các số này; không cần đổi code. Trên Render, giới hạn nay tính theo từng client (Q161). |
 | Q163 | Còn mở, kèm thông tin mới: Render chưa chạy `ec50f56` (xem Q167). |
-| Q164, Q165 | Còn mở. |
+| **Q164** | **Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** UI Nutrition (N4) phải hiển thị trạng thái "chưa có dữ liệu chính thức" khi chưa có số chính thức; **không tự tạo số kcal/macros** (không tính lại, không đổi `null` thành `0`). Chưa quyết định: làm N4 ngay hay chờ món `recipe_derived` đầu tiên, và cách trình bày nút "xem tham khảo" FNDDS (vẫn phải kèm `reference_notice`). |
+| **Q165** | **Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ `INTERNAL_AI_KEY` phía app AI nutrition (trong secret riêng `gastrowise-ai-nutrition-secrets`); Core dùng `NUTRITION_INTERNAL_AI_KEY` (phải khác `INTERNAL_AI_KEY` của app production). Không đổi tên biến, không cần PR AI. Đây đúng là cách N3a đang làm. |
 | **Q166 (mới)** | Gom IPv6 theo `/64` khi làm key rate limit (một thuê bao thường có cả dải `/64`, xoay địa chỉ được)? Đề xuất: PR nhỏ riêng nếu cần. |
 | **Q167 (mới)** | Render có tự deploy BE `main` không? #63 merge 00:19 UTC, đến 00:44 UTC Render vẫn trả 404 cho nutrition. Sau khi merge #64 (và deploy), người dùng gửi giúp 2 dòng log Render: `Rate limit client IP: trust proxy mode …` và `Client IP chain …` (không chứa IP). |
 | **Q168 (mới)** | Sau khi xác minh trên Render, giữ log dạng chuỗi (mỗi lần khởi động, mỗi guard một dòng, không có IP) hay bỏ? Có cần kiểm định kỳ dải IP Cloudflare không? |
