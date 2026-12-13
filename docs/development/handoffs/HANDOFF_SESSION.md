@@ -1,6 +1,22 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_41.md`](HANDOFF_SESSION_41.md)** (cùng thư mục, bàn giao phiên 41, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–41; GitHub luôn thắng. Log phiên 41: `docs/session-logs/2026-12-13-SESSION-41-AI-NUTRITION-N3A.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_42.md`](HANDOFF_SESSION_42.md)** (cùng thư mục, bàn giao phiên 42, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–42; GitHub luôn thắng. Log phiên 42: `docs/session-logs/2026-12-13-SESSION-42-Q161-TRUST-PROXY.md`.
+
+Cập nhật: 2026-12-13 ≈ 07:50 giờ VN (≈ 00:50 UTC, cuối phiên 42): **BE PR #63 (N3a) đã merge; Q161 (IP client cho rate limit sau proxy Render) = code xong, chờ review.**
+- `thienthiencute` merge [BE PR #63](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/63) lúc 2026-12-13 00:19:42 UTC.
+  - BE `main` **`ec50f56`** (cây trùng `76facf0`); CI `main` success.
+  - Lúc 00:44 UTC Render **chưa chạy** bản này (`/api/v1/nutrition/dishes` → 404).
+- [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64), nhánh `fix/q161-core-trust-proxy`, commit **`8f0b74c`**.
+  - CI xanh (run 49047182283, 49047220512; 912 test), `CLEAN`, 0 review.
+  - **Chưa merge, không deploy, không đổi biến Render.**
+- **Lỗi:** trên Render, mọi request tới Core từ proxy, nên rate limit theo IP (login, đăng ký, OTP, 2FA, nutrition) **chung một bucket cho mọi client**. Guard còn đọc `X-Forwarded-For[0]` (client tự ghi được) làm dự phòng.
+- **Sửa:** resolver `apps/core-service/src/auth/guards/client-ip.ts`.
+  - Khi `RENDER=true` (Render tự đặt): tin hop nội bộ (loopback/private) và tối đa 1 hop Cloudflare; địa chỉ kế tiếp là client.
+  - Ngoài Render: TCP peer như cũ. `CORE_TRUST_PROXY=none` là công tắc tắt.
+  - **Không dùng** `app.set('trust proxy')`: `1` → IP Render, `true`/`3`/dải Cloudflare → giả mạo được.
+  - Giới hạn, thông báo 429, API, Nutrition, `main.ts` không đổi.
+- **Test:** 830 → 912 (+82); mutation 19/19; E2E local 21/21 (lần đầu 6 FAIL do kit không tắt Core cũ, đã sửa kit). Phân loại **PASS WITH CONDITIONS**: chưa xác minh trên Render thật.
+- Câu mới: Q166–Q168. `main` các repo khác không đổi. Sao lưu fail, issue #60 mở. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 giờ VN (cuối phiên 41): **AI PR #11 (N2b) đã merge; N3a (BE proxy Nutrition) = code xong, chờ review.**
 - `thienthiencute` merge [AI PR #11](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/11) lúc 2026-12-12 17:29:15 UTC, 39 giây sau khi push handoff phiên 40, nên `HANDOFF_SESSION_40.md` vẫn ghi "chưa merge".
@@ -1240,8 +1256,31 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - compose không truyền `NUTRITION_*` (route trả 503, có chủ ý).
 - **Không làm lại:** N3a. Chi tiết `HANDOFF_SESSION_41.md`.
 
+## 5.40 Phiên 42: #63 merge, Q161 IP client sau proxy Render (chờ review, 2026-12-13)
+- **Đầu phiên:** BE #63 đã merge (`ec50f56`, 00:19:42 UTC). Render chưa chạy bản này (nutrition 404). Repo khác khớp handoff 41.
+- **Topology Render** (tài liệu Render không công bố header; ghép từ probe `/health`, tài liệu Render và header đo trên service Render khác):
+  - client → Cloudflare → Render proxy `10.x` → proxy cục bộ `127.0.0.1` → Core;
+  - `X-Forwarded-For: <client tự ghi...>, <client>, <Cloudflare>, <10.x>`.
+- **Q161** (worktree `/Users/thin/Developer/Gastrowise/wt-be-q161-trust-proxy`, nhánh `fix/q161-core-trust-proxy`, commit `8f0b74c`, [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64)):
+  - mới `auth/guards/client-ip.ts`: chế độ `render`/`none`, `BlockList` của `node:net`, không thêm dependency;
+  - `auth-rate-limit.guard.ts` dùng resolver, bỏ dự phòng `X-Forwarded-For`, log dạng chuỗi một lần (không có IP);
+  - `auth.module.ts` log chế độ;
+  - 3 spec mới (82 test); `docs/CORE-TRUST-PROXY.md`; 1 dòng `docs/AI-NUTRITION-N3A-PROXY.md`; ghi chú `.env.example`.
+  - Không đổi Nutrition nghiệp vụ, `auth.controller.ts`, `main.ts`, package, CI.
+- **Test:**
+  - 912/912 (baseline 830), `tsc` build 0, lint file mới sạch;
+  - mutation 19/19;
+  - E2E local 21/21 (Core build + Mongo riêng; chế độ `render`, `RENDER=true`, mặc định, giá trị sai). Lần đầu 15/21 do lỗi kit, đã sửa.
+- **Chưa:** xác minh trên Render (sau merge + deploy, `HANDOFF_SESSION_42.md` mục 8).
+- **Không làm lại:** Q161. Chi tiết `HANDOFF_SESSION_42.md`.
+
 ## 6. Chưa hoàn thành
-**Phiên 41 (mới nhất):**
+**Phiên 42 (mới nhất):**
+- Q161 chờ review BE #64. Chưa xác minh trên Render thật (cần merge + deploy; xem Q167).
+- Render chưa chạy BE `main` `ec50f56` (N3a): nutrition 404.
+- Deploy nutrition (Q163), N4 (Q164), dữ liệu, hardening A (Q143/Q158), dọn worktree (Q144): như phiên 41.
+
+**Phiên 41:**
 - N3a chờ review BE #63.
 - Chưa deploy: Modal `gastrowise-ai-nutrition` chưa deploy, Render chưa có biến `NUTRITION_*` (Q163).
 - N4 FE `/ai-nutri` chưa bắt đầu (Q164). Endpoint ảnh chưa lên lịch (Q160).
@@ -3479,3 +3518,7 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 163. (Phiên 41) Thứ tự deploy sau khi merge BE #63? Đề xuất: (1) người dùng tạo secret `gastrowise-ai-nutrition-secrets` (key mới) và chạy `modal deploy modal_nutrition_app.py`; (2) đặt `NUTRITION_AI_SERVICE_URL` + `NUTRITION_INTERNAL_AI_KEY` cho Core trên Render; (3) Claude probe chỉ đọc. Claude không tự deploy hay đặt biến.
 164. (Phiên 41) N4 FE `/ai-nutri`: khi chưa có số chính thức thì hiển thị `blockers` ("chưa có dữ liệu chính thức"), chỉ hiện số FNDDS khi người dùng chọn "xem tham khảo" kèm `reference_notice` (đề xuất)? Làm N4 ngay hay chờ có một món `recipe_derived`?
 165. (Phiên 41, tuỳ chọn) Đổi tên biến key phía app AI nutrition thành `NUTRITION_INTERNAL_AI_KEY` cho trùng hẳn với BE (PR AI nhỏ), hay giữ `INTERNAL_AI_KEY` trong secret riêng như hiện tại (ánh xạ đã ghi trong tài liệu)?
+161b. (**Đã làm ở phiên 42**, chờ review [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64): không dùng `app.set('trust proxy')` vì `1` cho IP Render, còn `true`/`3`/dải Cloudflare giả mạo được. Resolver riêng: trên Render (`RENDER=true`) tin hop nội bộ + tối đa 1 hop Cloudflare; ngoài Render dùng TCP peer. Giới hạn 60/30 và auth không đổi.)
+166. (Phiên 42) Gom IPv6 theo `/64` khi làm key rate limit (một thuê bao thường có cả dải `/64` và xoay địa chỉ được) không? Đề xuất: PR nhỏ riêng nếu cần.
+167. (Phiên 42) Render có tự deploy BE `main` không? #63 merge 00:19 UTC nhưng đến 00:44 UTC nutrition vẫn 404. Sau khi merge #64 và deploy, người dùng gửi giúp 2 dòng log Render `Rate limit client IP: trust proxy mode …` và `Client IP chain …` (không có IP) để xác minh topology.
+168. (Phiên 42) Sau khi xác minh, giữ log dạng chuỗi (mỗi lần khởi động, mỗi guard một dòng, không có IP) hay bỏ? Có cần kiểm định kỳ dải IP Cloudflare (đang ghi cứng, kiểm 2026-12-13) không?
