@@ -1,6 +1,14 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_45.md`](HANDOFF_SESSION_45.md)** (cùng thư mục, bàn giao phiên 45, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–45; GitHub luôn thắng. Log phiên 45: `docs/session-logs/2026-12-13-SESSION-45-N4-UI.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_46.md`](HANDOFF_SESSION_46.md)** (cùng thư mục, bàn giao phiên 46, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–46; GitHub luôn thắng. Log phiên 46: `docs/session-logs/2026-12-13-SESSION-46-N4-REVIEW.md`.
+
+Cập nhật: 2026-12-13 ≈ 23:20 giờ VN (≈ 16:20 UTC, cuối phiên 46, chỉ tài liệu): **khôi phục + kiểm trạng thái thật + review FE PR #19 (xong mức code) + hướng dẫn Q163. PASS WITH CONDITIONS. Không sửa code, không merge, không deploy.**
+- Phiên 46 có 2 phần: 46a (15:23–15:35 UTC, dừng giữa chừng, bàn giao chưa commit) và 46b (16:04–16:20 UTC, hoàn thiện; người dùng dừng vì context còn ít).
+- **Người dùng quyết định:** **Q175** (merge #19 chỉ sau Q163 + GET Render nutrition 200); **Q176** (hoãn danh sách nguyên liệu đầy đủ, không mở rộng N4).
+- **Trạng thái (16:05–16:13 UTC):** mains không đổi (BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`); #19 OPEN `CLEAN` `28052e0`, 0 review, 4 check pass; Render nutrition **503** (≈ 0.2 s khi ấm = chưa có biến), `/health` 200; Modal nutrition chưa deploy.
+- **Review #19:** không có lỗi chặn về contract/số liệu; **R1** (nguyên liệu lặp trong công thức → trùng key/mục) và **R2** ("1.500" bị hiểu là 1,5 g) nên sửa trước khi merge → **Q177**; N3 rút lại; test 173/173.
+- **Q163:** hướng dẫn từng bước + nghiệm thu ở `HANDOFF_SESSION_46.md` mục 6 (người dùng thao tác).
+- **Vận hành:** sao lưu fail (07:51 UTC), issue #60 mở, quán demo công khai. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 ≈ 22:10 giờ VN (≈ 15:10 UTC, cuối phiên 45): **N4 (FE `/ai-nutri`) code xong. [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19) (`feat/ai-nutrition-n4-ui`, `28052e0`) CI xanh, `CLEAN`, chờ review. Không merge, không deploy.**
 - **Người dùng duyệt kế hoạch N4; Q170–Q174 = DECIDED:**
@@ -581,7 +589,16 @@ Hai nghiệp vụ AI độc lập (từ phiên 35):
   - **FE:** section "Tra cứu dinh dưỡng món ăn" trên `/ai-nutri` (N4): axios riêng không JWT, timeout 35 s. FE #19 chưa merge.
 
 ## 3. Milestone hiện tại
-**Phiên 45 (hiện tại): AI Nutrition N4 (User FE) code xong; [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19) chờ review/merge.**
+**Phiên 46 (hiện tại): AI Nutrition N4: review [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19) xong mức code + hướng dẫn Q163.**
+- #19 vẫn `28052e0`, chưa merge; R1/R2 chờ Q177.
+- Theo **Q175**, merge chỉ sau khi Q163 xong và Render nutrition = 200. Q176: hoãn danh sách nguyên liệu đầy đủ.
+- **Tiếp theo:**
+  1. người dùng chọn Q177 (Claude sửa R1 + R2 nếu có);
+  2. người dùng làm Q163 (`HANDOFF_SESSION_46.md` mục 6) → Claude GET nghiệm thu;
+  3. người dùng merge #19.
+- **Chi tiết:** `HANDOFF_SESSION_46.md`.
+
+**Phiên 45: AI Nutrition N4 (User FE) code xong; [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19) chờ review/merge.**
 - **Chuỗi đã merge:** N0 (AI #8), N1 (#9), N2a (#10), N2b (#11), N3a (BE #63), Q161 (BE #64).
 - **Tiếp theo:**
   1. review #19;
@@ -667,6 +684,26 @@ Phiên 9–10: **Mobile ↔ Backend (Render) connectivity**: audit, Task A (Mobi
 Trước đó: task "AI Integration Stability & API Repair", do người dùng giao trong phiên 5. Task này không nằm trong roadmap M13.0. Nó gần nhất với M13.2 (AI) cộng một phần M13.1 (fallback trung thực).
 
 ## 4. Mục tiêu task
+**Phiên 46 (người dùng giao 2026-12-13):**
+1. Khôi phục từ `HANDOFF_SESSION_45.md`, `HANDOFF_SESSION.md`, log phiên 45; đối chiếu Q162–Q176 với GitHub thật.
+2. **Task A:** kiểm:
+   - PR #19 (merge, review, CI, comment);
+   - SHA `main` 6 repo, worktree local;
+   - Render nutrition (chỉ GET), deploy.
+3. **Task B:** review kỹ FE PR #19:
+   - kiến trúc, contract BE N3a, guest/auth;
+   - 401/429/503, timeout/mạng, validation, dữ liệu dinh dưỡng;
+   - responsive, hồi quy nghiệp vụ A, test.
+   - Có lỗi thì sửa trên nhánh, commit `[fix]: thien ...`.
+4. **Task C:** chuẩn bị hướng dẫn Q163 từng bước, chưa được deploy hay đặt biến.
+5. **Quyết định của người dùng:** Q175 (merge sau Q163 + GET 200), Q176 (hoãn danh sách nguyên liệu đầy đủ).
+6. **Bàn giao:** cập nhật file này, tạo `HANDOFF_SESSION_46.md`, push Docs (không force).
+7. Không merge, không deploy, không đổi Render/Modal/biến môi trường/Atlas.
+
+Người dùng dừng phiên ở giữa Task B và yêu cầu bàn giao (MASTER SESSION HANDOFF PROTOCOL).
+
+**Phiên 46b (người dùng giao lại 2026-12-13, "RECOVER FROM SESSION 45"):** khôi phục lại; A review toàn bộ #19; B sửa nếu có lỗi (`[fix]: thien ...`); C báo cáo nếu không; D chuẩn bị Q163 (app Modal, Dockerfile, dependencies, entrypoint, health, lệnh deploy, URL, key, 2 biến Render). Báo cáo trước khi thay đổi. Người dùng dừng phiên (context còn ít) trước bước sửa và yêu cầu bàn giao.
+
 **Phiên 45 (người dùng giao 2026-12-13):**
 1. Triển khai N4 theo kế hoạch phiên 44 đã duyệt, với Q170–Q174 (mục 18).
 2. Worktree `wt-fe-ai-nutrition-n4`, nhánh `feat/ai-nutrition-n4-ui` từ FE `main` `6459537`. Chỉ sửa User FE.
@@ -1391,8 +1428,25 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - 2 lỗi giao diện tìm thấy qua ảnh chụp, đã sửa trước commit.
 - **Bàn giao:** `HANDOFF_SESSION_45.md`, log `2026-12-13-SESSION-45-N4-UI.md`. Phân loại **PASS WITH CONDITIONS** (chờ review/merge; production cần Q163).
 
+## 5.44 Phiên 46: khôi phục, kiểm trạng thái thật, review FE #19, hướng dẫn Q163 (chỉ tài liệu, 2026-12-13)
+- **Quyết định (người dùng):** Q175 (merge #19 chỉ sau Q163 + Render nutrition 200), Q176 (hoãn danh sách nguyên liệu đầy đủ, không mở rộng N4).
+- **46a (15:23–15:35 UTC):** kiểm trạng thái, review dở (N1–N5), test/type-check/lint/build đạt; bàn giao viết dở, chưa commit.
+- **46b (16:04–16:20 UTC):**
+  - GitHub/Render/Vercel/local khớp phiên 45; Render nutrition 503 nhanh = thiếu biến;
+  - review hết code #19 + đối chiếu AI N2b/Core N3a: không lỗi chặn; **R1** (nguyên liệu lặp → trùng key/mục), **R2** ("1.500" → 1,5 g) đề xuất sửa (Q177); N3 rút lại;
+  - `npm test` 173/173;
+  - hướng dẫn Q163 (`HANDOFF_SESSION_46.md` mục 6).
+- **Bàn giao:** `HANDOFF_SESSION_46.md`, log `2026-12-13-SESSION-46-N4-REVIEW.md`. Phân loại **PASS WITH CONDITIONS**.
+
 ## 6. Chưa hoàn thành
-**Phiên 45 (mới nhất):**
+**Phiên 46 (mới nhất):**
+- **Q177:** sửa R1 + R2 trên #19 (chờ người dùng quyết định).
+- **Q163** (người dùng, `HANDOFF_SESSION_46.md` mục 6.2) → Claude GET nghiệm thu → người dùng merge #19 (Q175).
+- Chưa làm: mở Vercel Preview, chạy lại UI/E2E.
+- Q167, N4b Mobile, Q176 (sau khi N4 ổn định), dữ liệu dinh dưỡng, hardening A, IPv6, dọn worktree.
+- **Vận hành:** sao lưu fail, issue #60, quán demo công khai.
+
+**Phiên 45:**
 - **FE PR #19 (N4)** chờ người dùng review/merge; merge sẽ tự deploy Vercel Production (Q175).
 - **Q163** (Modal nutrition + 2 biến Render): Core nutrition 503 cho tới khi xong. Q161 chưa xác minh trên Render (Q167).
 - **Việc tiếp theo:**
@@ -1674,6 +1728,12 @@ Người dùng yêu cầu làm theo phase A → B → C → D, báo cáo sau m�
 7. Bảng trước/sau cho BE đã có (E2E với AI giả lập, mục 10 và session log). Bảng với AI thật chưa có.
 
 ## 7. File và module đã thay đổi (phiên 5–23)
+**Phiên 46:**
+- Không đổi code ở repo nào.
+- Docs:
+  - mới `docs/development/handoffs/HANDOFF_SESSION_46.md`, `docs/session-logs/2026-12-13-SESSION-46-N4-REVIEW.md`;
+  - sửa file này.
+
 **Phiên 45 (FE, nhánh `feat/ai-nutrition-n4-ui`, commit `28052e0`, PR #19 chưa merge; danh sách đầy đủ ở `HANDOFF_SESSION_45.md` mục 4):**
 - **Sửa (4):**
   - `package.json` (script test);
@@ -1895,6 +1955,13 @@ Không xoá file. Không đổi URL, auth, runtimeVersion hay dependency.
 Không xoá file nào. Mobile, Admin chưa thay đổi.
 
 ## 8. API và database
+**Phiên 46:** không đổi API hay database.
+- Review xác nhận FE #19 khớp contract Core N3a (`9b494df`) và AI N2b (`c0d8124`).
+- Biến Render cho Q163 (theo `nutrition-ai.config.ts`):
+  - `NUTRITION_AI_SERVICE_URL`: http(s), không credential/query/fragment;
+  - `NUTRITION_INTERNAL_AI_KEY`: phải khác `INTERNAL_AI_KEY`;
+  - `NUTRITION_AI_TIMEOUT_MS`: tuỳ chọn, 1000–25000, mặc định 10000.
+
 **Phiên 45:** không đổi API hay database. FE N4 chỉ đọc API Core N3a có sẵn (guest, 60/30 mỗi phút; contract ở `HANDOFF_SESSION_44.md` mục 6.1):
 - `GET /api/v1/nutrition/dishes`;
 - `GET /api/v1/nutrition/dishes/:dishKey?include_reference_values=`;
@@ -2035,6 +2102,10 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 **Phiên 9:** không đổi API hay database. Mobile chỉ thay đổi hành vi phía client: warm-up gọi `GET /health` ở 2 host, và GET được retry 1 lần khi không có response.
 
 ## 9. Nghiệp vụ và quyết định
+**Phiên 46 (người dùng, 2026-12-13):**
+- **Q175:** chỉ merge FE PR #19 sau khi Q163 hoàn thành và `GET /api/v1/nutrition/dishes` trên Render Core trả HTTP 200. Không merge chỉ vì CI xanh.
+- **Q176:** tạm hoãn danh sách nguyên liệu đầy đủ. Sau khi N4 ổn định trên Production, tạo task riêng AI + BE để trả đủ nguyên liệu thay vì chỉ id. Không mở rộng phạm vi N4.
+
 **Phiên 45 (người dùng, 2026-12-13):**
 - **Q170:** hiện nguyên liệu với nhãn bắt buộc "Nguyên liệu được nhắc tới (không đầy đủ)"; không tự suy diễn/bổ sung; danh sách đầy đủ là task AI + BE riêng (Q176).
 - **Q171:** giữ nguyên card dinh dưỡng của `search-by-image` (nghiệp vụ A).
@@ -2143,6 +2214,12 @@ Kiểu dữ liệu vẫn `string`. Database: không đổi schema, không migrat
 - Quy tắc hiển thị công khai: `status ∈ {open, null}` AND `requiresManualReview ≠ true` AND `reviewStatus ≠ 'rejected'` (BE `restaurant-visibility.ts`).
 
 ## 10. Kết quả kiểm thử
+**Phiên 46 (FE `feat/ai-nutrition-n4-ui` `28052e0`, local Node v26.14.0, npm 11.21.3):**
+- `npm test` **173/173** (45 suite), chạy ở cả 46a và 46b;
+- 46a: `npm run type-check` exit 0; `npm run lint` **0 error** / 447 warning (16 ở file mới); `npm run build` env như CI OK (`/ai-nutri` 22.9 kB, first load 245 kB).
+- CI #19: 4 check pass (không chạy lại).
+- **Không chạy:** E2E, Vercel Preview, production. Render chỉ GET: nutrition 503 (≈ 0.2 s khi ấm), `/health` 200.
+
 **Phiên 45 (FE `feat/ai-nutrition-n4-ui` `28052e0`, local Node 26.14.0; chi tiết `HANDOFF_SESSION_45.md` mục 7):**
 - **Local:**
   - `npm test` **173/173** (`main` 68; 105 mới);
@@ -2441,6 +2518,11 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 46:
+- Không có nhánh/commit code mới.
+- FE `feat/ai-nutrition-n4-ui` vẫn **`28052e0`** (local == GitHub), [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19).
+- **Docs:** commit bàn giao phiên 46 trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `53f095d`.
+
 Phiên 45:
 - **FE:**
   - nhánh `feat/ai-nutrition-n4-ui` (từ `main` `6459537`);
@@ -2542,6 +2624,12 @@ Phiên 30: chỉ có nhánh Docs `docs/m13-3-session-handoff` ([Docs PR #5](http
 `origin/main` lúc bàn giao (phiên 8): BE `b116ca4`, Admin FE `ae89789`, FE `d61ae37`, Mobile `16144fe`, AI `9932854`, Docs `74d7ea5`.
 
 ## 12. Review và merge
+Phiên 46 (kiểm 15:23, 15:32, 16:05, 16:13 UTC):
+- [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19): OPEN, `CLEAN`, `MERGEABLE`, 0 review, 0 comment inline, 1 comment bot Vercel, 4 check pass, **chưa merge**.
+- **Claude review (xong mức code):** không lỗi chặn; R1, R2 đề xuất sửa trước merge (Q177); N2/N4/N5 ghi chú; N3 rút lại. Không đăng comment lên PR.
+- **Merge chặn theo Q175** cho tới khi Q163 xong và Render nutrition = 200.
+- PR mở khác: Docs #4–#8 (không đổi). BE/AI/Admin/Mobile: không có PR mở.
+
 Phiên 45:
 - [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19):
   - OPEN, `CLEAN`, `MERGEABLE`;
@@ -2648,6 +2736,12 @@ Phiên 10: tạo Mobile PR #6 (Task A) và PR #7 (CI E2E). Cả hai mergeable, `
 BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 merge 17:54 UTC (sau phiên 7). FE #16 mở ở phiên 8, người dùng merge 18:17 UTC (merge commit, không squash). Chưa PR nào có review chính thức trên GitHub (FE #16 chỉ có comment tự động của Vercel bot). AI #6 draft. Docs #4, #5 mở. Không có review chính thức trên GitHub.
 
 ## 13. Lỗi tồn tại và rủi ro
+**Phiên 46:**
+- 🟠 **Q163 chưa làm** → nutrition 503 trên Render; #19 bị chặn merge theo Q175.
+- 🟡 **R1** (nguyên liệu lặp trong công thức → trùng key React/mục nguyên liệu; AI không cấm lặp) và **R2** (helper "5.000 g" nhưng "." là dấu thập phân → "1.500" = 1,5 g) trên #19, chờ Q177.
+- 🟡 Chưa mở Vercel Preview; bộ E2E N4 không có trong repo; test UI chỉ SSR.
+- **Rủi ro cũ (không đổi):** Q161 chưa xác minh (Q167); sao lưu fail; issue #60; quán demo công khai; credential trong URL `origin` 5 clone (Q6); card A hiện số ước tính (Q171).
+
 **Phiên 45:**
 - 🟠 Merge FE #19 trước Q163 → section trên production ở trạng thái 503 (trung thực, không ảnh hưởng A) (Q175).
 - 🟡 Nguyên liệu của món bị chặn chỉ hiện id cho tới khi mở chi tiết; danh sách không đầy đủ (Q170/Q176).
@@ -2884,6 +2978,11 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
    - deploy sau merge chưa kiểm chứng.
 
 ## 14. Phụ thuộc giữa repository
+- (Phiên 46) Theo Q175, thứ tự bắt buộc:
+  1. Q163: AI deploy `modal_nutrition_app.py`, rồi đặt 2 biến Render Core;
+  2. GET Render nutrition 200;
+  3. merge FE #19.
+  - Q176 (AI thêm danh sách nguyên liệu → BE pass-through → FE bỏ nhãn) chỉ bắt đầu sau khi N4 ổn định trên Production.
 - (Phiên 45) Phụ thuộc của N4 và các việc sau:
   - **N4 (FE #19)** phụ thuộc Core N3a (đã merge, đã chạy trên Render) và app AI nutrition (chưa deploy, Q163).
   - **Merge #19** không cần thay đổi BE/AI; chức năng thật trên production cần Q163.
@@ -2928,6 +3027,16 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 - (Phiên 9) Mobile Task A độc lập với BE. Task B (BE `PORT`) độc lập về build, nhưng người dùng muốn làm sau khi PR Task A được review. Biến môi trường EAS `preview` phải được tạo trước lần `eas update --environment preview` đầu tiên.
 
 ## 15. Thứ tự triển khai và merge đề xuất
+0. (Phiên 46, theo Q175/Q176 đã quyết định)
+   1. Review FE #19 đã xong mức code (phiên 46). Nếu người dùng chọn Q177: sửa R1 + R2 (`[fix]: thien ...`).
+   2. Hướng dẫn Q163 đã soạn (`HANDOFF_SESSION_46.md` mục 6); người dùng duyệt và thao tác.
+   3. Người dùng làm Q163:
+      - tạo secret `gastrowise-ai-nutrition-secrets` với key mới;
+      - `modal deploy modal_nutrition_app.py`;
+      - đặt `NUTRITION_AI_SERVICE_URL` + `NUTRITION_INTERNAL_AI_KEY` trên Render Core.
+   4. Claude GET kiểm: `/api/v1/nutrition/dishes` = 200 và các tiêu chí ở `HANDOFF_SESSION_46.md` mục 6.
+   5. Người dùng merge #19 → Vercel tự deploy Production → GET `/ai-nutri` production. Rollback: revert merge commit trên FE `main`.
+   6. Sau khi N4 ổn định trên Production: task AI + BE danh sách nguyên liệu (Q176) và/hoặc N4b Mobile; mỗi việc lập kế hoạch, chờ duyệt.
 0. (Phiên 45) Thứ tự đề xuất:
    1. Người dùng review FE #19 (sửa nếu có yêu cầu).
    2. Q163: deploy Modal nutrition + đặt 2 biến Render Core → GET `/api/v1/nutrition/dishes` = 200.
@@ -3024,6 +3133,11 @@ BE #51 được người dùng merge 2026-12-05 17:30 UTC (sau phiên 6). AI #7 
 Người dùng tự merge. Rollback: revert merge commit; không có migration.
 
 ## 16. Tuyệt đối không
+- (Phiên 46)
+  - Không merge #19 khi Q163 chưa xong hoặc Render nutrition chưa 200 (Q175); việc merge luôn do người dùng làm.
+  - Không mở rộng N4 sang danh sách nguyên liệu đầy đủ (Q176).
+  - Không tự deploy Modal, không đặt biến Render; key nutrition không được in ra hay ghi vào Git/tài liệu.
+  - Không xoá commit chỉ có ở local (`75760b9`, `f8400e2`), không đổi trạng thái Docs PR.
 - (Phiên 45)
   - **Client Nutrition:** không dùng `axiosClient`/`axios.ts` (interceptor 401 → `/login`); không thêm `Authorization`; không đổi timeout chung.
   - **Dữ liệu:**
@@ -3083,7 +3197,12 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 46, mới nhất, theo phiên 45):**
+**Bắt đầu nhanh (phiên 47, mới nhất, theo phiên 46):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_46.md`** (tự đủ; mục 6 hướng dẫn Q163, mục 12 lệnh kiểm, task và prompt khôi phục).
+2. Kiểm: GitHub 6 repo (phiên 46: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`); FE PR #19 (head `28052e0`); Docs #5 head; Render nutrition (503/200, chỉ GET).
+3. Hỏi người dùng Q177 (sửa R1 + R2) và Q163 đã làm chưa; làm theo `HANDOFF_SESSION_46.md` mục 12.2.
+
+**Bắt đầu nhanh (phiên 46, theo phiên 45):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_45.md`** (tự đủ; mục 12 có lệnh kiểm, task tiếp theo và prompt khôi phục).
 2. Kiểm:
    - GitHub 6 repo (phiên 45: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`);
@@ -3813,10 +3932,16 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 173b. (**DECIDED phiên 45:** YES. Timeout 35 s, chỉ client Nutrition, không đổi timeout chung.)
 174b. (**DECIDED phiên 45:** YES. Dịch blocker sang tiếng Việt, kèm mục mở rộng xem nguyên văn tiếng Anh.)
 175. (Phiên 45) Merge FE #19 trước hay sau Q163?
+   - **DECIDED (phiên 46):** chỉ merge sau khi Q163 xong và GET Render nutrition = 200.
    - Merge vào `main` thì Vercel tự deploy Production; trước Q163, section sẽ hiện 503 (trung thực, A không ảnh hưởng).
    - Đề xuất: merge sau khi GET Render nutrition = 200. Nếu cần demo, merge sớm cũng an toàn.
 176. (Phiên 45, từ Q170) Task AI + BE danh sách nguyên liệu đầy đủ.
+   - **DECIDED (phiên 46):** hoãn; tạo task AI + BE riêng sau khi N4 ổn định trên Production; không mở rộng N4.
    - Câu hỏi:
      - làm khi nào (đề xuất sau Q163, trước N4b)?
      - có trả `name_vi`/`name_en` cho mọi nguyên liệu không? (hiện FE chỉ có id cho tới khi mở chi tiết)
    - Đề xuất: AI thêm `ingredients[]` (id, tên, không gram) vào chi tiết món; BE pass-through; FE bỏ nhãn "không đầy đủ" khi danh sách đủ.
+177. (Phiên 46) Sửa 2 lỗi tiềm ẩn của FE #19 trước khi merge?
+   - R1: AI không cấm nguyên liệu lặp trong công thức → khi có món chính thức, bảng đóng góp (`OfficialNutritionPanel.tsx`) và danh sách nguyên liệu (`getMentionedIngredients` + `Ingredients.tsx`) trùng key React, 2 mục cùng mở/đóng.
+   - R2: helper text hiển thị "5.000 g" (vi-VN) nhưng ô số gram coi "." là dấu thập phân → "1.500" bị gửi thành 1,5 g.
+   - Đề xuất: có; 1 commit `[fix]: thien ...` + test, chạy lại test/type-check/lint/build, push không force; N2/N4/N5 để sau.
