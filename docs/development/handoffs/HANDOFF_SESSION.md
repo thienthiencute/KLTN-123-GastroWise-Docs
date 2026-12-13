@@ -1,6 +1,11 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_42.md`](HANDOFF_SESSION_42.md)** (cùng thư mục, bàn giao phiên 42, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–42; GitHub luôn thắng. Log phiên 42: `docs/session-logs/2026-12-13-SESSION-42-Q161-TRUST-PROXY.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_43.md`](HANDOFF_SESSION_43.md)** (cùng thư mục, bàn giao phiên 43, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–43; GitHub luôn thắng. Log phiên 43: `docs/session-logs/2026-12-13-SESSION-43-PR64-MERGE-SYNC.md`.
+
+Cập nhật: 2026-12-13 ≈ 08:10 giờ VN (≈ 01:10 UTC, cuối phiên 43, chỉ tài liệu): **bàn giao phiên 43. Không còn PR code nào mở; Render chưa deploy `main`.**
+- `main`: BE **`9b494df`** (có N3a #63 + Q161 #64), AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76` (đều CI success), Docs `74d7ea5` (#4–#8 mở).
+- Phiên 43: khôi phục; dừng khi prompt Q161 được dán lại (Q161 đã làm); ghi Q162/Q164/Q165 (`9aa68de`); đồng bộ sau merge #64 (`d8b001e`); bàn giao này.
+- Câu mới **Q169** (thời điểm N4, nút "xem tham khảo" FNDDS). Render nutrition 404. Sao lưu fail, issue #60 mở. Deploy vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 ≈ 08:05 giờ VN (≈ 01:05 UTC, sau bàn giao phiên 42, chỉ tài liệu): **BE PR #64 (Q161) đã merge; Q161 = HOÀN THÀNH.**
 - `thienthiencute` merge [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64) lúc 2026-12-13 00:59:45 UTC.
@@ -1288,8 +1293,21 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Sau bàn giao:** người dùng merge BE #64 lúc 00:59:45 UTC → BE `main` `9b494df` (CI success). Q161 hoàn thành; chưa xác minh trên Render (chưa deploy).
 - **Không làm lại:** Q161. Chi tiết `HANDOFF_SESSION_42.md`.
 
+## 5.41 Phiên 43: quyết định Q162/Q164/Q165, đồng bộ sau merge #64 (chỉ tài liệu, 2026-12-13)
+- **Khôi phục:** khớp `5040b85`; test 912/912 trong `wt-be-q161-trust-proxy`.
+- **Prompt Q161 dán lại:** Claude dừng, không tạo nhánh/PR trùng (Q161 đã ở #64).
+- **Docs `9aa68de`:** Q162 (60/30 giữ nguyên), Q164 (UI "chưa có dữ liệu chính thức", không tự tạo kcal/macros), Q165 (AI giữ `INTERNAL_AI_KEY`, Core `NUTRITION_INTERNAL_AI_KEY`) = đã quyết định.
+- **#64 merge** 00:59:45 UTC → BE `main` `9b494df` (cây == `8f0b74c`, CI run 49048647340 success). Đã kiểm `main` có N3a + Q161. **Docs `d8b001e`.**
+- **Bàn giao:** `HANDOFF_SESSION_43.md`, log `2026-12-13-SESSION-43-PR64-MERGE-SYNC.md`. Phân loại **PASS** (tài liệu).
+- **Không làm lại:** Q161, ghi Q162/Q164/Q165.
+
 ## 6. Chưa hoàn thành
-**Phiên 42 (mới nhất):**
+**Phiên 43 (mới nhất):**
+- Render chưa deploy BE `main` `9b494df` (nutrition 404): Q161 và N3a chưa chạy và chưa xác minh trên production (Q167).
+- Q163 (Modal nutrition + biến Render), N4 FE (Q169), Mobile, dữ liệu dinh dưỡng, hardening A (Q143/Q158), IPv6 (Q166), dọn worktree + nhánh remote đã merge (Q144).
+- Sao lưu fail, issue #60, quán demo công khai.
+
+**Phiên 42:**
 - Q161 đã merge (BE #64, `main` `9b494df`). Chưa xác minh trên Render thật (cần deploy; xem Q167).
 - Render chưa chạy BE `main` (`ec50f56` hay `9b494df`): nutrition 404 lúc 01:01 UTC.
 - Deploy nutrition (Q163), N4 (cách hiển thị đã quyết định ở Q164, thời điểm chưa quyết định), dữ liệu, hardening A (Q143/Q158), dọn worktree (Q144): như phiên 41.
@@ -2262,6 +2280,8 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 43: không có nhánh code mới. BE #64 (`fix/q161-core-trust-proxy`, `8f0b74c`) merge → `main` `9b494df`; nhánh remote và worktree `wt-be-q161-trust-proxy` còn, sạch. Docs: 3 commit trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)) nối sau `5040b85`: `9aa68de`, `d8b001e`, và commit bàn giao phiên 43.
+
 Phiên 38: AI nhánh `feat/ai-nutrition-n1-dataset` thêm commit `918c7af` (push fast-forward qua URL sạch, không force), merge qua #9 → `3848d77`. Docs: commit `[docs]: thien update nutrition n1 handoff` trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `59693b9`.
 
 Phiên 37: AI nhánh `feat/ai-nutrition-n1-dataset` (worktree `/Users/thin/Developer/Gastrowise/wt-ai-nutrition-n1`, cha `deebfea`), 1 commit `dc4cae4`, push qua URL sạch (remote branch == `dc4cae4`), [AI PR #9](https://github.com/thienthiencute/KLTN-123-GastroWise-AI/pull/9) vào `main`. Local `ahead 1` so với upstream `origin/main` là bình thường (upstream mặc định khi tạo worktree). Nhánh N0 `feat/ai-nutrition-n0-foundation` đã merge qua #8 (worktree `wt-ai-nutrition-n0` còn, sạch). Docs: commit bàn giao trên `docs/m13-3-session-handoff` ([Docs PR #5](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/5)), nối sau `5450f03`.
@@ -2852,6 +2872,14 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 44, mới nhất, theo phiên 43):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_43.md`** (tự đủ; mục 14 có lệnh kiểm và prompt khôi phục).
+2. Kiểm GitHub: `main` 6 repo (phiên 43: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`), PR mở (code: không), issue #60, sao lưu, Render `/api/v1/nutrition/dishes` (404/503/200). Không in URL remote.
+3. Báo cáo khôi phục, chờ người dùng xác nhận.
+4. Nếu Render đã deploy: xác minh Q161 theo `HANDOFF_SESSION_42.md` mục 8 (chỉ GET, người dùng gửi log).
+5. Nếu duyệt N4 (Q169): worktree mới từ FE `main`, lập kế hoạch trước khi code (`HANDOFF_SESSION_43.md` mục 14 bước 6).
+6. Không làm lại: Q161, N0–N3a, F1, quyết định Q162/Q164/Q165.
+
 **Bắt đầu nhanh (phiên 39, mới nhất, theo phiên 38):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_38.md`** (tự đủ), rồi tới mục 18 của file này.
 2. Kiểm GitHub (`HANDOFF_SESSION_38.md` mục 9): `main` 6 repo (phiên 38: AI `3848d77`, BE `2b5757f`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`), PR mở, issue #60, sao lưu, Render. Không in URL remote.
@@ -3533,6 +3561,8 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 164. (Phiên 41) N4 FE `/ai-nutri`: khi chưa có số chính thức thì hiển thị `blockers` ("chưa có dữ liệu chính thức"), chỉ hiện số FNDDS khi người dùng chọn "xem tham khảo" kèm `reference_notice` (đề xuất)? Làm N4 ngay hay chờ có một món `recipe_derived`?
 165. (Phiên 41, tuỳ chọn) Đổi tên biến key phía app AI nutrition thành `NUTRITION_INTERNAL_AI_KEY` cho trùng hẳn với BE (PR AI nhỏ), hay giữ `INTERNAL_AI_KEY` trong secret riêng như hiện tại (ánh xạ đã ghi trong tài liệu)?
 161b. (**Đã làm ở phiên 42, HOÀN THÀNH:** [BE PR #64](https://github.com/maanxx/KLTN-123-GastroWise-BE/pull/64) merge 2026-12-13 00:59:45 UTC, `main` `9b494df`; còn xác minh trên Render sau khi deploy. không dùng `app.set('trust proxy')` vì `1` cho IP Render, còn `true`/`3`/dải Cloudflare giả mạo được. Resolver riêng: trên Render (`RENDER=true`) tin hop nội bộ + tối đa 1 hop Cloudflare; ngoài Render dùng TCP peer. Giới hạn 60/30 và auth không đổi.)
+162b/164b/165b: xem trên (đã quyết định sau bàn giao phiên 42, ghi ở phiên 43). 161b: **hoàn thành**, BE #64 merge 00:59:45 UTC, `main` `9b494df`.
+169. (Phiên 43, phần còn mở của Q164) Làm N4 FE `/ai-nutri` ngay (UI chỉ hiển thị "chưa có dữ liệu chính thức" vì mọi món đang bị chặn) hay chờ món `recipe_derived` đầu tiên? Có hiện nút "xem tham khảo" số FNDDS (kèm `reference_notice`) không?
 166. (Phiên 42) Gom IPv6 theo `/64` khi làm key rate limit (một thuê bao thường có cả dải `/64` và xoay địa chỉ được) không? Đề xuất: PR nhỏ riêng nếu cần.
 167. (Phiên 42) Render có tự deploy BE `main` không? #63 merge 00:19 UTC nhưng đến 00:44 UTC nutrition vẫn 404. Sau khi merge #64 và deploy, người dùng gửi giúp 2 dòng log Render `Rate limit client IP: trust proxy mode …` và `Client IP chain …` (không có IP) để xác minh topology.
 162b. (**Đã quyết định (người dùng, sau bàn giao phiên 42, 2026-12-13):** giữ nguyên 60 request/phút cho GET và 30 request/phút cho POST serving (`/nutrition/dishes/:key/portion`), theo IP và route. BE #64 đã giữ đúng các số này; không cần đổi code.)
