@@ -1,6 +1,30 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_46.md`](HANDOFF_SESSION_46.md)** (cùng thư mục, bàn giao phiên 46, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–46; GitHub luôn thắng. Log phiên 46: `docs/session-logs/2026-12-13-SESSION-46-N4-REVIEW.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_47.md`](HANDOFF_SESSION_47.md)** (cùng thư mục, bàn giao phiên 47, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–47; GitHub luôn đúng hơn. Log phiên 47: `docs/session-logs/2026-12-13-SESSION-47.md`.
+
+Cập nhật: 2026-12-14 ≈ 00:15 giờ VN (≈ 17:15 UTC ngày 13, cuối phiên 47): **Q177 xong (FE #19 `4b95d7a`), Modal nutrition đã deploy, Render Core đã nối Modal (GET 200). D5 = PARTIAL: API PASS, giao diện và portion BLOCKED. D4 chưa làm.**
+- **Người dùng quyết định:**
+  - Q177 YES;
+  - Q163a: Claude deploy Modal;
+  - Q163b: người dùng đặt biến Render;
+  - Q178: nhánh Docs mới `docs/session-47-handoff`;
+  - Q179: nghiệm thu ở mức kỹ thuật;
+  - cách kiểm portion: người dùng tự thao tác trên Preview (Claude không POST vào production).
+- **Docs PR #4–#8 đã được người dùng merge** (Docs `main` `78bd74b`). Các `main` khác không đổi.
+- **FE #19:** `4b95d7a` sửa R1 (`toContributionRows`, loại trùng id) và R2 (`parseVietnameseDecimal` theo vi-VN), thêm 10 test; `npm test` 183/183, CI 4/4 đạt, `CLEAN`, chưa merge.
+- **Modal:**
+  - app `gastrowise-ai-nutrition` deployed từ AI `c0d8124`;
+  - secret `gastrowise-ai-nutrition-secrets` tạo mới;
+  - cần Modal client ≥ 1.7, vì workspace dùng image builder `2026.10`;
+  - app A không bị đụng tới.
+- **Render:**
+  - lần đầu URL sai định dạng nên proxy tắt (503 nhanh);
+  - người dùng sửa lại, và từ 17:06 UTC mọi route GET trả 200;
+  - log Modal có 41 request khớp thời điểm, không có 401, 403 hay 5xx.
+- **Bị chặn:**
+  - Preview có Vercel SSO, và CORS của Core chỉ cho phép `https://kltn-123-gastro-wise-fe.vercel.app` → Q180 (đề xuất merge #19 rồi kiểm trên Production);
+  - Q181: `rice_paper` official với nguồn FNDDS.
+- **Vận hành:** sao lưu fail, issue #60 mở. Production vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 ≈ 23:20 giờ VN (≈ 16:20 UTC, cuối phiên 46, chỉ tài liệu): **khôi phục + kiểm trạng thái thật + review FE PR #19 (xong mức code) + hướng dẫn Q163. PASS WITH CONDITIONS. Không sửa code, không merge, không deploy.**
 - Phiên 46 có 2 phần: 46a (15:23–15:35 UTC, dừng giữa chừng, bàn giao chưa commit) và 46b (16:04–16:20 UTC, hoàn thiện; người dùng dừng vì context còn ít).
@@ -1437,6 +1461,18 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - `npm test` 173/173;
   - hướng dẫn Q163 (`HANDOFF_SESSION_46.md` mục 6).
 - **Bàn giao:** `HANDOFF_SESSION_46.md`, log `2026-12-13-SESSION-46-N4-REVIEW.md`. Phân loại **PASS WITH CONDITIONS**.
+
+## 5.45 Phiên 47: Q177, deploy Modal nutrition, nghiệm thu D5 (PARTIAL, 2026-12-13)
+- **Quyết định:** D1–D5 = Q177, Q163a/b, Q178, Q179 (xem `HANDOFF_SESSION_47.md` mục 1).
+- **Code:** FE #19 `4b95d7a` (R1 + R2, +10 test, 183/183, CI đạt).
+- **Hạ tầng:**
+  - Modal `gastrowise-ai-nutrition` deployed (`c0d8124`), secret riêng;
+  - người dùng đặt 2 biến Render, sửa URL một lần.
+- **D5:**
+  - API Core → Modal PASS (5 món × 2, 25 nguyên liệu, 404/400; 41 request trong log Modal);
+  - phân biệt số chính thức và FNDDS PASS;
+  - giao diện và portion BLOCKED (Vercel SSO, CORS, không POST production) → Q180.
+- **Bàn giao:** `HANDOFF_SESSION_47.md`, log `2026-12-13-SESSION-47.md`, nhánh `docs/session-47-handoff`. Phân loại **PARTIAL**; D4 chưa làm.
 
 ## 6. Chưa hoàn thành
 **Phiên 46 (mới nhất):**
@@ -3197,6 +3233,16 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 48, mới nhất, theo phiên 47):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_47.md`**. File đọc độc lập được: mục 4 là kết quả D5, mục 5 là kịch bản giao diện, mục 12 có lệnh kiểm và prompt khôi phục.
+2. Kiểm:
+   - GitHub 6 repo (phiên 47: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`);
+   - FE #19 (head `4b95d7a`): đã merge chưa;
+   - Render nutrition (phiên 47: 200, chỉ GET);
+   - Modal `GET /`.
+3. Hỏi người dùng Q180 (đề xuất merge #19 rồi kiểm trên Production) và Q181. Sau khi người dùng bấm theo mục 5: GET-kiểm, kết luận D5, rồi làm D4. Chỉ sau đó mới audit Smart Food Planning (không code).
+4. Không làm lại: Q177, Q163, D5 phần API. Không POST portion vào production.
+
 **Bắt đầu nhanh (phiên 47, mới nhất, theo phiên 46):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_46.md`** (tự đủ; mục 6 hướng dẫn Q163, mục 12 lệnh kiểm, task và prompt khôi phục).
 2. Kiểm: GitHub 6 repo (phiên 46: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`); FE PR #19 (head `28052e0`); Docs #5 head; Render nutrition (503/200, chỉ GET).
@@ -3945,3 +3991,15 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - R1: AI không cấm nguyên liệu lặp trong công thức → khi có món chính thức, bảng đóng góp (`OfficialNutritionPanel.tsx`) và danh sách nguyên liệu (`getMentionedIngredients` + `Ingredients.tsx`) trùng key React, 2 mục cùng mở/đóng.
    - R2: helper text hiển thị "5.000 g" (vi-VN) nhưng ô số gram coi "." là dấu thập phân → "1.500" bị gửi thành 1,5 g.
    - Đề xuất: có; 1 commit `[fix]: thien ...` + test, chạy lại test/type-check/lint/build, push không force; N2/N4/N5 để sau.
+   - **DECIDED (phiên 47):** YES → FE #19 commit `4b95d7a`, 183/183, CI đạt.
+178. (Phiên 47) Docs PR #5 đã merge: bàn giao phiên 47 đặt ở đâu?
+   - **DECIDED:** nhánh mới `docs/session-47-handoff` tạo từ Docs `main` `78bd74b`, kèm PR mới.
+179. (Phiên 47) Phạm vi nghiệm thu Nutrition?
+   - **DECIDED:** nghiệm thu ở mức kỹ thuật (FE → Core → Modal chạy thông, hiển thị trung thực "chưa có số chính thức" và tham chiếu FNDDS); không đòi hỏi số chính thức khi công thức còn `pending_weighing`.
+180. (Phiên 47) Kiểm giao diện và portion bằng cách nào, khi Preview bị Vercel SSO chặn và CORS của Core chỉ cho phép `https://kltn-123-gastro-wise-fe.vercel.app`?
+   - A: merge #19 (điều kiện Q175 đã đạt), rồi người dùng thao tác trên Production;
+   - B: thêm tạm origin Preview vào `CORS_ALLOWED_ORIGINS` trên Render;
+   - C: Claude chạy FE local kèm proxy cùng origin, người dùng bấm.
+   - Đề xuất: **A**.
+181. (Phiên 47) Nguyên liệu `rice_paper` là `official=true` với nguồn `usda_fdc_fndds_2021_2023` (`close`): có đúng ý định của N1 không? (Q169b chỉ nói về tham chiếu cấp món.)
+   - Đề xuất: xác nhận; nếu không đúng thì mở task AI dữ liệu riêng (không chặn N4).
