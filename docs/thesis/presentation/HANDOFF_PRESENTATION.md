@@ -1,7 +1,7 @@
 # Bàn giao: chuẩn bị bài bảo vệ khóa luận (phiên 55)
 
 - **Thời điểm:** 14/12/2026, khoảng 09:45–10:25 UTC (16:45–17:25 giờ VN).
-- **Vị trí:** `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, nhánh Docs `docs/thesis-presentation-prep` (tạo từ Docs `main` `78bd74b`). Worktree local: `/Users/thin/Developer/Gastrowise/wt-docs-presentation`. Commit và PR: mục 7.
+- **Vị trí:** `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, nhánh Docs `docs/thesis-presentation-prep` (tạo từ Docs `main` `78bd74b`). Worktree local: `/Users/thin/Developer/Gastrowise/wt-docs-presentation`. **Docs PR #10** (mục 7).
 - **Log phiên:** `docs/session-logs/2026-12-14-SESSION-55-THESIS-PRESENTATION.md`.
 - **Quy tắc:** GitHub và các lệnh GET thực tế luôn đúng hơn file này.
 
@@ -87,7 +87,7 @@ Lấy số test: `gh run view <run-id> --log | grep -E "Tests:|# pass|Ran [0-9]+
 
 ## 7. Git
 
-- Nhánh Docs: `docs/thesis-presentation-prep` (từ `main` `78bd74b`); commit và PR ghi trong log phiên 55. **Không merge.**
+- Nhánh Docs: `docs/thesis-presentation-prep` (từ `main` `78bd74b`), **Docs PR #10**, commit nội dung `6d37229` (head mới nhất: xem PR). **Không merge.**
 - Docs PR #9 (`docs/session-47-handoff`): thêm một dòng điểm vào ở đầu `HANDOFF_SESSION.md`, trỏ tới file này. Không đổi gì khác.
 - Không sửa code của 5 repository app; không deploy; không ghi Atlas; không POST/PATCH lên production.
 

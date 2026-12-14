@@ -41,7 +41,7 @@ Nhánh Docs `docs/thesis-presentation-prep` (từ `main` `78bd74b`), thư mục 
 - `PRESENTATION_REVIEW.md`
 - `HANDOFF_PRESENTATION.md`
 
-Kèm log này. Docs PR #9: chỉ thêm dòng điểm vào ở đầu `HANDOFF_SESSION.md`.
+Kèm log này. Commit `6d37229`, **Docs PR #10** (OPEN, không merge). Docs PR #9: chỉ thêm dòng điểm vào ở đầu `HANDOFF_SESSION.md`.
 
 Công cụ tạm: venv trong scratchpad (`pypdf`, `python-docx`, `pymupdf`) để đọc PDF/DOCX và render PDF. Không cài gì vào hệ thống.
 
