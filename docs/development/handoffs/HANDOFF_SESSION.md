@@ -1,6 +1,10 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_53.md`](HANDOFF_SESSION_53.md)** (cùng thư mục, bàn giao phiên 53, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–53; GitHub luôn đúng hơn. Log phiên 53: `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_54.md`](HANDOFF_SESSION_54.md)** (cùng thư mục, bàn giao phiên 54, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–54; GitHub luôn đúng hơn. Log phiên 54: `docs/session-logs/2026-12-14-SESSION-54-Q193-MOBILE-PR8.md`. Log phiên 53: `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+
+Cập nhật: 2026-12-14 ≈ 16:40 giờ VN (≈ 09:40 UTC, cuối phiên 54): **Người dùng merge Mobile PR #9 (Q192) lúc 09:26:06 UTC → Mobile `main` `2d4572c`. Q193 xong: merge `origin/main` vào Mobile PR #8 → head `9711ba2` (merge commit thường, không conflict, không force push). CI #8: Mobile Quality CI PASS (pull_request + push), End-to-End Integration Tests PASS; PR `CLEAN`, chưa merge. FE #21 vẫn 4/4. Cổng BE-1 ĐẠT; BE-1 chưa bắt đầu (chờ người dùng giao + Q194).**
+- Diff PR #8 so với `main` trùng từng byte với diff Mobile-1 gốc; diff so với head cũ chỉ có `mobile-ci.yml`. Local: tsc 0, test 86/86.
+- Không gọi production, không deploy.
 
 Cập nhật: 2026-12-14 ≈ 16:10 giờ VN (≈ 09:10 UTC, cuối phiên 53): **Q192 = B, Q191 = CÓ (BE-4). Q192 xong: Mobile PR #9 `fix/mobile-ci-expo-doctor-warning` `248094d`, CI 3/3 xanh, `CLEAN`, chưa merge. DỪNG trước BE-1: Mobile PR #8 chỉ xanh sau khi người dùng merge Mobile #9 và nhánh #8 được cập nhật từ `main` (Q193).**
 - **Mobile #9:** chỉ sửa `mobile-ci.yml`. Bước Expo Doctor vẫn chặn 19 check khác (tắt riêng check phiên bản bằng `EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK=1`); bước mới cho lệch minor/patch thành cảnh báo, lệch major hoặc lỗi lạ vẫn đỏ. Typecheck, test, export iOS/Android, E2E giữ nguyên. Không đổi dependency, không EAS.
@@ -1567,8 +1571,14 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Quyết định:** Q192 = B; Q191 = CÓ (BE-4: R04 P0, R09, Q187, R14, trước Admin-1).
 - **Kết quả:** Mobile PR #9 `248094d` (CI 3/3, `CLEAN`, chưa merge). Dừng trước BE-1 (Q193, Q194). Chi tiết ở `HANDOFF_SESSION_53.md`, log `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`.
 
+## 5.52 Phiên 54: Q193 cập nhật Mobile PR #8 (2026-12-14)
+- **Khôi phục:** Mobile #9 MERGED (`2d4572c`); các `main` khác không đổi; worktree sạch.
+- **Kết quả:** Mobile PR #8 head `9711ba2` (merge `origin/main`), CI 3/3 PASS, `CLEAN`, chưa merge. Cổng BE-1 đạt. Chi tiết `HANDOFF_SESSION_54.md`, log `docs/session-logs/2026-12-14-SESSION-54-Q193-MOBILE-PR8.md`.
+
 ## 6. Chưa hoàn thành
-**Phiên 53 (mới nhất):** người dùng merge Mobile PR #9, trả lời Q193/Q194; cập nhật nhánh Mobile PR #8 → CI xanh; rồi BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_53.md` mục 6–7).
+**Phiên 54 (mới nhất):** người dùng review + merge Mobile PR #8 (`9711ba2`) và FE PR #21; trả lời Q194 (và Q195); giao BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_54.md` mục 6–7).
+
+**Phiên 53:** người dùng merge Mobile PR #9, trả lời Q193/Q194; cập nhật nhánh Mobile PR #8 → CI xanh; rồi BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_53.md` mục 6–7).
 **Phiên 52 (mới nhất):** Q192 (Mobile CI `expo-doctor`) và Q191 (BE-4) chờ người dùng; review Mobile PR #8 và FE PR #21; sau đó BE-1 → BE-2 → BE-3 → (BE-4) → Admin-1 (`HANDOFF_SESSION_52.md` mục 8–9).
 
 **Phiên 51:**
@@ -3348,7 +3358,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 54, mới nhất):** dùng mục "Prompt khôi phục Session 54" ở cuối `HANDOFF_SESSION_53.md`.
+**Bắt đầu nhanh (phiên 55, mới nhất):** dùng mục "Prompt khôi phục Session 55" ở cuối `HANDOFF_SESSION_54.md`.
+
+**Bắt đầu nhanh (phiên 54):** dùng mục "Prompt khôi phục Session 54" ở cuối `HANDOFF_SESSION_53.md`.
 
 **Bắt đầu nhanh (phiên 53):** dùng mục "Prompt khôi phục Session 53" ở cuối `HANDOFF_SESSION_52.md`.
 
@@ -4179,5 +4191,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - **APPROVED (phiên 53): B.** Làm ở Mobile PR #9 `248094d` (CI 3/3, chưa merge). Doctor xếp 2 gói là lệch minor, 4 gói patch; bước mới cho qua minor/patch, chặn major. A để sau.
 193. (Phiên 53) Sau khi người dùng merge Mobile PR #9: Claude cập nhật nhánh Mobile PR #8 bằng merge commit từ `main` (`gh pr update-branch`, không force push, không sửa mã Mobile-1) để CI chạy lại?
    - Đề xuất: có.
+   - **APPROVED (phiên 54), đã làm:** Mobile PR #8 head `9711ba2` (merge `2d4572c`), CI 3/3 PASS, `CLEAN`.
 194. (Phiên 53) BE-1: quán chưa có điểm trả `rating: null` (thay `3.0` mặc định), giữ `ratingScale`/`ratingSource`?
    - Đề xuất: có (theo Q184); BE-1 kiểm lại Mobile-1/Web-1 với `rating: null`.
+   - Phiên 54: còn chờ.
+195. (Phiên 54) Xoá worktree local `wt-mobile-ci-doctor` (nhánh `fix/mobile-ci-expo-doctor-warning` đã merge)?
+   - Đề xuất: có.
