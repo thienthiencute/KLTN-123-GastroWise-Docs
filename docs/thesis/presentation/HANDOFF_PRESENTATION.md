@@ -1,9 +1,10 @@
-# Bàn giao: chuẩn bị bài bảo vệ khóa luận (phiên 55)
+# Bàn giao: chuẩn bị bài bảo vệ khóa luận (phiên 56)
 
 - **Thời điểm:** 14/12/2026, khoảng 09:45–10:25 UTC (16:45–17:25 giờ VN).
 - **Vị trí:** `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, nhánh Docs `docs/thesis-presentation-prep` (tạo từ Docs `main` `78bd74b`). Worktree local: `/Users/thin/Developer/Gastrowise/wt-docs-presentation`. **Docs PR #10** (mục 7).
-- **Log phiên:** `docs/session-logs/2026-12-14-SESSION-55-THESIS-PRESENTATION.md`.
+- **Log phiên:** `docs/session-logs/2026-12-14-SESSION-56-THESIS-PRESENTATION.md`.
 - **Quy tắc:** GitHub và các lệnh GET thực tế luôn đúng hơn file này.
+- **Phiên song song:** cùng thời điểm có một phiên khác ghi là "phiên 55" (redeploy Modal `gastrowise-ai-nutrition`: không có thay đổi; `HANDOFF_SESSION_55.md`, Docs PR #9 `6f394c7`). Phiên chuẩn bị bảo vệ này được đánh số **56** để tránh trùng.
 
 ## 1. Bối cảnh
 
@@ -97,13 +98,13 @@ Lấy số test: `gh run view <run-id> --log | grep -E "Tests:|# pass|Ran [0-9]+
 2. Khi có `.pptx`: phân tích Slide Master, theme và layout thật → dựng `GastroWise_Thesis_Presentation_VI.pptx` và `_EN.pptx` từ outline (không ghi đè file mẫu: sao chép rồi mới sửa) → vẽ A02–A06, A10, A13, A17, A18 → chèn ảnh thật → render → kiểm từng slide → sửa → render lại → cập nhật `PRESENTATION_REVIEW.md`.
 3. Nhóm tổng duyệt demo theo `DEMO_SCRIPT_VI.md` mục 2, quay tư liệu dự phòng, kiểm V01–V04.
 
-## Prompt khôi phục phiên 56
+## Prompt khôi phục phiên 57
 
-> **GASTROWISE: SESSION 56, THESIS PRESENTATION (PPTX BUILD)**
+> **GASTROWISE: SESSION 57, THESIS PRESENTATION (PPTX BUILD)**
 >
 > **Đọc trước** (Docs `thienthiencute/KLTN-123-GastroWise-Docs`, nhánh `docs/thesis-presentation-prep`, nếu đã merge thì `main`): `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, `PRESENTATION_REVIEW.md`, `SLIDE_OUTLINE_VI.md`, `SLIDE_OUTLINE_EN.md`, `SLIDE_CONTENT_MAP.md`, `MISSING_ASSETS_AND_INFORMATION.md`.
 >
-> **Kiểm thực tế trước:** có file `.pptx` mẫu trong `/Users/thin/Developer/Gastrowise` chưa (nhiều file thì hỏi người dùng chọn); `main` của 6 repo; trạng thái PR Docs của phiên 55 và Docs PR #9; câu trả lời Q-P1…Q-P5.
+> **Kiểm thực tế trước:** có file `.pptx` mẫu trong `/Users/thin/Developer/Gastrowise` chưa (nhiều file thì hỏi người dùng chọn); `main` của 6 repo; trạng thái PR Docs của phiên 56 và Docs PR #9; câu trả lời Q-P1…Q-P5.
 >
 > **Việc:** nếu có template, dựng hai PPTX trên chính template (sao chép, không ghi đè), theo outline; render (LibreOffice nếu Q-P2 được duyệt); kiểm tràn chữ, font tiếng Việt, ảnh méo; đồng bộ VI/EN; cập nhật `PRESENTATION_REVIEW.md`, `HANDOFF_PRESENTATION.md`, log phiên. Không có template thì dừng và báo.
 >

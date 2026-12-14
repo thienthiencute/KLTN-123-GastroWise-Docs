@@ -1,7 +1,7 @@
 # Đối chiếu slide, nguồn và bằng chứng
 
 > Áp dụng cho `SLIDE_OUTLINE_VI.md` và `SLIDE_OUTLINE_EN.md` (cùng số slide, cùng nội dung).
-> Mọi SHA và số liệu kiểm ngày **14/12/2026, phiên 55**.
+> Mọi SHA và số liệu kiểm ngày **14/12/2026, phiên 56**.
 > `main` khi kiểm: BE `9b494df`, User FE `154def7`, Admin FE `17b95ab`, Mobile `fac4aa0`, AI `c0d8124`, Docs `78bd74b`.
 
 ## 1. Mức bằng chứng

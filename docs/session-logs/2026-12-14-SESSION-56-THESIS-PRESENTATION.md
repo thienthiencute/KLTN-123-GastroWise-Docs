@@ -1,4 +1,4 @@
-# Phiên 55 (2026-12-14): chuẩn bị bài bảo vệ khóa luận (slide VI/EN + demo)
+# Phiên 56 (2026-12-14): chuẩn bị bài bảo vệ khóa luận (slide VI/EN + demo)
 
 Trạng thái: **PARTIAL**.
 - Nội dung (outline, kịch bản demo, đối chiếu bằng chứng, danh sách tư liệu) đã xong.

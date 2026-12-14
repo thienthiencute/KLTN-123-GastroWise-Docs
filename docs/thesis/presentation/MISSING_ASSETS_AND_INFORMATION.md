@@ -1,6 +1,6 @@
 # Ảnh, dữ liệu và thông tin còn thiếu cho bài bảo vệ
 
-> Cập nhật: 14/12/2026 (phiên 55). Mã `A..` dùng trong `SLIDE_OUTLINE_VI.md` / `SLIDE_OUTLINE_EN.md`. Mã `F-D..` (tư liệu dự phòng demo) nằm trong `DEMO_SCRIPT_VI.md` mục 5.
+> Cập nhật: 14/12/2026 (phiên 56). Mã `A..` dùng trong `SLIDE_OUTLINE_VI.md` / `SLIDE_OUTLINE_EN.md`. Mã `F-D..` (tư liệu dự phòng demo) nằm trong `DEMO_SCRIPT_VI.md` mục 5.
 >
 > **Ai làm:**
 > - **Nhóm:** cần thông tin cá nhân, quyền đăng nhập hoặc thao tác ghi trên production.
