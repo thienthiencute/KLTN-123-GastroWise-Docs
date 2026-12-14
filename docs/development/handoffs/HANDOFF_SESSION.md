@@ -1,6 +1,12 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_52.md`](HANDOFF_SESSION_52.md)** (cùng thư mục, bàn giao phiên 52, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–52; GitHub luôn đúng hơn. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_53.md`](HANDOFF_SESSION_53.md)** (cùng thư mục, bàn giao phiên 53, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–53; GitHub luôn đúng hơn. Log phiên 53: `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+
+Cập nhật: 2026-12-14 ≈ 16:10 giờ VN (≈ 09:10 UTC, cuối phiên 53): **Q192 = B, Q191 = CÓ (BE-4). Q192 xong: Mobile PR #9 `fix/mobile-ci-expo-doctor-warning` `248094d`, CI 3/3 xanh, `CLEAN`, chưa merge. DỪNG trước BE-1: Mobile PR #8 chỉ xanh sau khi người dùng merge Mobile #9 và nhánh #8 được cập nhật từ `main` (Q193).**
+- **Mobile #9:** chỉ sửa `mobile-ci.yml`. Bước Expo Doctor vẫn chặn 19 check khác (tắt riêng check phiên bản bằng `EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK=1`); bước mới cho lệch minor/patch thành cảnh báo, lệch major hoặc lỗi lạ vẫn đỏ. Typecheck, test, export iOS/Android, E2E giữ nguyên. Không đổi dependency, không EAS.
+- **Ghi chú:** doctor xếp `expo-router`, `react-native-screens` là lệch minor (4 gói còn lại là patch); cả 6 có trên `main` sạch `5019d76`.
+- **BE-4 (Q191):** R04 (P0), R09, Q187 (upload GridFS), R14; sau BE-3, trước Admin-1.
+- **Câu hỏi mới:** Q193 (cập nhật nhánh PR #8 sau khi merge #9), Q194 (BE-1 trả `rating: null` khi chưa có điểm). Không gọi production.
 
 Cập nhật: 2026-12-14 ≈ 15:50 giờ VN (≈ 08:50 UTC, cuối phiên 52): **Mobile-1 → Mobile PR #8 `018af92`; Web-1 → FE PR #21 `3bcfe7b` (CI 4/4 xanh, `CLEAN`). Cả hai OPEN, không merge. DỪNG ở cổng BE-1: Mobile CI đỏ ở `expo-doctor` (lỗi có sẵn trên `main` do Expo SDK 58 ra bản vá mới) → Q192; Q191 vẫn chờ.**
 - **Mobile-1** (R02, R20, Mobile R01, Q112): helper `src/lib/restaurant/display.ts`, bỏ SĐT `0912345678`, "Gò Vấp", Unsplash, điểm 4.8, giá mặc định, AI summary bịa; ẩn nút gọi/chỉ đường khi thiếu; badge đóng cửa. Test 86/86 (`main` 56), tsc 0, export iOS/Android OK, CI E2E PASS.
@@ -1556,7 +1562,13 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Kế hoạch:** Mobile-1 `fix/mobile-restaurant-null-data` → Web-1 `fix/web-restaurant-null-data` → BE-1 `fix/restaurant-null-api-contract` → BE-2 visibility + quality gate → BE-3 change request + xoá mềm → Admin-1. Tiến độ ở `HANDOFF_SESSION_52.md` mục 4.
 - **Kết quả:** Mobile PR #8 `018af92` (CI: E2E đạt, `expo-doctor` đỏ do bản vá Expo SDK 58, có trên cả `main` → Q192); FE PR #21 `3bcfe7b` (CI 4/4, `CLEAN`). Dừng ở cổng BE-1. Chi tiết, bảng nghiệm thu và prompt phiên 53 ở `HANDOFF_SESSION_52.md`.
 
+## 5.51 Phiên 53: Q192 Mobile CI, cổng BE-1 (2026-12-14)
+- **Khôi phục:** GitHub khớp phiên 52; worktree sạch.
+- **Quyết định:** Q192 = B; Q191 = CÓ (BE-4: R04 P0, R09, Q187, R14, trước Admin-1).
+- **Kết quả:** Mobile PR #9 `248094d` (CI 3/3, `CLEAN`, chưa merge). Dừng trước BE-1 (Q193, Q194). Chi tiết ở `HANDOFF_SESSION_53.md`, log `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`.
+
 ## 6. Chưa hoàn thành
+**Phiên 53 (mới nhất):** người dùng merge Mobile PR #9, trả lời Q193/Q194; cập nhật nhánh Mobile PR #8 → CI xanh; rồi BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_53.md` mục 6–7).
 **Phiên 52 (mới nhất):** Q192 (Mobile CI `expo-doctor`) và Q191 (BE-4) chờ người dùng; review Mobile PR #8 và FE PR #21; sau đó BE-1 → BE-2 → BE-3 → (BE-4) → Admin-1 (`HANDOFF_SESSION_52.md` mục 8–9).
 
 **Phiên 51:**
@@ -3336,7 +3348,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 53, mới nhất):** dùng mục "Prompt khôi phục Session 53" ở cuối `HANDOFF_SESSION_52.md`.
+**Bắt đầu nhanh (phiên 54, mới nhất):** dùng mục "Prompt khôi phục Session 54" ở cuối `HANDOFF_SESSION_53.md`.
+
+**Bắt đầu nhanh (phiên 53):** dùng mục "Prompt khôi phục Session 53" ở cuối `HANDOFF_SESSION_52.md`.
 
 **Bắt đầu nhanh (phiên 52, theo phiên 51):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_51.md`** (mục 2: câu hỏi; mục 3: việc còn lại; mục 6: lệnh kiểm và prompt khôi phục) và báo cáo `docs/audit/2026-12-14-restaurant-management-audit.md`.
@@ -4159,5 +4173,11 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - **APPROVED (phiên 52) cho Q184–Q190, Q106, Q112:** Q184 trả `null`; Q185 bản sửa chờ duyệt (bản công khai giữ nguyên tới khi admin duyệt, lưu lịch sử); Q186 xoá mềm, không cascade; Q187 upload ảnh qua BE; Q188 bỏ nút AI Tags & SEO giả; Q189 chặn: tên/địa chỉ/toạ độ hợp lệ/Demo, cảnh báo: giá/giờ/ảnh/SĐT, BE quyết định cuối cho cả duyệt đơn và hàng loạt; Q190 Mobile-1 → Web-1 → BE-1 → BE tiếp theo → Admin-1; Q106 BE ẩn Demo khỏi mọi API công khai, không xoá dữ liệu; Q112 quán hợp lệ thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
 191. (Phiên 52) R04 phần BE (bỏ trường điểm khỏi DTO), kiểm URL `urlGoc`/`avatarUrl` (R09), endpoint upload ảnh quán (Q187, Core chưa có), R14 chưa thuộc giai đoạn nào. Gom vào BE-4 `feat/restaurant-write-integrity-upload` trước Admin-1?
    - Đề xuất: có; R16/R17/R21/R22 để sau Restaurant Management.
+   - **APPROVED (phiên 53): có.** BE-4 `feat/restaurant-write-integrity-upload` sau BE-3, trước Admin-1: R04 (P0, điểm chỉ từ dữ liệu đánh giá hợp lệ), R09 (URL ảnh/nguồn chỉ `http`/`https`), Q187 (upload GridFS: MIME, dung lượng, quyền), R14 (validation, chuẩn hoá, kiểm trùng); đủ unit, integration, RBAC, test biên.
 192. (Phiên 52) Mobile CI (`mobile-ci.yml`, bước `expo-doctor`) đỏ trên PR #8 và trên cả `main` sạch: Expo SDK 58 có bản vá mới (`expo-router` ~58.1.0, `react-native` 0.88.2, `react-native-screens` ~4.31.0, `expo` ~58.1.3, `expo-secure-store` ~58.0.4, `expo-status-bar` ~58.0.6). A: PR riêng `npx expo install --fix` (đổi bản native, cần build mới); B: cho `expo-doctor` chỉ cảnh báo (PR riêng sửa workflow); C: chấp nhận đỏ.
    - Đề xuất: B ngay để mở khoá BE-1; A sau khi có kế hoạch build/EAS.
+   - **APPROVED (phiên 53): B.** Làm ở Mobile PR #9 `248094d` (CI 3/3, chưa merge). Doctor xếp 2 gói là lệch minor, 4 gói patch; bước mới cho qua minor/patch, chặn major. A để sau.
+193. (Phiên 53) Sau khi người dùng merge Mobile PR #9: Claude cập nhật nhánh Mobile PR #8 bằng merge commit từ `main` (`gh pr update-branch`, không force push, không sửa mã Mobile-1) để CI chạy lại?
+   - Đề xuất: có.
+194. (Phiên 53) BE-1: quán chưa có điểm trả `rating: null` (thay `3.0` mặc định), giữ `ratingScale`/`ratingSource`?
+   - Đề xuất: có (theo Q184); BE-1 kiểm lại Mobile-1/Web-1 với `rating: null`.
