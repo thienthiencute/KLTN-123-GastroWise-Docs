@@ -1,6 +1,11 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_51.md`](HANDOFF_SESSION_51.md)** (cùng thư mục, bàn giao phiên 51, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–51; GitHub luôn đúng hơn. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_52.md`](HANDOFF_SESSION_52.md)** (cùng thư mục, bàn giao phiên 52, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–52; GitHub luôn đúng hơn. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+
+Cập nhật: 2026-12-14 ≈ 15:30 giờ VN (≈ 08:30 UTC, đầu phiên 52): **Người dùng duyệt Q184–Q190, Q106, Q112 (APPROVED). Bắt đầu triển khai Restaurant Management & Data Governance: Mobile-1 → Web-1 → BE-1 → BE-2 → BE-3 → Admin-1, mỗi giai đoạn một PR, không merge, không deploy, không ghi Atlas.**
+- **Khôi phục:** mọi `main` không đổi từ phiên 51 (BE `9b494df`, FE `9f326d4`, Admin `17b95ab`, Mobile `5019d76`, AI `c0d8124`, Docs `78bd74b`); chỉ Docs PR #9 mở; mọi worktree sạch; bằng chứng R01–R04, R06, R13 còn nguyên trên `main`.
+- **Quyết định:** Q184 trả `null`; Q185 bản sửa chờ duyệt, bản công khai giữ nguyên tới khi duyệt; Q186 xoá mềm; Q187 upload ảnh qua BE; Q188 bỏ AI Tags & SEO giả; Q189 chặn khi thiếu tên/địa chỉ/toạ độ hoặc Demo, chỉ cảnh báo khi thiếu giá/giờ/ảnh/SĐT; Q190 thứ tự trên; Q106 BE ẩn Demo khỏi mọi API công khai; Q112 quán thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
+- **Câu hỏi mới:** Q191 (R04 BE, kiểm URL R09, endpoint upload Q187, R14 chưa thuộc giai đoạn nào → đề xuất BE-4 trước Admin-1).
 
 Cập nhật: 2026-12-14 ≈ 15:25 giờ VN (≈ 08:25 UTC, cuối phiên 51, chỉ audit): **Admin PR #9 đã được người dùng merge (08:02:35 UTC → Admin `main` `17b95ab`, Vercel Production success 08:03 UTC). Đã audit toàn bộ nghiệp vụ Quản lý nhà hàng, Chất lượng dữ liệu và Duyệt quán. Kết luận: CHƯA ĐẠT, 5 P0 / 9 P1 / 8 P2. Không sửa code.**
 - **P0:**
@@ -1540,8 +1545,15 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Kết quả:** R01–R22 (5 P0, 9 P1, 8 P2), kế hoạch 6 PR, checklist 10 tiêu chí, Q184–Q190.
 - **Bàn giao:** báo cáo `docs/audit/2026-12-14-restaurant-management-audit.md`, `HANDOFF_SESSION_51.md`, log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`, nhánh `docs/session-47-handoff` (PR #9).
 
+## 5.50 Phiên 52: triển khai Restaurant Management & Data Governance (2026-12-14, đang làm)
+- **Khôi phục:** GitHub khớp phiên 51; mọi worktree sạch; bằng chứng audit còn nguyên.
+- **Quyết định:** Q184–Q190, Q106, Q112 APPROVED (bảng ở `HANDOFF_SESSION_52.md` mục 2).
+- **Kế hoạch:** Mobile-1 `fix/mobile-restaurant-null-data` → Web-1 `fix/web-restaurant-null-data` → BE-1 `fix/restaurant-null-api-contract` → BE-2 visibility + quality gate → BE-3 change request + xoá mềm → Admin-1. Tiến độ ở `HANDOFF_SESSION_52.md` mục 4.
+
 ## 6. Chưa hoàn thành
-**Phiên 51 (mới nhất):**
+**Phiên 52 (mới nhất):** xem `HANDOFF_SESSION_52.md` mục 4 (tiến độ) và mục 7 (Q191).
+
+**Phiên 51:**
 - Người dùng review báo cáo audit, trả lời Q184–Q190, Q106, Q112.
 - Phiên 52: triển khai theo báo cáo mục 8 (Mobile-1, Web-1, BE-1 trước). Menu Management chỉ bắt đầu sau khi nghiệm thu đủ 10 tiêu chí (báo cáo mục 9).
 - GET-kiểm Production `/login` (Admin #9 đã merge) và `/profile/taste-dna`; người dùng thử `/login` trên Edge.
@@ -3318,7 +3330,9 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 52, mới nhất, theo phiên 51):**
+**Bắt đầu nhanh (phiên 53, mới nhất):** dùng mục "Prompt khôi phục Session 53" ở cuối `HANDOFF_SESSION_52.md`.
+
+**Bắt đầu nhanh (phiên 52, theo phiên 51):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_51.md`** (mục 2: câu hỏi; mục 3: việc còn lại; mục 6: lệnh kiểm và prompt khôi phục) và báo cáo `docs/audit/2026-12-14-restaurant-management-audit.md`.
 2. Kiểm GitHub (chỉ GET). `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `9f326d4`, Admin `17b95ab`, Mobile `5019d76`, Docs `78bd74b`; không PR code nào mở.
 3. Lấy quyết định Q184–Q190, Q106, Q112; báo cáo kế hoạch chi tiết; triển khai theo báo cáo mục 8 (mỗi PR một repo, không merge, E2E chỉ trên Mongo local tạm).
@@ -3991,12 +4005,14 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 104. (Phiên 29) Cho đọc log workflow `Scheduled MongoDB Encrypted Backup` để tìm nguyên nhân fail (chỉ đọc, không chạy lại)? Secret `BACKUP_MONGO_URI` (Q6) đã được cấu hình chưa?
 105. (Phiên 29) Xoá 4 nhánh remote BE đã merge (`fix/public-review-visibility`, `feat/local-demo-accounts`, `fix/q96-prevent-email-enumeration`, `fix/q87-owner-reviews-ci`) và các worktree tương ứng? (Không xoá `wt-be-avatar-normalization`.)
 106. (Phiên 30) Ẩn dữ liệu demo bằng bộ lọc BE (`isDemo`/`gastrowise_demo`) **trước** khi có quán thật được duyệt (web production chỉ còn khoảng 1 quán), hay chờ đến khi có đủ quán thật? Ngưỡng tối thiểu là bao nhiêu?
+   - **APPROVED (phiên 52):** BE loại quán Demo khỏi mọi API công khai (BE-2); không xoá dữ liệu Demo.
 107. (Phiên 30) Giỏ hàng, đặt đơn, đặt bàn trên Web (không có API thật): ẩn hẳn, hay hiện "Sắp ra mắt" (không báo thành công)?
 108. (Phiên 30) Số `0909943237` ở Footer/FloatingSidebar có phải hotline thật không?
 109. (Phiên 30) Trang cookies/privacy/support/terms: người dùng cung cấp nội dung, hay tạm ẩn link?
 110. (Phiên 30) Cấp `ATLAS_READONLY_URI` (user Atlas chỉ có quyền `read`, đặt qua biến môi trường, không dán vào chat) để xác định DB production và chạy dry-run không? Render Core/Planning đang trỏ DB nào (`gastro_core`, `gastro_core_staging` hay `gastrowise`)?
 111. (Phiên 30) Ai duyệt thủ công 178 quán Cluster01? Tiêu chí tối thiểu là gì (link nguồn còn hoạt động, khớp Google Maps, còn mở cửa)?
 112. (Phiên 30) Có chấp nhận công khai quán thiếu giá (46) và quán không ảnh hoặc ảnh sai (21, ẩn ảnh) với nhãn "Chưa có …" không?
+   - **APPROVED (phiên 52):** có; FE hiện "Chưa có thông tin giá", "Chưa có hình ảnh"; thiếu giá/ảnh không chặn duyệt (Q189).
 113. (Phiên 30) Không công khai 760 review Foody, chỉ giữ điểm tổng hợp có ghi nguồn "Điểm từ Foody": đồng ý không?
 114. (Phiên 30) Quán "Mì Vịt Tiềm Minh Mẫn" (`6b1cc91e24655c94c5f1212b`) tạo trên production lúc 2026-12-12 04:10 UTC: ai tạo, giữ hay ẩn?
 115. (Phiên 30) Vì sao Render chưa deploy `d8d3811` (auto-deploy, lỗi build)? Người dùng kiểm tra dashboard Render, hoặc cho Claude quyền đọc qua Render API?
@@ -4134,3 +4150,6 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 189. (Phiên 51) R07: lỗi nào chặn duyệt? Đề xuất chặn: thiếu tên/địa chỉ/toạ độ hợp lệ, `isDemo`; chỉ cảnh báo (bắt buộc ghi chú): thiếu giá/giờ/ảnh/SĐT/link nguồn. Liên quan Q112.
 190. (Phiên 51) Phạm vi phiên 52: Mobile-1 + Web-1 + BE-1 trước?
    - Đề xuất: có.
+   - **APPROVED (phiên 52) cho Q184–Q190, Q106, Q112:** Q184 trả `null`; Q185 bản sửa chờ duyệt (bản công khai giữ nguyên tới khi admin duyệt, lưu lịch sử); Q186 xoá mềm, không cascade; Q187 upload ảnh qua BE; Q188 bỏ nút AI Tags & SEO giả; Q189 chặn: tên/địa chỉ/toạ độ hợp lệ/Demo, cảnh báo: giá/giờ/ảnh/SĐT, BE quyết định cuối cho cả duyệt đơn và hàng loạt; Q190 Mobile-1 → Web-1 → BE-1 → BE tiếp theo → Admin-1; Q106 BE ẩn Demo khỏi mọi API công khai, không xoá dữ liệu; Q112 quán hợp lệ thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
+191. (Phiên 52) R04 phần BE (bỏ trường điểm khỏi DTO), kiểm URL `urlGoc`/`avatarUrl` (R09), endpoint upload ảnh quán (Q187, Core chưa có), R14 chưa thuộc giai đoạn nào. Gom vào BE-4 `feat/restaurant-write-integrity-upload` trước Admin-1?
+   - Đề xuất: có; R16/R17/R21/R22 để sau Restaurant Management.
