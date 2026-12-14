@@ -1,6 +1,13 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_48.md`](HANDOFF_SESSION_48.md)** (cùng thư mục, bàn giao phiên 48, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–48; GitHub luôn đúng hơn. Log phiên 48: `docs/session-logs/2026-12-14-SESSION-48.md`. Báo cáo audit phiên 48: `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_49.md`](HANDOFF_SESSION_49.md)** (cùng thư mục, bàn giao phiên 49, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–49; GitHub luôn đúng hơn. Báo cáo triển khai phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`. Audit phiên 48: `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`.
+
+Cập nhật: 2026-12-14 ≈ 08:15 giờ VN (≈ 01:15 UTC, cuối phiên 49): **Q182 = B (người dùng quyết định). Đã làm trang Thiết lập khẩu vị `/profile/taste-dna` → FE PR #20 `fix/web-taste-dna-navigation` `237ec6f`, CI 4/4 đạt, CHƯA merge, chờ người dùng review.**
+- Dùng `GET`/`PATCH /api/v1/taste-dna/me` và `POST /api/v1/taste-dna/quiz` (không có endpoint mới). PATCH chỉ gửi trường đã đổi; payload và response được kiểm bằng zod.
+- Navbar "Thiết lập khẩu vị AI" → `/profile/taste-dna`. `/preferences`, `/ai-planner`, `/itinerary` và wizard không đổi. Tab "Khẩu vị AI" giữ nguyên, thêm link "Chỉnh khẩu vị".
+- Kiểm thử: `npm test` 220/220 (`main` 183); tsc 0 lỗi; lint 0 lỗi (474 cảnh báo, `main` 447); build OK; **E2E trình duyệt 45/45 × 2** (Core local `9b494df` + Mongo tạm, không phải Atlas).
+- Không đụng BE, AI, Admin, Mobile, DB. Còn mở: Q183, tuỳ chọn C (`AiTasteDnaCard` có số tự đặt), D5 giao diện Nutrition, D4, audit Planning.
+
 
 Cập nhật: 2026-12-14 ≈ 07:45 giờ VN (≈ 00:45 UTC, cuối phiên 48, chỉ audit): **FE #19 đã được người dùng merge (FE `main` `60f2bc8`, Vercel Production đã deploy). Đã audit lỗi nút "Thiết lập khẩu vị AI" mở màn hình Tạo lộ trình. Không sửa code.**
 - **Nguyên nhân gốc:**
@@ -1492,6 +1499,13 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - Web chưa có trang thiết lập Taste DNA và chưa gọi `/taste-dna`;
   - đề xuất Q182 = B (`/profile/taste-dna`); Q183 cho endpoint `vector/:userId` không guard.
 - **Bàn giao:** `HANDOFF_SESSION_48.md`, log `2026-12-14-SESSION-48.md`, báo cáo `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`, ghi trên nhánh `docs/session-47-handoff` (PR #9). Không sửa code.
+
+## 5.47 Phiên 49: trang Thiết lập khẩu vị trên User Web (Q182 = B, 2026-12-14)
+- **Code:** FE PR #20 `fix/web-taste-dna-navigation` `237ec6f` (23 file, +2268/−3).
+  - Trang `/profile/taste-dna`, API `tasteDna.api.ts`, schema zod, `tasteDnaForm.ts`, 4 component;
+  - Navbar 1 dòng; link trong tab profile.
+- **Kiểm thử:** 220/220, tsc 0, lint 0 lỗi, build OK, CI 4/4; E2E 45/45 × 2 (lưu, tải lại, lưu lỗi, GET lỗi, quiz, user mới hoặc đã có, hồi quy Tạo lộ trình và AI Planner, màn hình 390 px).
+- **Bàn giao:** `HANDOFF_SESSION_49.md`, báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`, ghi trên nhánh `docs/session-47-handoff` (PR #9). Chưa merge, chưa deploy.
 
 ## 6. Chưa hoàn thành
 **Phiên 46 (mới nhất):**
@@ -3252,7 +3266,13 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
-**Bắt đầu nhanh (phiên 49, mới nhất, theo phiên 48):**
+**Bắt đầu nhanh (phiên 50, mới nhất, theo phiên 49):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_49.md`** (mục 3 là việc còn lại, mục 6 có lệnh kiểm và prompt khôi phục) và báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+2. Kiểm FE PR #20 (head `237ec6f`): đã có review hoặc đã merge chưa; CI. Các `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `60f2bc8`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`.
+3. Có góp ý → sửa trên nhánh #20 (`[fix]: thien ...`, không force push). Đã merge → GET-kiểm Production `/profile/taste-dna`; người dùng thử bằng tài khoản demo.
+4. Còn mở: Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning.
+
+**Bắt đầu nhanh (phiên 49, theo phiên 48):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_48.md`** (đọc độc lập được; mục 5 là việc còn lại, mục 7 có lệnh kiểm và prompt khôi phục), cùng `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`.
 2. Kiểm GitHub 6 repo. Lúc bàn giao phiên 48: BE `9b494df`, AI `c0d8124`, FE `60f2bc8`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b` (PR #9 mở).
 3. Hỏi người dùng Q182 (đề xuất B) và Q183. Nếu Q182 = B: 1 PR FE `[fix]: thien ...` theo báo cáo audit mục 7B và 8; không merge.
@@ -4034,5 +4054,6 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - B: trang thiết lập mới `/profile/taste-dna` dùng `GET`/`PATCH /taste-dna/me` (giống Mobile);
    - C (để sau): `AiTasteDnaCard` đọc dữ liệu thật.
    - Đề xuất: **B**, kèm nút "Chỉnh khẩu vị" trong tab; 1 PR FE; giữ nguyên `/preferences` và `/ai-planner`.
+   - **DECIDED (phiên 49):** B → FE PR #20 `237ec6f` (kèm link "Chỉnh khẩu vị"), CI đạt, chưa merge. C chưa làm.
 183. (Phiên 48) `GET /api/v1/taste-dna/vector/:userId` không có guard: ai biết `userId` cũng đọc được vector, kiêng kỵ và ngân sách, và gọi endpoint này tạo hồ sơ nếu chưa có. Không repo nào gọi endpoint này. Thêm guard nội bộ hay gỡ bỏ?
    - Đề xuất: task BE riêng, không gộp vào PR FE.
