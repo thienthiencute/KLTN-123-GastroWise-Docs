@@ -114,7 +114,7 @@ Quy tắc thời gian: nếu một bước vượt quá 30 giây so với kế h
 - **Thao tác:**
   1. Chỉ địa chỉ trang: đây là bản triển khai trên Vercel, dữ liệu từ Core trên Render.
   2. Bấm Đăng nhập, nhập tài khoản demo P1 (gõ sẵn email; mật khẩu không đọc to, không để lộ trên màn hình).
-  3. Quay lại trang chủ, chỉ banner thời tiết và khối gợi ý.
+  3. Quay lại trang chủ, chỉ banner thời tiết và khối gợi ý. **Không** chỉ vào khung "4.9 / 5 (AI Rating)" và "178+ Quán" ở đầu trang: đó là chữ gán cứng trong giao diện, không phải dữ liệu (F01).
 - **Kết quả mong đợi:** đăng nhập thành công; trang chủ có banner thời tiết hiện tại và danh sách quán gợi ý.
 - **Ý nghĩa với người dùng:** vừa mở ứng dụng đã có gợi ý theo thời tiết và khẩu vị.
 - **Dữ liệu cần có:** tài khoản P1.

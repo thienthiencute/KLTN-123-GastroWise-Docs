@@ -1,6 +1,6 @@
 # Bàn giao: chuẩn bị bài bảo vệ khóa luận (phiên 56)
 
-- **Thời điểm:** 14/12/2026, khoảng 09:45–10:25 UTC (16:45–17:25 giờ VN).
+- **Thời điểm:** 14/12/2026. Phần 1 (outline, demo) khoảng 09:45–10:25 UTC. Phần 2 (dựng PPTX sau khi người dùng xác nhận template) khoảng 11:25–11:55 UTC.
 - **Vị trí:** `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, nhánh Docs `docs/thesis-presentation-prep` (tạo từ Docs `main` `78bd74b`). Worktree local: `/Users/thin/Developer/Gastrowise/wt-docs-presentation`. **Docs PR #10** (mục 7).
 - **Log phiên:** `docs/session-logs/2026-12-14-SESSION-56-THESIS-PRESENTATION.md`.
 - **Quy tắc:** GitHub và các lệnh GET thực tế luôn đúng hơn file này.
@@ -14,20 +14,23 @@ Yêu cầu có điều kiện: **nếu không tìm thấy file mẫu thì chỉ 
 
 ## 2. Kết quả
 
-**Không tìm thấy file `.pptx`** (chi tiết: `PRESENTATION_REVIEW.md` mục 1). Ứng viên gần nhất là `BaoCao_KLTN_Nhom07.pdf`: bộ slide bảo vệ dạng PDF của đề tài Floodsight (cùng nhóm tác giả với file Word mẫu), 16:9, xuất từ PowerPoint. Đã phân tích phong cách của nó nhưng **không dùng làm template**, vì PDF không có Slide Master.
+**Template:** người dùng xác nhận mẫu là `BaoCao_KLTN_Nhom07.pdf` (bộ slide PDF 16:9, xuất từ PowerPoint).
+- PDF không có Slide Master, nên 4 layout PPTX được dựng từ **ảnh nền và logo trích nguyên** từ PDF, đặt đúng tọa độ, màu và font của mẫu (chi tiết: `PRESENTATION_REVIEW.md` mục 1).
+- File PDF gốc không bị sửa.
 
 | File | Trạng thái |
 |---|---|
-| `SLIDE_OUTLINE_VI.md` | **Xong**: 17 slide, 15:00, có lời thoại; đã đối chiếu bằng chứng |
-| `SLIDE_OUTLINE_EN.md` | **Xong**: cùng cấu trúc, viết lại theo văn phong học thuật |
-| `SLIDE_CONTENT_MAP.md` | **Xong**: số liệu, nguồn, mức bằng chứng cho từng slide |
-| `DEMO_SCRIPT_VI.md` | **Xong**: 7 bước D1–D7, 15:00, có dự phòng; các bước cần ghi dữ liệu đánh dấu [KIỂM KHI TỔNG DUYỆT] |
-| `DEMO_SCRIPT_EN.md` | **Xong** |
-| `MISSING_ASSETS_AND_INFORMATION.md` | **Xong**: T01 (template), I01–I08, V01–V08, A01–A18 |
-| `PRESENTATION_REVIEW.md` | **Xong ở mức nội dung**; phần render chờ PPTX |
-| `GastroWise_Thesis_Presentation_VI.pptx` | **Chưa tạo**: chặn bởi T01 |
-| `GastroWise_Thesis_Presentation_EN.pptx` | **Chưa tạo**: chặn bởi T01 |
-| PDF preview | Chưa: cần PPTX và công cụ render (Q-P2) |
+| `GastroWise_Thesis_Presentation_VI.pptx` | **Bản 1 xong**: 17 slide, 16:9, speaker notes kèm thời lượng; qua `validate.py`; render gần đúng 0 tràn chữ. Còn: render thật (Q-P2), điền I01–I03, thay 7 khung ảnh chờ |
+| `GastroWise_Thesis_Presentation_EN.pptx` | **Bản 1 xong**, cùng bố cục với bản VI |
+| `SLIDE_OUTLINE_VI.md` / `_EN.md` | Xong; là nguồn lời thoại của PPTX |
+| `SLIDE_CONTENT_MAP.md` | Xong |
+| `DEMO_SCRIPT_VI.md` / `_EN.md` | Xong; bổ sung F01 ở D1 |
+| `MISSING_ASSETS_AND_INFORMATION.md` | Cập nhật: T01 xong; A01–A08, A10, A13, A17, A18 xong; còn A09, A11, A12, A14, A15, A16; phát hiện F01, F02 |
+| `PRESENTATION_REVIEW.md` | Cập nhật cho PPTX |
+| `fonts/` | Bai Jamjuree, Play + giấy phép OFL, để cài trên máy trình chiếu |
+| `build/` | `build.js` (dựng deck), `render.py` (render gần đúng, kiểm tràn chữ), `assets/` |
+| `preview/approx-preview-*.png` | Ảnh xem trước **gần đúng**, không phải render của PowerPoint. Biểu đồ hiện thành ô có nhãn |
+| PDF preview thật | Chưa: cần LibreOffice hoặc PowerPoint (Q-P2) |
 
 ## 3. Trạng thái đã xác minh (14/12/2026)
 
@@ -50,24 +53,31 @@ Production (chỉ GET, không đăng nhập, không ghi):
 - Nutrition: 0/5 món chính thức.
 - Quán công khai: 134, trong đó 30 quán "(Demo)".
 
-## 4. Quyết định thiết kế (tạm, chờ template)
+## 4. Quyết định thiết kế
 
-1. **17 slide, không có slide chương riêng**; nhãn phần đặt trong tiêu đề, để giữ đủ 5 phút cho nghiệp vụ (Q-P3).
-2. Sơ đồ kiến trúc, luồng nhận diện và luồng Planner **vẽ lại đơn giản** (bản VI và EN), không dán hình cũ có endpoint, cổng, header. Hình cũ để ở slide dự phòng.
-3. Mỗi số liệu có nhãn nguồn: số đo thật (YOLO trên 100 ảnh test), số tổng hợp (Hybrid), số CI.
-4. Ảnh giao diện phải là ảnh thật. Ảnh Mobile chụp từ bản `main` (`fac4aa0`), **không** từ EAS Preview ngày 05/12, vì bản đó còn dữ liệu giả.
-5. Khi có template: dùng đúng layout của template (bảng ánh xạ ở `PRESENTATION_REVIEW.md` mục 1.3); chỉ đổi cỡ chữ và ngắt dòng giữa VI và EN.
+1. **Layout từ PDF mẫu:**
+   - `GW_COVER` (trang 1), `GW_SECTION` (trang chương/cảm ơn), `GW_CONTENT` (nền trắng, 29 trang của mẫu), `GW_CARD` (khung trắng trên nền xanh, như trang Architecture và Software Stack).
+   - Khổ 13,333 × 7,5 in, đúng 960 × 540 pt của mẫu.
+2. **17 slide, không có slide chương riêng** (Q-P3), để giữ đủ 5 phút cho nghiệp vụ. Nhãn phần đặt ở góc phải phía trên.
+3. **Thời lượng** ghi ở dòng đầu speaker notes, không đưa lên slide.
+4. **Sơ đồ, biểu đồ vẽ trực tiếp trong PPTX** (sửa được). Hình cũ có endpoint, cổng, header không dùng trên slide chính.
+5. **Ảnh giao diện là ảnh thật:**
+   - Ảnh từ trang công khai do Claude chụp, chỉ điều hướng GET, có bộ chặn mọi request không phải GET.
+   - Ảnh cần đăng nhập hoặc thao tác ghi để khung nét đứt có mã, **không** dựng ảnh giả.
+   - Ảnh chi tiết quán được cắt để không lộ SĐT mặc định (R01) và nút "Đặt món ngay".
+6. **Nhãn nguồn số liệu:** "DỮ LIỆU THẬT" cho YOLO trên 100 ảnh test; "DỮ LIỆU TỔNG HỢP" cho Hybrid; số CI kèm ngày.
 
 ## 5. Câu hỏi cho người dùng
 
-| Mã | Câu hỏi | Đề xuất |
+| Mã | Câu hỏi | Trạng thái / đề xuất |
 |---|---|---|
-| **Q-P1** | Gửi file mẫu `.pptx`: bản gốc PowerPoint của `BaoCao_KLTN_Nhom07.pdf`, hoặc mẫu của khoa. Chép vào `/Users/thin/Developer/Gastrowise/` | **Chặn** việc tạo PPTX |
-| Q-P2 | Cho phép cài LibreOffice (`brew install --cask libreoffice`) để render PPTX thành ảnh/PDF và kiểm tra từng slide? | Có. Đây là cách render duy nhất hiện có trên máy (không có PowerPoint/Keynote) |
-| Q-P3 | Có dùng slide chương ("01 …") như mẫu không? Mỗi slide tốn khoảng 10 giây | Không; dùng nhãn phần trong tiêu đề |
-| Q-P4 | Ai chụp ảnh giao diện A07–A16? Claude chụp được A07–A08 trên production không cần đăng nhập. A09, A11, A14 cần đăng nhập tài khoản demo và gửi ảnh nhận diện (thao tác POST) | Nhóm chụp trong tổng duyệt; hoặc cho phép Claude dùng tài khoản demo, chỉ đọc và điều hướng |
-| Q-P5 | Có cập nhật báo cáo Word GastroWise (ngày 03/12) cho khớp slide không (I06)? | Có, sau khi chốt slide |
-| I01–I04, I07, I08 | Tên SV/MSSV, GVHD, ngày bảo vệ, ngôn ngữ chiếu; nguồn dữ liệu 104 quán; xác nhận vai trò file Word Floodsight | Nhóm điền |
+| Q-P1 | File mẫu | **Đã trả lời**: `BaoCao_KLTN_Nhom07.pdf` |
+| **Q-P2** | Cho phép cài LibreOffice (`brew install --cask libreoffice`) để render thật? Lần thử trong phiên bị hệ thống phân quyền chặn; cần người dùng cho phép, hoặc nhóm mở hai file bằng PowerPoint và gửi ảnh chụp các slide | **Mở**. Cần để kiểm biểu đồ slide 13, 14 |
+| Q-P3 | Dùng slide chương ("01 …") như mẫu? | Đang: không (tiết kiệm khoảng 1 phút) |
+| Q-P4 | Ai chụp ảnh còn thiếu (A09, A11, A12, A14, A15, A16)? Cần đăng nhập hoặc gửi ảnh nhận diện (POST) | Nhóm chụp khi tổng duyệt; hoặc cho phép Claude dùng tài khoản demo |
+| Q-P5 | Cập nhật báo cáo Word cho khớp slide (I06)? | Có, sau khi chốt slide |
+| Q-P6 (mới) | Sửa khung "4.9 / 5 (AI Rating)", "178+ Quán" gán cứng ở trang chủ (F01)? | Task FE riêng, chỉ làm khi được giao |
+| I01–I04, I07, I08 | Tên SV/MSSV, GVHD, ngày bảo vệ, ngôn ngữ chiếu; nguồn dữ liệu 104 quán; vai trò file Word Floodsight | Nhóm điền |
 
 ## 6. Lệnh kiểm tra lại số liệu trước buổi bảo vệ (V07)
 
@@ -94,18 +104,20 @@ Lấy số test: `gh run view <run-id> --log | grep -E "Tests:|# pass|Ran [0-9]+
 
 ## 8. Việc tiếp theo
 
-1. Người dùng trả lời Q-P1 (bắt buộc), Q-P2…Q-P5 và điền I01–I04.
-2. Khi có `.pptx`: phân tích Slide Master, theme và layout thật → dựng `GastroWise_Thesis_Presentation_VI.pptx` và `_EN.pptx` từ outline (không ghi đè file mẫu: sao chép rồi mới sửa) → vẽ A02–A06, A10, A13, A17, A18 → chèn ảnh thật → render → kiểm từng slide → sửa → render lại → cập nhật `PRESENTATION_REVIEW.md`.
-3. Nhóm tổng duyệt demo theo `DEMO_SCRIPT_VI.md` mục 2, quay tư liệu dự phòng, kiểm V01–V04.
+1. Người dùng: Q-P2 (render thật), điền I01–I03 vào slide 1 (hoặc gửi để Claude điền).
+2. Render thật → xem từng slide (nhất là biểu đồ 13, 14) → sửa trong `build/build.js` → dựng lại → render lại.
+3. Nhóm tổng duyệt demo (`DEMO_SCRIPT_VI.md` mục 2), chụp A09, A11, A12, A14, A15, A16 và thay vào khung chờ, quay tư liệu dự phòng.
+4. Cài font `fonts/` trên máy trình chiếu; xuất thêm PDF dự phòng từ máy đã cài font.
+5. Ngay trước buổi bảo vệ: chạy lại V07 (mục 6).
 
 ## Prompt khôi phục phiên 57
 
-> **GASTROWISE: SESSION 57, THESIS PRESENTATION (PPTX BUILD)**
+> **GASTROWISE: SESSION 57, THESIS PRESENTATION (PPTX REVIEW)**
 >
 > **Đọc trước** (Docs `thienthiencute/KLTN-123-GastroWise-Docs`, nhánh `docs/thesis-presentation-prep`, nếu đã merge thì `main`): `docs/thesis/presentation/HANDOFF_PRESENTATION.md`, `PRESENTATION_REVIEW.md`, `SLIDE_OUTLINE_VI.md`, `SLIDE_OUTLINE_EN.md`, `SLIDE_CONTENT_MAP.md`, `MISSING_ASSETS_AND_INFORMATION.md`.
 >
-> **Kiểm thực tế trước:** có file `.pptx` mẫu trong `/Users/thin/Developer/Gastrowise` chưa (nhiều file thì hỏi người dùng chọn); `main` của 6 repo; trạng thái PR Docs của phiên 56 và Docs PR #9; câu trả lời Q-P1…Q-P5.
+> **Kiểm thực tế trước:** `main` của 6 repo; trạng thái Docs PR #10 và Docs PR #9; câu trả lời Q-P2…Q-P6; LibreOffice đã có trên máy chưa.
 >
-> **Việc:** nếu có template, dựng hai PPTX trên chính template (sao chép, không ghi đè), theo outline; render (LibreOffice nếu Q-P2 được duyệt); kiểm tràn chữ, font tiếng Việt, ảnh méo; đồng bộ VI/EN; cập nhật `PRESENTATION_REVIEW.md`, `HANDOFF_PRESENTATION.md`, log phiên. Không có template thì dừng và báo.
+> **Việc:** PPTX bản 1 đã có, dựng trên template `BaoCao_KLTN_Nhom07.pdf` (layout từ ảnh nền trích từ PDF; không đổi template). Nếu Q-P2 được duyệt: render thật cả hai file, kiểm từng slide (biểu đồ 13, 14), sửa trong `build/build.js`, dựng lại, render lại. Điền I01–I03 và thay ảnh chờ khi nhóm gửi. Cập nhật `PRESENTATION_REVIEW.md`, `HANDOFF_PRESENTATION.md`, log phiên.
 >
 > **Tuyệt đối không:** sửa code 5 repo app; tạo nghiệp vụ mới; merge PR; deploy; ghi Atlas; POST/PATCH/DELETE production khi chưa được phép; bịa số liệu, ảnh hay kết quả test; in secret, URL remote, mật khẩu demo.

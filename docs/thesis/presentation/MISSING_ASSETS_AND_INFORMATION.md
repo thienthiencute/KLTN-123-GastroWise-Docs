@@ -1,17 +1,19 @@
 # Ảnh, dữ liệu và thông tin còn thiếu cho bài bảo vệ
 
-> Cập nhật: 14/12/2026 (phiên 56). Mã `A..` dùng trong `SLIDE_OUTLINE_VI.md` / `SLIDE_OUTLINE_EN.md`. Mã `F-D..` (tư liệu dự phòng demo) nằm trong `DEMO_SCRIPT_VI.md` mục 5.
+> Cập nhật: 14/12/2026 (phiên 56, phần 2: đã có PPTX). Mã `A..` dùng trong `SLIDE_OUTLINE_VI.md` / `SLIDE_OUTLINE_EN.md`. Mã `F-D..` (tư liệu dự phòng demo) nằm trong `DEMO_SCRIPT_VI.md` mục 5.
 >
 > **Ai làm:**
 > - **Nhóm:** cần thông tin cá nhân, quyền đăng nhập hoặc thao tác ghi trên production.
 > - **Claude:** làm được trong phiên sau mà không cần quyền thêm.
 > - **Claude (khi được phép):** Claude làm được, nhưng cần nhóm cho phép rõ, ví dụ đăng nhập production bằng tài khoản demo.
 
-## 1. Chặn việc tạo PPTX
+## 1. Template (đã giải quyết)
 
-| Mã | Thiếu | Chi tiết | Ai | Mức |
-|---|---|---|---|---|
-| **T01** | **File mẫu `.pptx`** | Không có `.pptx`/`.potx` nào trong thư mục gốc `Gastrowise` (đã tìm cả cây thư mục, trừ `node_modules`/`.git`), cũng không có trong `~/Downloads`, `~/Desktop`, `~/Documents`. Ứng viên gần nhất là `BaoCao_KLTN_Nhom07.pdf`: một bộ slide **PDF** xuất từ PowerPoint, nên không có Slide Master hay layout để kế thừa (phân tích ở `PRESENTATION_REVIEW.md` mục 1). Cần file `.pptx` gốc của bộ slide đó, hoặc file mẫu của khoa | Nhóm | **Chặn** |
+| Mã | Mục | Trạng thái |
+|---|---|---|
+| T01 | File mẫu | **Đã xác định** (phần 2 phiên 56): người dùng xác nhận mẫu là `BaoCao_KLTN_Nhom07.pdf`. Layout PPTX dựng từ ảnh nền và logo trích nguyên từ PDF (`PRESENTATION_REVIEW.md` mục 1) |
+| T02 | Render thật để kiểm tra trực quan | **Còn thiếu:** cài LibreOffice bị chặn (Q-P2). Đã kiểm bằng trình render gần đúng. Biểu đồ slide 13, 14 chưa được xem |
+| T03 | Font Bai Jamjuree và Play trên máy trình chiếu | Nhóm cài từ `fonts/` (SIL OFL 1.1) |
 
 ## 2. Thông tin hành chính
 
@@ -50,30 +52,37 @@
 
 | Mã | Hình | Dùng ở | Nguồn / cách làm | Ai | Trạng thái |
 |---|---|---|---|---|---|
-| A01 | Logo GastroWise (nền trong suốt) | Slide 1 | Không thấy file logo trong `FE/public` (chỉ có `team/man.jpg`, `team/thien.jpg`). Nhóm cung cấp, hoặc dùng wordmark chữ | Nhóm | Thiếu |
-| A02 | Bộ biểu tượng (vấn đề, mục tiêu, đóng góp) | Slide 2, 3, 15 | Biểu tượng đơn sắc theo màu template | Claude | Làm khi dựng PPTX |
-| A03 | Sơ đồ 3 nhóm người dùng | Slide 4 | Vẽ lại từ `04-figures-tables/uml/gastrowise-use-case.png` | Claude | Làm khi dựng PPTX |
-| A04 | Sơ đồ kiến trúc đơn giản hóa, bản VI và EN | Slide 5 | Vẽ lại từ `04-figures-tables/architecture/gastrowise-system-architecture.png` (bản cũ chỉ có tiếng Việt, chữ quá nhỏ khi chiếu) | Claude | Làm khi dựng PPTX |
-| A05 | Lưới logo công nghệ | Slide 6 | Logo chính thức của từng dự án, dùng đúng hướng dẫn thương hiệu của họ | Claude / Nhóm | Làm khi dựng PPTX |
-| A06 | Sơ đồ giao tiếp Core / Planning / AI | Slide 7 | Vẽ mới | Claude | Làm khi dựng PPTX |
-| A07 | Ảnh chụp Web: trang Khám phá có kết quả tìm kiếm | Slide 8 | Production, không cần đăng nhập | Claude (khi được phép) hoặc Nhóm | Thiếu |
-| A08 | Ảnh chụp Web: chi tiết quán có thực đơn và đánh giá | Slide 8 | Production; chọn quán P4; tránh khung hình có số điện thoại mặc định (R01) | Claude (khi được phép) hoặc Nhóm | Thiếu |
-| A09 | Ảnh chụp Web: `/ai-nutri` với kết quả nhận diện | Slide 9 | Production, sau khi tải ảnh test (V01) | Nhóm, hoặc Claude (khi được phép) | Thiếu |
-| A10 | Dải quy trình nhận diện 4 bước | Slide 9 | Vẽ mới | Claude | Làm khi dựng PPTX |
-| A11 | Ảnh chụp Web: `/profile/taste-dna` | Slide 10 | Production, cần đăng nhập | Nhóm, hoặc Claude (khi được phép) | Thiếu |
-| A12 | Ảnh chụp Mobile: radar Taste DNA | Slide 10 | Điện thoại hoặc simulator | Nhóm | Thiếu |
-| A13 | Sơ đồ luồng lập lộ trình 5 bước (không có endpoint) | Slide 11 | Vẽ lại từ `04-figures-tables/uml/gastrowise-itinerary-flow.png` | Claude | Làm khi dựng PPTX |
-| A14 | Ảnh chụp Web: chi tiết lộ trình (điểm dừng, bản đồ) | Slide 11 | Production, sau V02 | Nhóm, hoặc Claude (khi được phép) | Thiếu |
-| A15 | 2–3 ảnh chụp Mobile (trang chủ, chi tiết lộ trình, trợ lý AI) | Slide 12 | Bản chạy từ `main` (cách A); **không** chụp từ EAS Preview ngày 05/12 (còn dữ liệu giả) | Nhóm | Thiếu |
-| A16 | Ảnh chụp trang quản trị (hàng chờ duyệt quán hoặc kiểm duyệt đánh giá) | Slide 12 | Production nếu có tài khoản admin (V08); nếu không thì môi trường local `.local-demo` và **ghi chú "môi trường local"** trên ảnh | Nhóm | Thiếu |
-| A17 | Biểu đồ cột số test theo repository | Slide 13 | Dữ liệu trong `SLIDE_CONTENT_MAP.md` mục 2 | Claude | Làm khi dựng PPTX |
-| A18 | Biểu đồ benchmark Hybrid, có nhãn "Dữ liệu tổng hợp / Synthetic data" | Slide 14 | Đã xem `04-figures-tables/charts/gastrowise-synthetic-benchmark.png`: tiêu đề có ghi "Synthetic Benchmark" nhưng chỉ bằng tiếng Việt và có 7 chỉ số, quá dày cho 50 giây. Vẽ lại bản VI và EN, chỉ giữ NDCG@10 và MAP@10, số lấy từ `evaluation/reports/latest_evaluation.json` của AI | Claude | Vẽ lại khi dựng PPTX |
+| A01 | Logo GastroWise | Slide 1 | Logo cắt từ thanh điều hướng Web (Production) | Claude | **Xong** |
+| A02 | Bộ biểu tượng (vấn đề, mục tiêu, đóng góp) | Slide 2, 3, 15 | Biểu tượng đơn sắc theo màu template | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A03 | Sơ đồ 3 nhóm người dùng | Slide 4 | Vẽ lại từ `04-figures-tables/uml/gastrowise-use-case.png` | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A04 | Sơ đồ kiến trúc đơn giản hóa, bản VI và EN | Slide 5 | Vẽ lại từ `04-figures-tables/architecture/gastrowise-system-architecture.png` (bản cũ chỉ có tiếng Việt, chữ quá nhỏ khi chiếu) | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A05 | Lưới logo công nghệ | Slide 6 | Logo chính thức của từng dự án, dùng đúng hướng dẫn thương hiệu của họ | Claude / Nhóm | **Xong** (vẽ trực tiếp trong PPTX) |
+| A06 | Sơ đồ giao tiếp Core / Planning / AI | Slide 7 | Vẽ mới | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A07 | Ảnh chụp Web: trang Khám phá có kết quả tìm kiếm | Slide 8 | Production, chụp 14/12/2026 (tìm "phở") | Claude | **Xong** |
+| A08 | Ảnh chụp Web: chi tiết quán | Slide 8 | Production, chụp 14/12/2026 (Phở Bắc Hải), đã cắt bỏ SĐT mặc định R01 và nút "Đặt món ngay" | Claude | **Xong** |
+| A09 | Ảnh chụp Web: `/ai-nutri` với kết quả nhận diện | Slide 9 | Production, sau khi tải ảnh test (V01) | Nhóm, hoặc Claude (khi được phép) | Thiếu. Slide 9 đang dùng ảnh màn hình tải ảnh (Production) và ghi chú A09 |
+| A10 | Dải quy trình nhận diện 4 bước | Slide 9 | Vẽ mới | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A11 | Ảnh chụp Web: `/profile/taste-dna` | Slide 10 | Production, cần đăng nhập | Nhóm, hoặc Claude (khi được phép) | Thiếu: khung nét đứt có mã trên slide |
+| A12 | Ảnh chụp Mobile: radar Taste DNA | Slide 10 | Điện thoại hoặc simulator | Nhóm | Thiếu: khung nét đứt có mã trên slide |
+| A13 | Sơ đồ luồng lập lộ trình 5 bước (không có endpoint) | Slide 11 | Vẽ lại từ `04-figures-tables/uml/gastrowise-itinerary-flow.png` | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A14 | Ảnh chụp Web: chi tiết lộ trình (điểm dừng, bản đồ) | Slide 11 | Production, sau V02 | Nhóm, hoặc Claude (khi được phép) | Thiếu: khung nét đứt có mã trên slide |
+| A15 | 2–3 ảnh chụp Mobile (trang chủ, chi tiết lộ trình, trợ lý AI) | Slide 12 | Bản chạy từ `main` (cách A); **không** chụp từ EAS Preview ngày 05/12 (còn dữ liệu giả) | Nhóm | Thiếu: khung nét đứt có mã trên slide |
+| A16 | Ảnh chụp trang quản trị (hàng chờ duyệt quán hoặc kiểm duyệt đánh giá) | Slide 12 | Production nếu có tài khoản admin (V08); nếu không thì môi trường local `.local-demo` và **ghi chú "môi trường local"** trên ảnh | Nhóm | Thiếu: khung nét đứt có mã trên slide |
+| A17 | Biểu đồ cột số test theo repository | Slide 13 | Dữ liệu trong `SLIDE_CONTENT_MAP.md` mục 2 | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
+| A18 | Biểu đồ benchmark Hybrid, có nhãn "Dữ liệu tổng hợp / Synthetic data" | Slide 14 | Đã xem `04-figures-tables/charts/gastrowise-synthetic-benchmark.png`: tiêu đề có ghi "Synthetic Benchmark" nhưng chỉ bằng tiếng Việt và có 7 chỉ số, quá dày cho 50 giây. Vẽ lại bản VI và EN, chỉ giữ NDCG@10 và MAP@10, số lấy từ `evaluation/reports/latest_evaluation.json` của AI | Claude | **Xong** (vẽ trực tiếp trong PPTX) |
 
-## 6. Tư liệu dự phòng cho demo
+## 6. Phát hiện khi chụp ảnh
+
+| Mã | Phát hiện | Ảnh hưởng |
+|---|---|---|
+| F01 | Trang chủ Web có khung "4.9 / 5 (AI Rating)" và "178+ Quán" gán cứng trong `FE/src/components/features/landing/HeroSection.tsx` (dòng 69, 82); API chỉ có 134 quán | Không dùng trên slide; demo D1 không chỉ vào. Sửa code là task riêng, cần người dùng giao |
+| F02 | Mọi quán thật hiện SĐT `0901 234 567` (R01) | Đã cắt khỏi ảnh slide 8; demo không phóng to |
+
+## 7. Tư liệu dự phòng cho demo
 
 Xem `DEMO_SCRIPT_VI.md` mục 5 (F-D1 … F-D6). Tất cả do nhóm quay hoặc chụp trong buổi tổng duyệt và phải ghi nhãn "ghi lúc tổng duyệt, ngày …".
 
-## 7. Những gì **không** được đưa lên slide
+## 8. Những gì **không** được đưa lên slide
 
 - Số liệu benchmark không có nguồn trong repository. Ví dụ `docs/ai/AI_EVALUATION.md` của AI ghi mục tiêu "mAP@50 ≥ 86,5% cho 20 lớp": đó là **mục tiêu**, không phải kết quả, và mô hình thực tế chỉ có 5 lớp.
 - Giá trị kcal của bảng nhập tay trong `/predict-food` như số liệu dinh dưỡng chính thức.

@@ -1,6 +1,6 @@
 # GastroWise: thesis defense slide outline (English)
 
-> **Status:** content outline, **not yet a PPTX file**. No PPTX has been produced because the `.pptx` template has not been found (see `PRESENTATION_REVIEW.md` §1). Once the template is available, this content goes into the template's layouts without changing its meaning.
+> **Status:** content source for `GastroWise_Thesis_Presentation_EN.pptx` (built on the template `BaoCao_KLTN_Nhom07.pdf`; see `PRESENTATION_REVIEW.md` §1). The PPTX speaker notes are generated from this file (`build/build.js`). Change content in both places.
 >
 > - Vietnamese counterpart: [`SLIDE_OUTLINE_VI.md`](SLIDE_OUTLINE_VI.md). Both versions have the same slides, order and timing.
 > - Sources and evidence level for every claim: [`SLIDE_CONTENT_MAP.md`](SLIDE_CONTENT_MAP.md).

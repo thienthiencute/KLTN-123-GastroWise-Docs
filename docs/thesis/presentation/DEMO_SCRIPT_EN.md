@@ -114,7 +114,7 @@ Timing rule: if a step runs more than 30 seconds over plan, switch to that step'
 - **Actions:**
   1. Point at the address bar: this is the Vercel deployment, with data from Core on Render.
   2. Click Log in and enter the P1 demo account (email pre-typed; never read the password aloud or show it on screen).
-  3. Back on the home page, point out the weather banner and the recommendation block.
+  3. Back on the home page, point out the weather banner and the recommendation block. **Do not** point at the "4.9 / 5 (AI Rating)" and "178+ Quán" box at the top: it is hard-coded UI text, not data (F01).
 - **Expected result:** login succeeds; the home page shows the current weather banner and recommended restaurants.
 - **Value for the user:** recommendations based on weather and taste as soon as the app opens.
 - **Data needed:** the P1 account.

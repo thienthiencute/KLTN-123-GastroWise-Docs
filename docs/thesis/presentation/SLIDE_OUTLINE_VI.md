@@ -1,6 +1,6 @@
 # GastroWise: outline slide bảo vệ khóa luận (tiếng Việt)
 
-> **Trạng thái:** outline nội dung, **chưa phải file PPTX**. Chưa tạo PPTX vì chưa có file mẫu `.pptx` (xem `PRESENTATION_REVIEW.md` mục 1). Khi có template, nội dung dưới đây được đặt vào các layout của template, không đổi ý.
+> **Trạng thái:** nguồn nội dung của `GastroWise_Thesis_Presentation_VI.pptx` (dựng trên template `BaoCao_KLTN_Nhom07.pdf`, xem `PRESENTATION_REVIEW.md` mục 1). Lời thoại trong file PPTX được lấy tự động từ file này (`build/build.js`). Sửa nội dung thì sửa cả hai nơi.
 >
 > - Bản tiếng Anh tương ứng: [`SLIDE_OUTLINE_EN.md`](SLIDE_OUTLINE_EN.md). Hai bản có cùng số slide, thứ tự và thời lượng.
 > - Nguồn và mức bằng chứng của từng ý: [`SLIDE_CONTENT_MAP.md`](SLIDE_CONTENT_MAP.md).

@@ -1,8 +1,8 @@
 # Phiên 56 (2026-12-14): chuẩn bị bài bảo vệ khóa luận (slide VI/EN + demo)
 
-Trạng thái: **PARTIAL**.
-- Nội dung (outline, kịch bản demo, đối chiếu bằng chứng, danh sách tư liệu) đã xong.
-- **Hai file PPTX chưa tạo**, vì không tìm thấy file mẫu `.pptx`. Theo yêu cầu của người dùng, trường hợp này chỉ làm phân tích nội dung và outline.
+Trạng thái:
+- **Phần 1 (PARTIAL):** chưa có template → chỉ làm outline, demo, đối chiếu bằng chứng.
+- **Phần 2:** người dùng xác nhận template là `BaoCao_KLTN_Nhom07.pdf` → **đã dựng 2 file PPTX** (bản 1). Còn render thật (Q-P2), thông tin trang bìa và ảnh cần đăng nhập.
 
 Thời gian: khoảng 09:45–10:25 UTC. Bàn giao: `docs/thesis/presentation/HANDOFF_PRESENTATION.md`.
 
@@ -56,3 +56,29 @@ Công cụ tạm: venv trong scratchpad (`pypdf`, `python-docx`, `pymupdf`) đ�
 ## 6. Câu hỏi mới
 
 Q-P1 (file `.pptx`, chặn), Q-P2 (cài LibreOffice để render), Q-P3 (slide chương), Q-P4 (ai chụp ảnh giao diện), Q-P5 (cập nhật báo cáo Word). Thông tin còn thiếu: I01–I08. Kiểm chứng: V01–V08.
+
+## 7. Phần 2 (khoảng 11:25–11:55 UTC): dựng PPTX trên template
+
+**Người dùng xác nhận template:** "nó nằm ngay đây mà" → `BaoCao_KLTN_Nhom07.pdf`.
+
+- **Template:**
+  - PDF dựng từ 4 ảnh nền toàn trang + 3 ảnh trang trí. Đã trích nguyên (kèm kênh trong suốt) bằng PyMuPDF và dựng 4 layout PPTX `GW_COVER`, `GW_SECTION`, `GW_CONTENT`, `GW_CARD`, đúng tọa độ, màu và font Bai Jamjuree/Play.
+  - Font có đủ dấu tiếng Việt. PDF gốc không bị sửa.
+- **Ảnh chụp:**
+  - Dùng Edge headless + puppeteer-core, chặn mọi request không phải GET.
+  - Chụp 5 trang công khai trên Production: trang chủ, Khám phá (tìm "phở"), chi tiết Phở Bắc Hải, `/ai-nutri`, `/ai-planner`. `/profile/taste-dna` chuyển về `/login`.
+  - Không đăng nhập; không có request nào bị chặn.
+- **Phát hiện:**
+  - F01: trang chủ gán cứng "4.9 / 5 (AI Rating)", "178+ Quán" (`HeroSection.tsx` dòng 69, 82).
+  - F02: mọi quán thật hiện SĐT `0901 234 567` (R01).
+  - Ảnh slide cắt bỏ cả hai.
+- **Dựng deck:**
+  - pptxgenjs, một script cho cả VI và EN. Speaker notes lấy từ outline, có thời lượng.
+  - Sơ đồ và biểu đồ vẽ trực tiếp trong PPTX.
+  - 7 khung ảnh chờ có mã (A11, A12, A14, A15 × 3, A16).
+- **Kiểm tra:**
+  - `validate.py` (bản sao trong scratchpad, chuyển sang chạy được với Python 3.9): PASSED cả hai.
+  - Render gần đúng tự viết (`build/render.py`): lần 1 có 4 + 2 hộp tràn → sửa → **0**.
+  - **Không render thật được:** lệnh `brew install --cask libreoffice` bị hệ thống phân quyền chặn (Q-P2). Biểu đồ slide 13, 14 chưa được xem.
+- **Đưa vào Docs** (repo public): 2 PPTX, `fonts/` (OFL), `build/` (script + assets trích từ PDF và ảnh chụp trang công khai), `preview/` (ảnh gần đúng, có ghi rõ).
+- **Không làm:** sửa code app, deploy, ghi Atlas, POST/PATCH lên production, đăng nhập.
