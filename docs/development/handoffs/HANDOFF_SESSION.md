@@ -1,6 +1,15 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_49.md`](HANDOFF_SESSION_49.md)** (cùng thư mục, bàn giao phiên 49, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–49; GitHub luôn đúng hơn. Báo cáo triển khai phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`. Audit phiên 48: `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_50.md`](HANDOFF_SESSION_50.md)** (cùng thư mục, bàn giao phiên 50, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–50; GitHub luôn đúng hơn. Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+
+Cập nhật: 2026-12-14 ≈ 15:15 giờ VN (≈ 08:15 UTC, cuối phiên 50): **Hoàn thiện giao diện đăng nhập Web Admin → Admin FE PR #9 `feat/admin-login-ui-polish` `3331b7a` (từ `main` `edd6714`), CI 4/4 đạt, `CLEAN`, CHƯA merge, chờ người dùng review.**
+- **Đầu phiên:** FE PR #20 đã được người dùng merge lúc 01:14:43 UTC → FE `main` `9f326d4`. Production `/profile/taste-dna` chưa được GET-kiểm.
+- **A (2 con mắt):** trang chỉ render 1 nút; con mắt thứ hai là icon native `::-ms-reveal` của Microsoft Edge → ẩn bằng `.login-password-input::-ms-reveal` (rule đứng riêng, chỉ ô đăng nhập).
+- **B:** xoá dòng `Gateway: <url>`; `axios.ts` và `NEXT_PUBLIC_API_URL` không đổi.
+- **C:** bỏ `(Super Admin / Admin / Owner)` khỏi mô tả; logic role không đổi.
+- **Validation:** lỗi theo từng ô (email trống, sai định dạng, mật khẩu trống, < 6 = `LoginDto`), `noValidate`, chặn submit lặp bằng `useRef`, giữ loading sau khi thành công, lỗi mạng/429 bằng câu tiếng Việt cố định. Luồng lưu token, kiểm role và điều hướng không đổi.
+- **Kiểm thử:** `npm test` 213/213 (`main` 201); tsc 0 lỗi; lint 0 lỗi / 10 cảnh báo (bằng `main`); build OK; **E2E Edge 45/45 × 2** (Core local `9b494df` + Mongo tạm, không phải Atlas).
+- Không đụng BE, AI, User FE, Mobile, DB, env.
 
 Cập nhật: 2026-12-14 ≈ 08:15 giờ VN (≈ 01:15 UTC, cuối phiên 49): **Q182 = B (người dùng quyết định). Đã làm trang Thiết lập khẩu vị `/profile/taste-dna` → FE PR #20 `fix/web-taste-dna-navigation` `237ec6f`, CI 4/4 đạt, CHƯA merge, chờ người dùng review.**
 - Dùng `GET`/`PATCH /api/v1/taste-dna/me` và `POST /api/v1/taste-dna/quiz` (không có endpoint mới). PATCH chỉ gửi trường đã đổi; payload và response được kiểm bằng zod.
@@ -1507,7 +1516,18 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Kiểm thử:** 220/220, tsc 0, lint 0 lỗi, build OK, CI 4/4; E2E 45/45 × 2 (lưu, tải lại, lưu lỗi, GET lỗi, quiz, user mới hoặc đã có, hồi quy Tạo lộ trình và AI Planner, màn hình 390 px).
 - **Bàn giao:** `HANDOFF_SESSION_49.md`, báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`, ghi trên nhánh `docs/session-47-handoff` (PR #9). Chưa merge, chưa deploy.
 
+## 5.48 Phiên 50: hoàn thiện giao diện đăng nhập Web Admin (2026-12-14)
+- **Code:** Admin FE PR #9 `feat/admin-login-ui-polish` `3331b7a` (5 file, +334/−39): `src/app/login/page.tsx`, `src/app/globals.css`, mới `src/modules/auth/login-form.ts` + `src/shared/lib/__tests__/login-form.test.ts` (12 test), `tsconfig.test.json`.
+- **Nguyên nhân lỗi 2 con mắt:** icon native `::-ms-reveal` của Edge, không phải React render 2 lần.
+- **Kiểm thử:** 213/213, tsc 0, lint 0 lỗi, build OK, CI 4/4; E2E Edge 45/45 × 2 (9 mục bắt buộc + kiểm CSSOM, ảnh chụp, responsive 360/390/768/1440).
+- **Bàn giao:** `HANDOFF_SESSION_50.md`, log `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`, trên nhánh `docs/session-47-handoff` (PR #9). Chưa merge, chưa deploy.
+
 ## 6. Chưa hoàn thành
+**Phiên 50 (mới nhất):**
+- Admin PR #9 chờ review/merge; sau merge GET-kiểm Production `/login` và người dùng thử trên Edge bằng tài khoản demo admin.
+- GET-kiểm Production `/profile/taste-dna` (FE #20 đã merge).
+- Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning; sao lưu, #60.
+
 **Phiên 46 (mới nhất):**
 - **Q177:** sửa R1 + R2 trên #19 (chờ người dùng quyết định).
 - **Q163** (người dùng, `HANDOFF_SESSION_46.md` mục 6.2) → Claude GET nghiệm thu → người dùng merge #19 (Q175).
@@ -2587,6 +2607,11 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 50:
+- **Admin FE:** nhánh `feat/admin-login-ui-polish` (từ `main` `edd6714`), commit **`3331b7a`** `[feat]: thien polish admin login form and validation`; [Admin FE PR #9](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/9); CI 4/4 đạt (run push 49239593700, pull_request 49239650856, Vercel Preview); worktree `wt-admin-login-ui` (sạch).
+- **FE:** PR #20 đã merge (01:14:43 UTC) → `main` `9f326d4`.
+- **Docs:** commit bàn giao phiên 50 trên `docs/session-47-handoff` ([Docs PR #9](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/9)), nối sau `9a42a5a`.
+
 Phiên 46:
 - Không có nhánh/commit code mới.
 - FE `feat/ai-nutrition-n4-ui` vẫn **`28052e0`** (local == GitHub), [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19).
@@ -3266,6 +3291,12 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 51, mới nhất, theo phiên 50):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_50.md`** (mục 3 là việc còn lại, mục 6 có lệnh kiểm, công thức E2E và prompt khôi phục) và log `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`.
+2. Kiểm Admin PR #9 (head `3331b7a`): đã có review hoặc đã merge chưa; CI. `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `9f326d4`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`.
+3. Có góp ý → sửa trên `feat/admin-login-ui-polish` (`[fix]: thien ...`, không force push). Đã merge → GET-kiểm Production `/login`; người dùng thử trên Edge bằng tài khoản demo admin.
+4. Còn mở: GET-kiểm `/profile/taste-dna`, Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning.
+
 **Bắt đầu nhanh (phiên 50, mới nhất, theo phiên 49):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_49.md`** (mục 3 là việc còn lại, mục 6 có lệnh kiểm và prompt khôi phục) và báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
 2. Kiểm FE PR #20 (head `237ec6f`): đã có review hoặc đã merge chưa; CI. Các `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `60f2bc8`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`.
