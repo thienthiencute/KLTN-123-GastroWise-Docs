@@ -1,6 +1,89 @@
 # GastroWise — Bàn giao phiên làm việc
 
-> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_46.md`](HANDOFF_SESSION_46.md)** (cùng thư mục, bàn giao phiên 46, tự đủ, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–46; GitHub luôn thắng. Log phiên 46: `docs/session-logs/2026-12-13-SESSION-46-N4-REVIEW.md`.
+> **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_54.md`](HANDOFF_SESSION_54.md)** (cùng thư mục, bàn giao phiên 54, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–54; GitHub luôn đúng hơn. Log phiên 54: `docs/session-logs/2026-12-14-SESSION-54-Q193-MOBILE-PR8.md`. Log phiên 53: `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+
+> **Phiên 56 (2026-12-14, ≈ 09:45–10:25 UTC, chạy song song với phiên 55 Modal), chuẩn bị bảo vệ khóa luận:** điểm vào là `docs/thesis/presentation/HANDOFF_PRESENTATION.md` trên nhánh `docs/thesis-presentation-prep` (**Docs PR #10**). Đã có outline slide VI/EN, kịch bản demo, bản đối chiếu bằng chứng. **PPTX chưa tạo** vì không có file mẫu `.pptx` (Q-P1). Phát triển nghiệp vụ (BE-1…BE-4, Admin-1) tạm dừng theo yêu cầu người dùng.
+
+Cập nhật: 2026-12-14 ≈ 16:40 giờ VN (≈ 09:40 UTC, cuối phiên 54): **Người dùng merge Mobile PR #9 (Q192) lúc 09:26:06 UTC → Mobile `main` `2d4572c`. Q193 xong: merge `origin/main` vào Mobile PR #8 → head `9711ba2` (merge commit thường, không conflict, không force push). CI #8: Mobile Quality CI PASS (pull_request + push), End-to-End Integration Tests PASS; PR `CLEAN`, chưa merge. FE #21 vẫn 4/4. Cổng BE-1 ĐẠT; BE-1 chưa bắt đầu (chờ người dùng giao + Q194).**
+- Diff PR #8 so với `main` trùng từng byte với diff Mobile-1 gốc; diff so với head cũ chỉ có `mobile-ci.yml`. Local: tsc 0, test 86/86.
+- Không gọi production, không deploy.
+
+Cập nhật: 2026-12-14 ≈ 16:10 giờ VN (≈ 09:10 UTC, cuối phiên 53): **Q192 = B, Q191 = CÓ (BE-4). Q192 xong: Mobile PR #9 `fix/mobile-ci-expo-doctor-warning` `248094d`, CI 3/3 xanh, `CLEAN`, chưa merge. DỪNG trước BE-1: Mobile PR #8 chỉ xanh sau khi người dùng merge Mobile #9 và nhánh #8 được cập nhật từ `main` (Q193).**
+- **Mobile #9:** chỉ sửa `mobile-ci.yml`. Bước Expo Doctor vẫn chặn 19 check khác (tắt riêng check phiên bản bằng `EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK=1`); bước mới cho lệch minor/patch thành cảnh báo, lệch major hoặc lỗi lạ vẫn đỏ. Typecheck, test, export iOS/Android, E2E giữ nguyên. Không đổi dependency, không EAS.
+- **Ghi chú:** doctor xếp `expo-router`, `react-native-screens` là lệch minor (4 gói còn lại là patch); cả 6 có trên `main` sạch `5019d76`.
+- **BE-4 (Q191):** R04 (P0), R09, Q187 (upload GridFS), R14; sau BE-3, trước Admin-1.
+- **Câu hỏi mới:** Q193 (cập nhật nhánh PR #8 sau khi merge #9), Q194 (BE-1 trả `rating: null` khi chưa có điểm). Không gọi production.
+
+Cập nhật: 2026-12-14 ≈ 15:50 giờ VN (≈ 08:50 UTC, cuối phiên 52): **Mobile-1 → Mobile PR #8 `018af92`; Web-1 → FE PR #21 `3bcfe7b` (CI 4/4 xanh, `CLEAN`). Cả hai OPEN, không merge. DỪNG ở cổng BE-1: Mobile CI đỏ ở `expo-doctor` (lỗi có sẵn trên `main` do Expo SDK 58 ra bản vá mới) → Q192; Q191 vẫn chờ.**
+- **Mobile-1** (R02, R20, Mobile R01, Q112): helper `src/lib/restaurant/display.ts`, bỏ SĐT `0912345678`, "Gò Vấp", Unsplash, điểm 4.8, giá mặc định, AI summary bịa; ẩn nút gọi/chỉ đường khi thiếu; badge đóng cửa. Test 86/86 (`main` 56), tsc 0, export iOS/Android OK, CI E2E PASS.
+- **Web-1** (Web R01, Q112): ẩn điểm 3.0 mặc định của Core, dòng giá, `tel:` chỉ khi hợp lệ, bỏ 2 quán mẫu trong Yêu thích (+ migrate localStorage), không lưu giá trị giả khi khách bấm Yêu thích. Test 241/241 (`main` 220), lint = `main`, build OK, E2E Edge 30/30 × 2 (API giả lập cục bộ).
+- **Production:** đúng 1 GET công khai không token; không ghi gì. Chưa bắt đầu BE-1/BE-2/BE-3/Admin-1.
+
+Cập nhật: 2026-12-14 ≈ 15:30 giờ VN (≈ 08:30 UTC, đầu phiên 52): **Người dùng duyệt Q184–Q190, Q106, Q112 (APPROVED). Bắt đầu triển khai Restaurant Management & Data Governance: Mobile-1 → Web-1 → BE-1 → BE-2 → BE-3 → Admin-1, mỗi giai đoạn một PR, không merge, không deploy, không ghi Atlas.**
+- **Khôi phục:** mọi `main` không đổi từ phiên 51 (BE `9b494df`, FE `9f326d4`, Admin `17b95ab`, Mobile `5019d76`, AI `c0d8124`, Docs `78bd74b`); chỉ Docs PR #9 mở; mọi worktree sạch; bằng chứng R01–R04, R06, R13 còn nguyên trên `main`.
+- **Quyết định:** Q184 trả `null`; Q185 bản sửa chờ duyệt, bản công khai giữ nguyên tới khi duyệt; Q186 xoá mềm; Q187 upload ảnh qua BE; Q188 bỏ AI Tags & SEO giả; Q189 chặn khi thiếu tên/địa chỉ/toạ độ hoặc Demo, chỉ cảnh báo khi thiếu giá/giờ/ảnh/SĐT; Q190 thứ tự trên; Q106 BE ẩn Demo khỏi mọi API công khai; Q112 quán thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
+- **Câu hỏi mới:** Q191 (R04 BE, kiểm URL R09, endpoint upload Q187, R14 chưa thuộc giai đoạn nào → đề xuất BE-4 trước Admin-1).
+
+Cập nhật: 2026-12-14 ≈ 15:25 giờ VN (≈ 08:25 UTC, cuối phiên 51, chỉ audit): **Admin PR #9 đã được người dùng merge (08:02:35 UTC → Admin `main` `17b95ab`, Vercel Production success 08:03 UTC). Đã audit toàn bộ nghiệp vụ Quản lý nhà hàng, Chất lượng dữ liệu và Duyệt quán. Kết luận: CHƯA ĐẠT, 5 P0 / 9 P1 / 8 P2. Không sửa code.**
+- **P0:**
+  - R01: BE `mapRestaurantToDTO` tự điền SĐT `0901 234 567`, giá, giờ, địa chỉ ([ĐO] 103/134 quán công khai hiện SĐT giả, 27 giá giả); form sửa của Admin ghi ngược các giá trị này vào DB;
+  - R02: Mobile tự điền SĐT `0912345678`, ảnh Unsplash, địa chỉ "Gò Vấp";
+  - R03: 30/134 quán công khai là demo (Q106);
+  - R04: owner/admin chỉ có `restaurants.update` tự đặt được điểm đánh giá; Admin gửi cứng 5.0 khi tạo;
+  - R05: admin có quyền duyệt tạo quán công khai ngay với giá/giờ/tags mặc định.
+- **P1:** Admin chỉ tải 100 quán đầu; duyệt không có cổng chất lượng, hàng chờ không giải thích lỗi; món của quán ẩn lộ qua `/dishes`, `/dishes/:id`, `/restaurants/menu/all`; owner sửa quán đã duyệt lên ngay, `urlGoc` không kiểm URL; không audit sửa/xoá; xoá cứng; form thiếu ảnh/toạ độ/SĐT; Admin hiện ảnh picsum và "AI" giả; validation yếu.
+- **Đúng:** RBAC ở BE (guard + kiểm sở hữu, quyền đọc từ DB mỗi request); bộ lọc công khai cho danh sách/chi tiết/nearby/gợi ý/chat/internal; duyệt/từ chối có audit và 409.
+- **Kế hoạch (chờ duyệt):** Mobile-1, Web-1 → BE-1 → BE-2 → BE-3 → Admin-1. Câu hỏi mới **Q184–Q190**; cần thêm Q106, Q112.
+- Đo production chỉ bằng `GET /restaurants` (2 trang) và `GET /dishes?limit=1`, không token. Không đụng DB, env hay code.
+
+Cập nhật: 2026-12-14 ≈ 15:15 giờ VN (≈ 08:15 UTC, cuối phiên 50): **Hoàn thiện giao diện đăng nhập Web Admin → Admin FE PR #9 `feat/admin-login-ui-polish` `3331b7a` (từ `main` `edd6714`), CI 4/4 đạt, `CLEAN`, CHƯA merge, chờ người dùng review.**
+- **Đầu phiên:** FE PR #20 đã được người dùng merge lúc 01:14:43 UTC → FE `main` `9f326d4`. Production `/profile/taste-dna` chưa được GET-kiểm.
+- **A (2 con mắt):** trang chỉ render 1 nút; con mắt thứ hai là icon native `::-ms-reveal` của Microsoft Edge → ẩn bằng `.login-password-input::-ms-reveal` (rule đứng riêng, chỉ ô đăng nhập).
+- **B:** xoá dòng `Gateway: <url>`; `axios.ts` và `NEXT_PUBLIC_API_URL` không đổi.
+- **C:** bỏ `(Super Admin / Admin / Owner)` khỏi mô tả; logic role không đổi.
+- **Validation:** lỗi theo từng ô (email trống, sai định dạng, mật khẩu trống, < 6 = `LoginDto`), `noValidate`, chặn submit lặp bằng `useRef`, giữ loading sau khi thành công, lỗi mạng/429 bằng câu tiếng Việt cố định. Luồng lưu token, kiểm role và điều hướng không đổi.
+- **Kiểm thử:** `npm test` 213/213 (`main` 201); tsc 0 lỗi; lint 0 lỗi / 10 cảnh báo (bằng `main`); build OK; **E2E Edge 45/45 × 2** (Core local `9b494df` + Mongo tạm, không phải Atlas).
+- Không đụng BE, AI, User FE, Mobile, DB, env.
+
+Cập nhật: 2026-12-14 ≈ 08:15 giờ VN (≈ 01:15 UTC, cuối phiên 49): **Q182 = B (người dùng quyết định). Đã làm trang Thiết lập khẩu vị `/profile/taste-dna` → FE PR #20 `fix/web-taste-dna-navigation` `237ec6f`, CI 4/4 đạt, CHƯA merge, chờ người dùng review.**
+- Dùng `GET`/`PATCH /api/v1/taste-dna/me` và `POST /api/v1/taste-dna/quiz` (không có endpoint mới). PATCH chỉ gửi trường đã đổi; payload và response được kiểm bằng zod.
+- Navbar "Thiết lập khẩu vị AI" → `/profile/taste-dna`. `/preferences`, `/ai-planner`, `/itinerary` và wizard không đổi. Tab "Khẩu vị AI" giữ nguyên, thêm link "Chỉnh khẩu vị".
+- Kiểm thử: `npm test` 220/220 (`main` 183); tsc 0 lỗi; lint 0 lỗi (474 cảnh báo, `main` 447); build OK; **E2E trình duyệt 45/45 × 2** (Core local `9b494df` + Mongo tạm, không phải Atlas).
+- Không đụng BE, AI, Admin, Mobile, DB. Còn mở: Q183, tuỳ chọn C (`AiTasteDnaCard` có số tự đặt), D5 giao diện Nutrition, D4, audit Planning.
+
+
+Cập nhật: 2026-12-14 ≈ 07:45 giờ VN (≈ 00:45 UTC, cuối phiên 48, chỉ audit): **FE #19 đã được người dùng merge (FE `main` `60f2bc8`, Vercel Production đã deploy). Đã audit lỗi nút "Thiết lập khẩu vị AI" mở màn hình Tạo lộ trình. Không sửa code.**
+- **Nguyên nhân gốc:**
+  - FE `src/components/layout/Navbar.tsx:328` dùng `ROUTES.PREFERENCES` (`/preferences`), mà route này là wizard Tạo lộ trình;
+  - User Web chưa có trang thiết lập Taste DNA và chưa gọi `/taste-dna`; BE (`GET`/`PATCH /taste-dna/me`) và Mobile (`/profile/taste-dna`) thì đã có;
+  - không có redirect hay middleware liên quan.
+- **Đề xuất:** Q182 = B, trang `/profile/taste-dna` trên Web dùng API sẵn có; 1 PR chỉ ở FE, giữ nguyên `/preferences` và `/ai-planner`. Phát hiện phụ: `GET /taste-dna/vector/:userId` không có guard → Q183 (task BE riêng).
+- **Người dùng quyết định ở đầu phiên 48:** Q180 = A (kiểm giao diện Nutrition trên Production); Q181 hoãn. D5 giao diện vẫn chờ người dùng bấm.
+- **Docs PR #5 đã merge** (2026-12-13 16:22 UTC), nên bàn giao phiên 48 được ghi vào **Docs PR #9** (`docs/session-47-handoff`).
+
+Cập nhật: 2026-12-14 ≈ 00:15 giờ VN (≈ 17:15 UTC ngày 13, cuối phiên 47): **Q177 xong (FE #19 `4b95d7a`), Modal nutrition đã deploy, Render Core đã nối Modal (GET 200). D5 = PARTIAL: API PASS, giao diện và portion BLOCKED. D4 chưa làm.**
+- **Người dùng quyết định:**
+  - Q177 YES;
+  - Q163a: Claude deploy Modal;
+  - Q163b: người dùng đặt biến Render;
+  - Q178: nhánh Docs mới `docs/session-47-handoff`;
+  - Q179: nghiệm thu ở mức kỹ thuật;
+  - cách kiểm portion: người dùng tự thao tác trên Preview (Claude không POST vào production).
+- **Docs PR #4–#8 đã được người dùng merge** (Docs `main` `78bd74b`). Các `main` khác không đổi.
+- **FE #19:** `4b95d7a` sửa R1 (`toContributionRows`, loại trùng id) và R2 (`parseVietnameseDecimal` theo vi-VN), thêm 10 test; `npm test` 183/183, CI 4/4 đạt, `CLEAN`, chưa merge.
+- **Modal:**
+  - app `gastrowise-ai-nutrition` deployed từ AI `c0d8124`;
+  - secret `gastrowise-ai-nutrition-secrets` tạo mới;
+  - cần Modal client ≥ 1.7, vì workspace dùng image builder `2026.10`;
+  - app A không bị đụng tới.
+- **Render:**
+  - lần đầu URL sai định dạng nên proxy tắt (503 nhanh);
+  - người dùng sửa lại, và từ 17:06 UTC mọi route GET trả 200;
+  - log Modal có 41 request khớp thời điểm, không có 401, 403 hay 5xx.
+- **Bị chặn:**
+  - Preview có Vercel SSO, và CORS của Core chỉ cho phép `https://kltn-123-gastro-wise-fe.vercel.app` → Q180 (đề xuất merge #19 rồi kiểm trên Production);
+  - Q181: `rice_paper` official với nguồn FNDDS.
+- **Vận hành:** sao lưu fail, issue #60 mở. Production vẫn **NOT READY**.
 
 Cập nhật: 2026-12-13 ≈ 23:20 giờ VN (≈ 16:20 UTC, cuối phiên 46, chỉ tài liệu): **khôi phục + kiểm trạng thái thật + review FE PR #19 (xong mức code) + hướng dẫn Q163. PASS WITH CONDITIONS. Không sửa code, không merge, không deploy.**
 - Phiên 46 có 2 phần: 46a (15:23–15:35 UTC, dừng giữa chừng, bàn giao chưa commit) và 46b (16:04–16:20 UTC, hoàn thiện; người dùng dừng vì context còn ít).
@@ -1438,7 +1521,78 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
   - hướng dẫn Q163 (`HANDOFF_SESSION_46.md` mục 6).
 - **Bàn giao:** `HANDOFF_SESSION_46.md`, log `2026-12-13-SESSION-46-N4-REVIEW.md`. Phân loại **PASS WITH CONDITIONS**.
 
+## 5.45 Phiên 47: Q177, deploy Modal nutrition, nghiệm thu D5 (PARTIAL, 2026-12-13)
+- **Quyết định:** D1–D5 = Q177, Q163a/b, Q178, Q179 (xem `HANDOFF_SESSION_47.md` mục 1).
+- **Code:** FE #19 `4b95d7a` (R1 + R2, +10 test, 183/183, CI đạt).
+- **Hạ tầng:**
+  - Modal `gastrowise-ai-nutrition` deployed (`c0d8124`), secret riêng;
+  - người dùng đặt 2 biến Render, sửa URL một lần.
+- **D5:**
+  - API Core → Modal PASS (5 món × 2, 25 nguyên liệu, 404/400; 41 request trong log Modal);
+  - phân biệt số chính thức và FNDDS PASS;
+  - giao diện và portion BLOCKED (Vercel SSO, CORS, không POST production) → Q180.
+- **Bàn giao:** `HANDOFF_SESSION_47.md`, log `2026-12-13-SESSION-47.md`, nhánh `docs/session-47-handoff`. Phân loại **PARTIAL**; D4 chưa làm.
+
+## 5.46 Phiên 48: khôi phục sau merge #19 và audit nút "Thiết lập khẩu vị AI" (2026-12-14, chỉ audit)
+- **Trạng thái:**
+  - FE #19 đã được người dùng merge → FE `main` `60f2bc8`; Vercel Production deploy thành công;
+  - Q180 = A, Q181 hoãn.
+- **Audit:**
+  - `Navbar.tsx:328` trỏ tới `/preferences`, tức wizard Tạo lộ trình;
+  - Web chưa có trang thiết lập Taste DNA và chưa gọi `/taste-dna`;
+  - đề xuất Q182 = B (`/profile/taste-dna`); Q183 cho endpoint `vector/:userId` không guard.
+- **Bàn giao:** `HANDOFF_SESSION_48.md`, log `2026-12-14-SESSION-48.md`, báo cáo `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`, ghi trên nhánh `docs/session-47-handoff` (PR #9). Không sửa code.
+
+## 5.47 Phiên 49: trang Thiết lập khẩu vị trên User Web (Q182 = B, 2026-12-14)
+- **Code:** FE PR #20 `fix/web-taste-dna-navigation` `237ec6f` (23 file, +2268/−3).
+  - Trang `/profile/taste-dna`, API `tasteDna.api.ts`, schema zod, `tasteDnaForm.ts`, 4 component;
+  - Navbar 1 dòng; link trong tab profile.
+- **Kiểm thử:** 220/220, tsc 0, lint 0 lỗi, build OK, CI 4/4; E2E 45/45 × 2 (lưu, tải lại, lưu lỗi, GET lỗi, quiz, user mới hoặc đã có, hồi quy Tạo lộ trình và AI Planner, màn hình 390 px).
+- **Bàn giao:** `HANDOFF_SESSION_49.md`, báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`, ghi trên nhánh `docs/session-47-handoff` (PR #9). Chưa merge, chưa deploy.
+
+## 5.48 Phiên 50: hoàn thiện giao diện đăng nhập Web Admin (2026-12-14)
+- **Code:** Admin FE PR #9 `feat/admin-login-ui-polish` `3331b7a` (5 file, +334/−39): `src/app/login/page.tsx`, `src/app/globals.css`, mới `src/modules/auth/login-form.ts` + `src/shared/lib/__tests__/login-form.test.ts` (12 test), `tsconfig.test.json`.
+- **Nguyên nhân lỗi 2 con mắt:** icon native `::-ms-reveal` của Edge, không phải React render 2 lần.
+- **Kiểm thử:** 213/213, tsc 0, lint 0 lỗi, build OK, CI 4/4; E2E Edge 45/45 × 2 (9 mục bắt buộc + kiểm CSSOM, ảnh chụp, responsive 360/390/768/1440).
+- **Bàn giao:** `HANDOFF_SESSION_50.md`, log `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`, trên nhánh `docs/session-47-handoff` (PR #9). Chưa merge, chưa deploy.
+
+## 5.49 Phiên 51: audit Quản lý nhà hàng, Chất lượng dữ liệu, Duyệt quán (2026-12-14, chỉ audit)
+- **Khôi phục:** Admin PR #9 đã merge (`17b95ab`, Vercel Production success); các `main` khác không đổi; không PR code nào mở; Docs PR #9 `7c2b2af` `CLEAN`.
+- **Audit:** snapshot `git archive` của BE `9b494df`, Admin `17b95ab`, FE `9f326d4`, Mobile `5019d76`; truy vết Admin → API → guard → service → Mongo; đối chiếu Web/Mobile; đo production chỉ GET.
+- **Kết quả:** R01–R22 (5 P0, 9 P1, 8 P2), kế hoạch 6 PR, checklist 10 tiêu chí, Q184–Q190.
+- **Bàn giao:** báo cáo `docs/audit/2026-12-14-restaurant-management-audit.md`, `HANDOFF_SESSION_51.md`, log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`, nhánh `docs/session-47-handoff` (PR #9).
+
+## 5.50 Phiên 52: triển khai Restaurant Management & Data Governance (2026-12-14, đang làm)
+- **Khôi phục:** GitHub khớp phiên 51; mọi worktree sạch; bằng chứng audit còn nguyên.
+- **Quyết định:** Q184–Q190, Q106, Q112 APPROVED (bảng ở `HANDOFF_SESSION_52.md` mục 2).
+- **Kế hoạch:** Mobile-1 `fix/mobile-restaurant-null-data` → Web-1 `fix/web-restaurant-null-data` → BE-1 `fix/restaurant-null-api-contract` → BE-2 visibility + quality gate → BE-3 change request + xoá mềm → Admin-1. Tiến độ ở `HANDOFF_SESSION_52.md` mục 4.
+- **Kết quả:** Mobile PR #8 `018af92` (CI: E2E đạt, `expo-doctor` đỏ do bản vá Expo SDK 58, có trên cả `main` → Q192); FE PR #21 `3bcfe7b` (CI 4/4, `CLEAN`). Dừng ở cổng BE-1. Chi tiết, bảng nghiệm thu và prompt phiên 53 ở `HANDOFF_SESSION_52.md`.
+
+## 5.51 Phiên 53: Q192 Mobile CI, cổng BE-1 (2026-12-14)
+- **Khôi phục:** GitHub khớp phiên 52; worktree sạch.
+- **Quyết định:** Q192 = B; Q191 = CÓ (BE-4: R04 P0, R09, Q187, R14, trước Admin-1).
+- **Kết quả:** Mobile PR #9 `248094d` (CI 3/3, `CLEAN`, chưa merge). Dừng trước BE-1 (Q193, Q194). Chi tiết ở `HANDOFF_SESSION_53.md`, log `docs/session-logs/2026-12-14-SESSION-53-Q192-MOBILE-CI.md`.
+
+## 5.52 Phiên 54: Q193 cập nhật Mobile PR #8 (2026-12-14)
+- **Khôi phục:** Mobile #9 MERGED (`2d4572c`); các `main` khác không đổi; worktree sạch.
+- **Kết quả:** Mobile PR #8 head `9711ba2` (merge `origin/main`), CI 3/3 PASS, `CLEAN`, chưa merge. Cổng BE-1 đạt. Chi tiết `HANDOFF_SESSION_54.md`, log `docs/session-logs/2026-12-14-SESSION-54-Q193-MOBILE-PR8.md`.
+
 ## 6. Chưa hoàn thành
+**Phiên 54 (mới nhất):** người dùng review + merge Mobile PR #8 (`9711ba2`) và FE PR #21; trả lời Q194 (và Q195); giao BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_54.md` mục 6–7).
+
+**Phiên 53:** người dùng merge Mobile PR #9, trả lời Q193/Q194; cập nhật nhánh Mobile PR #8 → CI xanh; rồi BE-1 → BE-2 → BE-3 → BE-4 → Admin-1 (`HANDOFF_SESSION_53.md` mục 6–7).
+**Phiên 52 (mới nhất):** Q192 (Mobile CI `expo-doctor`) và Q191 (BE-4) chờ người dùng; review Mobile PR #8 và FE PR #21; sau đó BE-1 → BE-2 → BE-3 → (BE-4) → Admin-1 (`HANDOFF_SESSION_52.md` mục 8–9).
+
+**Phiên 51:**
+- Người dùng review báo cáo audit, trả lời Q184–Q190, Q106, Q112.
+- Phiên 52: triển khai theo báo cáo mục 8 (Mobile-1, Web-1, BE-1 trước). Menu Management chỉ bắt đầu sau khi nghiệm thu đủ 10 tiêu chí (báo cáo mục 9).
+- GET-kiểm Production `/login` (Admin #9 đã merge) và `/profile/taste-dna`; người dùng thử `/login` trên Edge.
+
+**Phiên 50:**
+- Admin PR #9 chờ review/merge; sau merge GET-kiểm Production `/login` và người dùng thử trên Edge bằng tài khoản demo admin.
+- GET-kiểm Production `/profile/taste-dna` (FE #20 đã merge).
+- Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning; sao lưu, #60.
+
 **Phiên 46 (mới nhất):**
 - **Q177:** sửa R1 + R2 trên #19 (chờ người dùng quyết định).
 - **Q163** (người dùng, `HANDOFF_SESSION_46.md` mục 6.2) → Claude GET nghiệm thu → người dùng merge #19 (Q175).
@@ -2518,6 +2672,15 @@ Chưa kiểm thử ở phiên 29: chạy thật trên stack `.local-demo` với 
 **Lỗi cũ trên main:** 4 suite legacy trong `src/` của BE; lỗi tsc trong 7 file spec BE; 11 warning lint của Admin FE; 463 warning lint của Web FE `a106c33` (giảm còn 445 sau #16, không có error). Không có lỗi mới do phiên 5–8 gây ra.
 
 ## 11. Branch, commit, PR
+Phiên 51:
+- Không có nhánh/commit code. **Admin PR #9 MERGED** 08:02:35 UTC → `main` `17b95ab`.
+- **Docs:** commit bàn giao phiên 51 trên `docs/session-47-handoff` ([Docs PR #9](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/9)), nối sau `7c2b2af`.
+
+Phiên 50:
+- **Admin FE:** nhánh `feat/admin-login-ui-polish` (từ `main` `edd6714`), commit **`3331b7a`** `[feat]: thien polish admin login form and validation`; [Admin FE PR #9](https://github.com/maanxx/KLTN-123-GastroWise-Admin-FE/pull/9); CI 4/4 đạt (run push 49239593700, pull_request 49239650856, Vercel Preview); worktree `wt-admin-login-ui` (sạch).
+- **FE:** PR #20 đã merge (01:14:43 UTC) → `main` `9f326d4`.
+- **Docs:** commit bàn giao phiên 50 trên `docs/session-47-handoff` ([Docs PR #9](https://github.com/thienthiencute/KLTN-123-GastroWise-Docs/pull/9)), nối sau `9a42a5a`.
+
 Phiên 46:
 - Không có nhánh/commit code mới.
 - FE `feat/ai-nutrition-n4-ui` vẫn **`28052e0`** (local == GitHub), [FE PR #19](https://github.com/maanxx/KLTN-123-GastroWise-FE/pull/19).
@@ -3197,6 +3360,45 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 - (Phiên 10) Không chạy `docker compose up` từ BE trên máy local: tên container `gastrowise-*` cố định sẽ đụng stack của người dùng. Chỉ dùng `docker compose config` hoặc đổi tên/project trong bản sao riêng nếu được phép.
 
 ## 17. Phiên tiếp theo
+**Bắt đầu nhanh (phiên 55, mới nhất):** dùng mục "Prompt khôi phục Session 55" ở cuối `HANDOFF_SESSION_54.md`.
+
+**Bắt đầu nhanh (phiên 54):** dùng mục "Prompt khôi phục Session 54" ở cuối `HANDOFF_SESSION_53.md`.
+
+**Bắt đầu nhanh (phiên 53):** dùng mục "Prompt khôi phục Session 53" ở cuối `HANDOFF_SESSION_52.md`.
+
+**Bắt đầu nhanh (phiên 52, theo phiên 51):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_51.md`** (mục 2: câu hỏi; mục 3: việc còn lại; mục 6: lệnh kiểm và prompt khôi phục) và báo cáo `docs/audit/2026-12-14-restaurant-management-audit.md`.
+2. Kiểm GitHub (chỉ GET). `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `9f326d4`, Admin `17b95ab`, Mobile `5019d76`, Docs `78bd74b`; không PR code nào mở.
+3. Lấy quyết định Q184–Q190, Q106, Q112; báo cáo kế hoạch chi tiết; triển khai theo báo cáo mục 8 (mỗi PR một repo, không merge, E2E chỉ trên Mongo local tạm).
+
+**Bắt đầu nhanh (phiên 51, mới nhất, theo phiên 50):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_50.md`** (mục 3 là việc còn lại, mục 6 có lệnh kiểm, công thức E2E và prompt khôi phục) và log `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`.
+2. Kiểm Admin PR #9 (head `3331b7a`): đã có review hoặc đã merge chưa; CI. `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `9f326d4`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`.
+3. Có góp ý → sửa trên `feat/admin-login-ui-polish` (`[fix]: thien ...`, không force push). Đã merge → GET-kiểm Production `/login`; người dùng thử trên Edge bằng tài khoản demo admin.
+4. Còn mở: GET-kiểm `/profile/taste-dna`, Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning.
+
+**Bắt đầu nhanh (phiên 50, mới nhất, theo phiên 49):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_49.md`** (mục 3 là việc còn lại, mục 6 có lệnh kiểm và prompt khôi phục) và báo cáo `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
+2. Kiểm FE PR #20 (head `237ec6f`): đã có review hoặc đã merge chưa; CI. Các `main` lúc bàn giao: BE `9b494df`, AI `c0d8124`, FE `60f2bc8`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`.
+3. Có góp ý → sửa trên nhánh #20 (`[fix]: thien ...`, không force push). Đã merge → GET-kiểm Production `/profile/taste-dna`; người dùng thử bằng tài khoản demo.
+4. Còn mở: Q183, tuỳ chọn C, D5 Nutrition → D4 → audit Planning.
+
+**Bắt đầu nhanh (phiên 49, theo phiên 48):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_48.md`** (đọc độc lập được; mục 5 là việc còn lại, mục 7 có lệnh kiểm và prompt khôi phục), cùng `docs/audit/2026-12-14-web-taste-dna-navigation-audit.md`.
+2. Kiểm GitHub 6 repo. Lúc bàn giao phiên 48: BE `9b494df`, AI `c0d8124`, FE `60f2bc8`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b` (PR #9 mở).
+3. Hỏi người dùng Q182 (đề xuất B) và Q183. Nếu Q182 = B: 1 PR FE `[fix]: thien ...` theo báo cáo audit mục 7B và 8; không merge.
+4. Song song: D5 giao diện Nutrition (người dùng bấm 9 bước trên Production) → GET-kiểm → D4 → audit Smart Food Planning (không code).
+
+**Bắt đầu nhanh (phiên 48, theo phiên 47):**
+1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_47.md`**. File đọc độc lập được: mục 4 là kết quả D5, mục 5 là kịch bản giao diện, mục 12 có lệnh kiểm và prompt khôi phục.
+2. Kiểm:
+   - GitHub 6 repo (phiên 47: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `78bd74b`);
+   - FE #19 (head `4b95d7a`): đã merge chưa;
+   - Render nutrition (phiên 47: 200, chỉ GET);
+   - Modal `GET /`.
+3. Hỏi người dùng Q180 (đề xuất merge #19 rồi kiểm trên Production) và Q181. Sau khi người dùng bấm theo mục 5: GET-kiểm, kết luận D5, rồi làm D4. Chỉ sau đó mới audit Smart Food Planning (không code).
+4. Không làm lại: Q177, Q163, D5 phần API. Không POST portion vào production.
+
 **Bắt đầu nhanh (phiên 47, mới nhất, theo phiên 46):**
 1. Đọc **`docs/development/handoffs/HANDOFF_SESSION_46.md`** (tự đủ; mục 6 hướng dẫn Q163, mục 12 lệnh kiểm, task và prompt khôi phục).
 2. Kiểm: GitHub 6 repo (phiên 46: BE `9b494df`, AI `c0d8124`, FE `6459537`, Admin `edd6714`, Mobile `5019d76`, Docs `74d7ea5`); FE PR #19 (head `28052e0`); Docs #5 head; Render nutrition (503/200, chỉ GET).
@@ -3837,12 +4039,14 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
 104. (Phiên 29) Cho đọc log workflow `Scheduled MongoDB Encrypted Backup` để tìm nguyên nhân fail (chỉ đọc, không chạy lại)? Secret `BACKUP_MONGO_URI` (Q6) đã được cấu hình chưa?
 105. (Phiên 29) Xoá 4 nhánh remote BE đã merge (`fix/public-review-visibility`, `feat/local-demo-accounts`, `fix/q96-prevent-email-enumeration`, `fix/q87-owner-reviews-ci`) và các worktree tương ứng? (Không xoá `wt-be-avatar-normalization`.)
 106. (Phiên 30) Ẩn dữ liệu demo bằng bộ lọc BE (`isDemo`/`gastrowise_demo`) **trước** khi có quán thật được duyệt (web production chỉ còn khoảng 1 quán), hay chờ đến khi có đủ quán thật? Ngưỡng tối thiểu là bao nhiêu?
+   - **APPROVED (phiên 52):** BE loại quán Demo khỏi mọi API công khai (BE-2); không xoá dữ liệu Demo.
 107. (Phiên 30) Giỏ hàng, đặt đơn, đặt bàn trên Web (không có API thật): ẩn hẳn, hay hiện "Sắp ra mắt" (không báo thành công)?
 108. (Phiên 30) Số `0909943237` ở Footer/FloatingSidebar có phải hotline thật không?
 109. (Phiên 30) Trang cookies/privacy/support/terms: người dùng cung cấp nội dung, hay tạm ẩn link?
 110. (Phiên 30) Cấp `ATLAS_READONLY_URI` (user Atlas chỉ có quyền `read`, đặt qua biến môi trường, không dán vào chat) để xác định DB production và chạy dry-run không? Render Core/Planning đang trỏ DB nào (`gastro_core`, `gastro_core_staging` hay `gastrowise`)?
 111. (Phiên 30) Ai duyệt thủ công 178 quán Cluster01? Tiêu chí tối thiểu là gì (link nguồn còn hoạt động, khớp Google Maps, còn mở cửa)?
 112. (Phiên 30) Có chấp nhận công khai quán thiếu giá (46) và quán không ảnh hoặc ảnh sai (21, ẩn ảnh) với nhãn "Chưa có …" không?
+   - **APPROVED (phiên 52):** có; FE hiện "Chưa có thông tin giá", "Chưa có hình ảnh"; thiếu giá/ảnh không chặn duyệt (Q189).
 113. (Phiên 30) Không công khai 760 review Foody, chỉ giữ điểm tổng hợp có ghi nguồn "Điểm từ Foody": đồng ý không?
 114. (Phiên 30) Quán "Mì Vịt Tiềm Minh Mẫn" (`6b1cc91e24655c94c5f1212b`) tạo trên production lúc 2026-12-12 04:10 UTC: ai tạo, giữ hay ẩn?
 115. (Phiên 30) Vì sao Render chưa deploy `d8d3811` (auto-deploy, lỗi build)? Người dùng kiểm tra dashboard Render, hoặc cho Claude quyền đọc qua Render API?
@@ -3945,3 +4149,53 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - R1: AI không cấm nguyên liệu lặp trong công thức → khi có món chính thức, bảng đóng góp (`OfficialNutritionPanel.tsx`) và danh sách nguyên liệu (`getMentionedIngredients` + `Ingredients.tsx`) trùng key React, 2 mục cùng mở/đóng.
    - R2: helper text hiển thị "5.000 g" (vi-VN) nhưng ô số gram coi "." là dấu thập phân → "1.500" bị gửi thành 1,5 g.
    - Đề xuất: có; 1 commit `[fix]: thien ...` + test, chạy lại test/type-check/lint/build, push không force; N2/N4/N5 để sau.
+   - **DECIDED (phiên 47):** YES → FE #19 commit `4b95d7a`, 183/183, CI đạt.
+178. (Phiên 47) Docs PR #5 đã merge: bàn giao phiên 47 đặt ở đâu?
+   - **DECIDED:** nhánh mới `docs/session-47-handoff` tạo từ Docs `main` `78bd74b`, kèm PR mới.
+179. (Phiên 47) Phạm vi nghiệm thu Nutrition?
+   - **DECIDED:** nghiệm thu ở mức kỹ thuật (FE → Core → Modal chạy thông, hiển thị trung thực "chưa có số chính thức" và tham chiếu FNDDS); không đòi hỏi số chính thức khi công thức còn `pending_weighing`.
+180. (Phiên 47) Kiểm giao diện và portion bằng cách nào, khi Preview bị Vercel SSO chặn và CORS của Core chỉ cho phép `https://kltn-123-gastro-wise-fe.vercel.app`?
+   - A: merge #19 (điều kiện Q175 đã đạt), rồi người dùng thao tác trên Production;
+   - B: thêm tạm origin Preview vào `CORS_ALLOWED_ORIGINS` trên Render;
+   - C: Claude chạy FE local kèm proxy cùng origin, người dùng bấm.
+   - Đề xuất: **A**.
+181. (Phiên 47) Nguyên liệu `rice_paper` là `official=true` với nguồn `usda_fdc_fndds_2021_2023` (`close`): có đúng ý định của N1 không? (Q169b chỉ nói về tham chiếu cấp món.)
+   - Đề xuất: xác nhận; nếu không đúng thì mở task AI dữ liệu riêng (không chặn N4).
+   - **Phiên 48:** người dùng hoãn.
+182. (Phiên 48) Sửa nút "Thiết lập khẩu vị AI" (FE `Navbar.tsx:328` đang mở `/preferences`, tức wizard Tạo lộ trình) theo phương án nào?
+   - A: chuyển tới tab "Khẩu vị AI 🧬" của `/profile` qua `?tab=taste-dna` (chỉ xem, số tự đặt);
+   - B: trang thiết lập mới `/profile/taste-dna` dùng `GET`/`PATCH /taste-dna/me` (giống Mobile);
+   - C (để sau): `AiTasteDnaCard` đọc dữ liệu thật.
+   - Đề xuất: **B**, kèm nút "Chỉnh khẩu vị" trong tab; 1 PR FE; giữ nguyên `/preferences` và `/ai-planner`.
+   - **DECIDED (phiên 49):** B → FE PR #20 `237ec6f` (kèm link "Chỉnh khẩu vị"), CI đạt, chưa merge. C chưa làm.
+183. (Phiên 48) `GET /api/v1/taste-dna/vector/:userId` không có guard: ai biết `userId` cũng đọc được vector, kiêng kỵ và ngân sách, và gọi endpoint này tạo hồ sơ nếu chưa có. Không repo nào gọi endpoint này. Thêm guard nội bộ hay gỡ bỏ?
+   - Đề xuất: task BE riêng, không gộp vào PR FE.
+
+184. (Phiên 51) R01: trường thiếu (SĐT, giá, giờ, địa chỉ, tên, loại món) trả `null` thay vì chuỗi giả, tức đổi hợp đồng API công khai?
+   - Đề xuất: có; merge Mobile-1 và Web-1 trước BE-1 (Mobile hiện đổi `null` thành số `0912345678`).
+185. (Phiên 51) R09: owner sửa quán đã công khai. A: sửa tên/địa chỉ/ảnh/link nguồn thì quay lại hàng chờ; B: bản nháp chờ duyệt; C: lên ngay, chỉ kiểm URL + audit.
+   - Đề xuất: C trong BE-2; B là task sau nếu cần.
+186. (Phiên 51) R11: xoá quán. A: xoá mềm (lưu trữ, khôi phục được, giữ review/món); B: giữ xoá cứng nhưng chặn khi còn phụ thuộc + audit.
+   - Đề xuất: A.
+187. (Phiên 51) R12: ảnh quán. A: upload lưu GridFS (như avatar F1); B: chỉ nhập URL có kiểm.
+   - Đề xuất: A nếu cần sửa nhóm ảnh sai từ Admin.
+188. (Phiên 51) R13: nút "AI Tự Động Tạo Tags & SEO" ở Admin đang trả câu mẫu bằng `setTimeout`: bỏ, hay nối AI thật?
+   - Đề xuất: bỏ ở Admin-1; AI thật là task riêng.
+189. (Phiên 51) R07: lỗi nào chặn duyệt? Đề xuất chặn: thiếu tên/địa chỉ/toạ độ hợp lệ, `isDemo`; chỉ cảnh báo (bắt buộc ghi chú): thiếu giá/giờ/ảnh/SĐT/link nguồn. Liên quan Q112.
+190. (Phiên 51) Phạm vi phiên 52: Mobile-1 + Web-1 + BE-1 trước?
+   - Đề xuất: có.
+   - **APPROVED (phiên 52) cho Q184–Q190, Q106, Q112:** Q184 trả `null`; Q185 bản sửa chờ duyệt (bản công khai giữ nguyên tới khi admin duyệt, lưu lịch sử); Q186 xoá mềm, không cascade; Q187 upload ảnh qua BE; Q188 bỏ nút AI Tags & SEO giả; Q189 chặn: tên/địa chỉ/toạ độ hợp lệ/Demo, cảnh báo: giá/giờ/ảnh/SĐT, BE quyết định cuối cho cả duyệt đơn và hàng loạt; Q190 Mobile-1 → Web-1 → BE-1 → BE tiếp theo → Admin-1; Q106 BE ẩn Demo khỏi mọi API công khai, không xoá dữ liệu; Q112 quán hợp lệ thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
+191. (Phiên 52) R04 phần BE (bỏ trường điểm khỏi DTO), kiểm URL `urlGoc`/`avatarUrl` (R09), endpoint upload ảnh quán (Q187, Core chưa có), R14 chưa thuộc giai đoạn nào. Gom vào BE-4 `feat/restaurant-write-integrity-upload` trước Admin-1?
+   - Đề xuất: có; R16/R17/R21/R22 để sau Restaurant Management.
+   - **APPROVED (phiên 53): có.** BE-4 `feat/restaurant-write-integrity-upload` sau BE-3, trước Admin-1: R04 (P0, điểm chỉ từ dữ liệu đánh giá hợp lệ), R09 (URL ảnh/nguồn chỉ `http`/`https`), Q187 (upload GridFS: MIME, dung lượng, quyền), R14 (validation, chuẩn hoá, kiểm trùng); đủ unit, integration, RBAC, test biên.
+192. (Phiên 52) Mobile CI (`mobile-ci.yml`, bước `expo-doctor`) đỏ trên PR #8 và trên cả `main` sạch: Expo SDK 58 có bản vá mới (`expo-router` ~58.1.0, `react-native` 0.88.2, `react-native-screens` ~4.31.0, `expo` ~58.1.3, `expo-secure-store` ~58.0.4, `expo-status-bar` ~58.0.6). A: PR riêng `npx expo install --fix` (đổi bản native, cần build mới); B: cho `expo-doctor` chỉ cảnh báo (PR riêng sửa workflow); C: chấp nhận đỏ.
+   - Đề xuất: B ngay để mở khoá BE-1; A sau khi có kế hoạch build/EAS.
+   - **APPROVED (phiên 53): B.** Làm ở Mobile PR #9 `248094d` (CI 3/3, chưa merge). Doctor xếp 2 gói là lệch minor, 4 gói patch; bước mới cho qua minor/patch, chặn major. A để sau.
+193. (Phiên 53) Sau khi người dùng merge Mobile PR #9: Claude cập nhật nhánh Mobile PR #8 bằng merge commit từ `main` (`gh pr update-branch`, không force push, không sửa mã Mobile-1) để CI chạy lại?
+   - Đề xuất: có.
+   - **APPROVED (phiên 54), đã làm:** Mobile PR #8 head `9711ba2` (merge `2d4572c`), CI 3/3 PASS, `CLEAN`.
+194. (Phiên 53) BE-1: quán chưa có điểm trả `rating: null` (thay `3.0` mặc định), giữ `ratingScale`/`ratingSource`?
+   - Đề xuất: có (theo Q184); BE-1 kiểm lại Mobile-1/Web-1 với `rating: null`.
+   - Phiên 54: còn chờ.
+195. (Phiên 54) Xoá worktree local `wt-mobile-ci-doctor` (nhánh `fix/mobile-ci-expo-doctor-warning` đã merge)?
+   - Đề xuất: có.
