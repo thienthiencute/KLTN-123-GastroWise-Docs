@@ -2,6 +2,11 @@
 
 > **KHÔI PHỤC PHIÊN: bắt đầu từ [`HANDOFF_SESSION_52.md`](HANDOFF_SESSION_52.md)** (cùng thư mục, bàn giao phiên 52, đọc độc lập được, dành cho cả ChatGPT và Claude Code). File này là lịch sử đầy đủ phiên 5–52; GitHub luôn đúng hơn. Log phiên 52: `docs/session-logs/2026-12-14-SESSION-52-RESTAURANT-IMPLEMENTATION.md`. Báo cáo audit phiên 51: `docs/audit/2026-12-14-restaurant-management-audit.md` (log `docs/session-logs/2026-12-14-SESSION-51-RESTAURANT-AUDIT.md`). Báo cáo triển khai phiên 50: `docs/session-logs/2026-12-14-SESSION-50-ADMIN-LOGIN-UI.md`. Phiên 49: `docs/session-logs/2026-12-14-SESSION-49-TASTE-DNA-WEB.md`.
 
+Cập nhật: 2026-12-14 ≈ 15:50 giờ VN (≈ 08:50 UTC, cuối phiên 52): **Mobile-1 → Mobile PR #8 `018af92`; Web-1 → FE PR #21 `3bcfe7b` (CI 4/4 xanh, `CLEAN`). Cả hai OPEN, không merge. DỪNG ở cổng BE-1: Mobile CI đỏ ở `expo-doctor` (lỗi có sẵn trên `main` do Expo SDK 58 ra bản vá mới) → Q192; Q191 vẫn chờ.**
+- **Mobile-1** (R02, R20, Mobile R01, Q112): helper `src/lib/restaurant/display.ts`, bỏ SĐT `0912345678`, "Gò Vấp", Unsplash, điểm 4.8, giá mặc định, AI summary bịa; ẩn nút gọi/chỉ đường khi thiếu; badge đóng cửa. Test 86/86 (`main` 56), tsc 0, export iOS/Android OK, CI E2E PASS.
+- **Web-1** (Web R01, Q112): ẩn điểm 3.0 mặc định của Core, dòng giá, `tel:` chỉ khi hợp lệ, bỏ 2 quán mẫu trong Yêu thích (+ migrate localStorage), không lưu giá trị giả khi khách bấm Yêu thích. Test 241/241 (`main` 220), lint = `main`, build OK, E2E Edge 30/30 × 2 (API giả lập cục bộ).
+- **Production:** đúng 1 GET công khai không token; không ghi gì. Chưa bắt đầu BE-1/BE-2/BE-3/Admin-1.
+
 Cập nhật: 2026-12-14 ≈ 15:30 giờ VN (≈ 08:30 UTC, đầu phiên 52): **Người dùng duyệt Q184–Q190, Q106, Q112 (APPROVED). Bắt đầu triển khai Restaurant Management & Data Governance: Mobile-1 → Web-1 → BE-1 → BE-2 → BE-3 → Admin-1, mỗi giai đoạn một PR, không merge, không deploy, không ghi Atlas.**
 - **Khôi phục:** mọi `main` không đổi từ phiên 51 (BE `9b494df`, FE `9f326d4`, Admin `17b95ab`, Mobile `5019d76`, AI `c0d8124`, Docs `78bd74b`); chỉ Docs PR #9 mở; mọi worktree sạch; bằng chứng R01–R04, R06, R13 còn nguyên trên `main`.
 - **Quyết định:** Q184 trả `null`; Q185 bản sửa chờ duyệt, bản công khai giữ nguyên tới khi duyệt; Q186 xoá mềm; Q187 upload ảnh qua BE; Q188 bỏ AI Tags & SEO giả; Q189 chặn khi thiếu tên/địa chỉ/toạ độ hoặc Demo, chỉ cảnh báo khi thiếu giá/giờ/ảnh/SĐT; Q190 thứ tự trên; Q106 BE ẩn Demo khỏi mọi API công khai; Q112 quán thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
@@ -1549,9 +1554,10 @@ Xem `docs/session-logs/2026-12-11-LOCAL-DEMO-VALIDATION.md` (kết quả từng 
 - **Khôi phục:** GitHub khớp phiên 51; mọi worktree sạch; bằng chứng audit còn nguyên.
 - **Quyết định:** Q184–Q190, Q106, Q112 APPROVED (bảng ở `HANDOFF_SESSION_52.md` mục 2).
 - **Kế hoạch:** Mobile-1 `fix/mobile-restaurant-null-data` → Web-1 `fix/web-restaurant-null-data` → BE-1 `fix/restaurant-null-api-contract` → BE-2 visibility + quality gate → BE-3 change request + xoá mềm → Admin-1. Tiến độ ở `HANDOFF_SESSION_52.md` mục 4.
+- **Kết quả:** Mobile PR #8 `018af92` (CI: E2E đạt, `expo-doctor` đỏ do bản vá Expo SDK 58, có trên cả `main` → Q192); FE PR #21 `3bcfe7b` (CI 4/4, `CLEAN`). Dừng ở cổng BE-1. Chi tiết, bảng nghiệm thu và prompt phiên 53 ở `HANDOFF_SESSION_52.md`.
 
 ## 6. Chưa hoàn thành
-**Phiên 52 (mới nhất):** xem `HANDOFF_SESSION_52.md` mục 4 (tiến độ) và mục 7 (Q191).
+**Phiên 52 (mới nhất):** Q192 (Mobile CI `expo-doctor`) và Q191 (BE-4) chờ người dùng; review Mobile PR #8 và FE PR #21; sau đó BE-1 → BE-2 → BE-3 → (BE-4) → Admin-1 (`HANDOFF_SESSION_52.md` mục 8–9).
 
 **Phiên 51:**
 - Người dùng review báo cáo audit, trả lời Q184–Q190, Q106, Q112.
@@ -4153,3 +4159,5 @@ Người dùng tự merge. Rollback: revert merge commit; không có migration.
    - **APPROVED (phiên 52) cho Q184–Q190, Q106, Q112:** Q184 trả `null`; Q185 bản sửa chờ duyệt (bản công khai giữ nguyên tới khi admin duyệt, lưu lịch sử); Q186 xoá mềm, không cascade; Q187 upload ảnh qua BE; Q188 bỏ nút AI Tags & SEO giả; Q189 chặn: tên/địa chỉ/toạ độ hợp lệ/Demo, cảnh báo: giá/giờ/ảnh/SĐT, BE quyết định cuối cho cả duyệt đơn và hàng loạt; Q190 Mobile-1 → Web-1 → BE-1 → BE tiếp theo → Admin-1; Q106 BE ẩn Demo khỏi mọi API công khai, không xoá dữ liệu; Q112 quán hợp lệ thiếu giá/ảnh vẫn công khai với nhãn "Chưa có …".
 191. (Phiên 52) R04 phần BE (bỏ trường điểm khỏi DTO), kiểm URL `urlGoc`/`avatarUrl` (R09), endpoint upload ảnh quán (Q187, Core chưa có), R14 chưa thuộc giai đoạn nào. Gom vào BE-4 `feat/restaurant-write-integrity-upload` trước Admin-1?
    - Đề xuất: có; R16/R17/R21/R22 để sau Restaurant Management.
+192. (Phiên 52) Mobile CI (`mobile-ci.yml`, bước `expo-doctor`) đỏ trên PR #8 và trên cả `main` sạch: Expo SDK 58 có bản vá mới (`expo-router` ~58.1.0, `react-native` 0.88.2, `react-native-screens` ~4.31.0, `expo` ~58.1.3, `expo-secure-store` ~58.0.4, `expo-status-bar` ~58.0.6). A: PR riêng `npx expo install --fix` (đổi bản native, cần build mới); B: cho `expo-doctor` chỉ cảnh báo (PR riêng sửa workflow); C: chấp nhận đỏ.
+   - Đề xuất: B ngay để mở khoá BE-1; A sau khi có kế hoạch build/EAS.
